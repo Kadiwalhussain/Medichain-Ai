@@ -1,0 +1,16 @@
+"use client";
+
+import * as React from "react";
+import { SessionProvider as NextAuthSessionProvider } from "next-auth/react";
+
+export function SessionProvider({ children }: { children: React.ReactNode }) {
+  return (
+    <NextAuthSessionProvider
+      refetchOnWindowFocus={false}
+      refetchInterval={0}
+      refetchWhenOffline={false}
+    >
+      {children}
+    </NextAuthSessionProvider>
+  );
+}

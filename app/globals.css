@@ -2,26 +2,164 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    /* Trust + technology healthcare palette — light mode */
+    --background: 210 40% 98%;
+    --foreground: 222 47% 11%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+
+    /* Deep medical blue #0B5FFF ≈ hsl(217, 100%, 52%) */
+    --primary: 217 100% 52%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 222 47% 11%;
+
+    --muted: 210 30% 96%;
+    --muted-foreground: 215 16% 42%;
+
+    /* Teal accent #00C2A8 ≈ hsl(172, 100%, 38%) */
+    --accent: 172 100% 38%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 84% 55%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 217 100% 52%;
+
+    /* Soft, modern radius — not sharp corners */
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --background: 222 47% 6%;
+    --foreground: 210 40% 98%;
+
+    --card: 222 40% 9%;
+    --card-foreground: 210 40% 98%;
+
+    --popover: 222 40% 9%;
+    --popover-foreground: 210 40% 98%;
+
+    --primary: 217 100% 58%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 217 25% 14%;
+    --secondary-foreground: 210 40% 98%;
+
+    --muted: 217 25% 14%;
+    --muted-foreground: 215 16% 70%;
+
+    --accent: 172 80% 42%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 62% 55%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 217 25% 18%;
+    --input: 217 25% 18%;
+    --ring: 217 100% 58%;
   }
 }
 
-body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background font-sans text-base text-foreground antialiased;
+  }
+
+  /* Strict heading scale — Sora display */
+  h1,
+  .h1 {
+    @apply font-display text-4xl font-bold text-foreground sm:text-5xl;
+  }
+
+  h2,
+  .h2 {
+    @apply font-display text-3xl font-bold text-foreground sm:text-4xl;
+  }
+
+  h3,
+  .h3 {
+    @apply font-display text-2xl font-semibold text-foreground;
+  }
+
+  h4,
+  .h4 {
+    @apply font-display text-xl font-semibold text-foreground;
+  }
+
+  h5,
+  .h5 {
+    @apply font-display text-lg font-semibold text-foreground;
+  }
+
+  h6,
+  .h6 {
+    @apply font-display text-base font-semibold text-foreground;
+  }
+
+  p {
+    @apply text-base leading-relaxed text-foreground;
+  }
+
+  /* Readable measure for long-form copy */
+  .prose-measure {
+    @apply max-w-prose;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* Icon + text row alignment token */
+  .icon-row {
+    @apply inline-flex items-center gap-2;
+  }
+
+  .icon-row-sm {
+    @apply inline-flex items-center gap-1.5;
+  }
 }
 
 @layer utilities {
   .text-balance {
     text-wrap: balance;
+  }
+
+  .glass {
+    @apply border border-border/60 bg-card/70 shadow-glass backdrop-blur-xl;
+  }
+
+  .dark .glass {
+    @apply shadow-glass-dark;
+  }
+
+  /* Crypto / chain identifiers */
+  .font-chain {
+    @apply font-mono text-xs tracking-tight;
   }
 }

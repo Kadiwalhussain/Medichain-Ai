@@ -1,0 +1,181 @@
+// MediChain AI — off-chain metadata only.
+// Never store sensitive medical content (plaintext) here.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  PATIENT
+  DOCTOR
+  HOSPITAL_ADMIN
+}
+
+model User {
+  id            String              @id @default(cuid())
+  name          String
+  email         String              @unique
+  passwordHash  String
+  role          Role
+  walletAddress String?             @unique
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+  records       MedicalRecord[]
+  insights      AiInsight[]
+  criticalInfo  EmergencyCriticalInfo?
+  emergencyToken EmergencyAccessToken?
+  auditEvents   AuditEvent[]
+  emergencyClaims EmergencyClaim[] @relation("ProviderClaims")
+
+  @@index([role])
+  @@map("users")
+}
+
+// Off-chain metadata for encrypted medical documents.
+// Ciphertext on IPFS only. On-chain stores keccak256(CID) + recordId.
+// wrappedAesKey is PROTOTYPE (server KEK). Production: KMS / threshold encryption.
+model MedicalRecord {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  title           String
+  type            String
+  facility        String?
+  provider        String?
+  summary         String?
+  mimeType        String
+  fileName        String
+  fileSize        Int
+
+  // IPFS content identifier of the encrypted envelope (ciphertext only)
+  ipfsCid         String
+  // keccak256(ipfsCid) as 0x-hex — mirrors on-chain ipfsCidHash
+  ipfsCidHash     String
+  // keccak256(offChainId:wallet) as 0x-hex — mirrors on-chain recordId
+  onChainRecordId String
+  patientWallet   String
+
+  // PROTOTYPE ONLY: server-KEK-wrapped AES-GCM key. Never plaintext.
+  wrappedAesKey   String
+  // AES-GCM IV for the file (base64) — also in IPFS envelope
+  iv              String
+
+  status          String   @default("pending_chain") // pending_chain | confirmed | failed
+  txHash          String?
+  chainId         Int?
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  insights        AiInsight[]
+
+  @@index([userId])
+  @@index([patientWallet])
+  @@index([onChainRecordId])
+  @@map("medical_records")
+}
+
+// AI-generated educational summaries (not a medical record of truth).
+// Prefer minimal retention in production; encrypt at rest if storing clinically adjacent text.
+model AiInsight {
+  id                   String         @id @default(cuid())
+  userId               String
+  user                 User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recordId             String?
+  record               MedicalRecord? @relation(fields: [recordId], references: [id], onDelete: SetNull)
+
+  recordTitle          String
+  recordType           String         @default("other")
+  summary              String
+  // JSON: FlaggedValue[]
+  flaggedValuesJson    String
+  // JSON: string[]
+  questionsJson        String
+  // Optional short excerpt used for follow-up chat context (not full document)
+  sourceExcerpt        String?
+  model                String
+  createdAt            DateTime       @default(now())
+  updatedAt            DateTime       @updatedAt
+
+  @@index([userId])
+  @@index([recordId])
+  @@map("ai_insights")
+}
+
+// Patient-authored critical info for ER (off-chain; hashes go on-chain).
+// PROTOTYPE: stored in clear in DB — production should encrypt at rest.
+model EmergencyCriticalInfo {
+  id                 String   @id @default(cuid())
+  userId             String   @unique
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bloodGroup         String
+  allergies          String
+  chronicConditions  String
+  currentMedications String
+  emergencyContact   String?
+  notes              String?
+  published          Boolean  @default(false)
+  payloadHash        String?
+  updatedAt          DateTime @updatedAt
+  createdAt          DateTime @default(now())
+
+  @@map("emergency_critical_info")
+}
+
+// QR token linking to patient emergency page
+model EmergencyAccessToken {
+  id            String   @id @default(cuid())
+  token         String   @unique
+  userId        String   @unique
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  patientWallet String
+  active        Boolean  @default(true)
+  createdAt     DateTime @default(now())
+
+  @@index([token])
+  @@map("emergency_access_tokens")
+}
+
+// Off-chain mirror of emergency claims (works when contracts not deployed)
+model EmergencyClaim {
+  id              String   @id @default(cuid())
+  patientWallet   String
+  providerWallet  String
+  providerUserId  String?
+  provider        User?    @relation("ProviderClaims", fields: [providerUserId], references: [id], onDelete: SetNull)
+  durationSeconds Int
+  expiresAt       DateTime
+  txHash          String?
+  chainId         Int?
+  createdAt       DateTime @default(now())
+
+  @@index([patientWallet])
+  @@index([providerWallet])
+  @@map("emergency_claims")
+}
+
+// Off-chain audit mirror (always available; augmented by chain reads when configured)
+model AuditEvent {
+  id          String   @id @default(cuid())
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  patientWallet String
+  actorWallet String
+  eventType   String   // upload | grant | revoke | emergency | view | critical_update
+  provider    String?
+  recordId    String?
+  txHash      String?
+  chainId     Int?
+  meta        String?
+  createdAt   DateTime @default(now())
+
+  @@index([patientWallet])
+  @@index([eventType])
+  @@index([createdAt])
+  @@map("audit_events")
+}
