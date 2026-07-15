@@ -115,8 +115,25 @@ export function Hero() {
           transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
           className="relative mx-auto w-full max-w-lg lg:max-w-none"
         >
-          <div className="overflow-hidden rounded-3xl border border-border/50 bg-card/40 p-4 shadow-soft-lg backdrop-blur-md sm:p-6 dark:bg-card/30">
-            <HeroNetworkArt className="mx-auto h-auto w-full max-w-md text-foreground" />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -inset-4 -z-10 rounded-[2rem] bg-gradient-to-br from-primary/15 via-transparent to-teal-500/10 blur-xl"
+          />
+          <div className="relative overflow-hidden rounded-3xl border border-border/50 bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 p-4 shadow-soft-lg sm:p-6 dark:from-slate-950 dark:via-slate-900 dark:to-black">
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 opacity-25"
+              style={{
+                backgroundImage:
+                  "linear-gradient(rgba(148,163,184,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,0.1) 1px, transparent 1px)",
+                backgroundSize: "28px 28px",
+              }}
+            />
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgba(2,6,23,0.55)_100%)]"
+            />
+            <HeroNetworkArt className="relative z-[1] mx-auto w-full" />
           </div>
           <p className="mx-auto mt-3 max-w-prose-sm text-center text-xs text-muted-foreground">
             Your record is the hub — providers connect only with your permission
