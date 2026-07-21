@@ -61,7 +61,7 @@
     "seed": "node prisma/seed.js"
   },
   "devDependencies": {
-    "@nomicfoundation/hardhat-ethers": "^4.0.14",
+    "@nomicfoundation/hardhat-ethers": "^3.0.8",
     "@nomicfoundation/hardhat-toolbox": "^5.0.0",
     "@types/bcryptjs": "^2.4.6",
     "@types/node": "^20.19.43",
