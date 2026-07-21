@@ -55,12 +55,15 @@ export const metadata: Metadata = {
   manifest: "/site.webmanifest",
   icons: {
     icon: [
-      { url: "/favicon.ico", sizes: "any" },
-      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+      { url: "/favicon.png", sizes: "48x48", type: "image/png" },
       { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
-      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+      { url: "/brand-logo.png", sizes: "256x256", type: "image/png" },
     ],
-    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
+    apple: [
+      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
+    shortcut: ["/favicon.png"],
     other: [
       {
         rel: "android-chrome",
@@ -79,6 +82,7 @@ export const metadata: Metadata = {
     description:
       "Secure, decentralized medical records with AI-powered insights.",
     type: "website",
+    images: [{ url: "/brand-logo.png", width: 256, height: 256, alt: "MediChain AI" }],
   },
 };
 
