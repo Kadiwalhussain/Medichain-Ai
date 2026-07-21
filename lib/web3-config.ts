@@ -55,7 +55,8 @@ function createWagmiConfig(): Config {
       connectors,
       chains: [targetChain],
       transports: {
-        [targetChain.id]: http(),
+        [polygonAmoy.id]: http(),
+        [sepolia.id]: http(),
       },
       ssr: true,
       multiInjectedProviderDiscovery: false,

@@ -1,7 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  // Faster production builds + smaller client graphs for heavy UI kits
   experimental: {
     optimizePackageImports: [
       "lucide-react",
@@ -20,6 +19,14 @@ const nextConfig = {
       "date-fns",
     ],
   },
+  // Transpile wallet SDKs that ship modern ESM exports
+  transpilePackages: [
+    "@x402/evm",
+    "@x402/core",
+    "@x402/svm",
+    "@coinbase/cdp-sdk",
+    "@base-org/account",
+  ],
   webpack: (config) => {
     config.externals.push("pino-pretty", "lokijs", "encoding");
 
@@ -29,7 +36,6 @@ const nextConfig = {
       use: "null-loader",
     });
 
-    // Ensure worker-like chunks aren't minified as classic scripts
     if (config.optimization?.minimizer) {
       for (const plugin of config.optimization.minimizer) {
         if (plugin?.options?.terserOptions) {
@@ -37,6 +43,13 @@ const nextConfig = {
         }
       }
     }
+
+    // Prefer fully specified resolution for package exports
+    config.resolve = config.resolve || {};
+    config.resolve.extensionAlias = {
+      ...(config.resolve.extensionAlias || {}),
+      ".js": [".js", ".ts", ".tsx"],
+    };
 
     return config;
   },

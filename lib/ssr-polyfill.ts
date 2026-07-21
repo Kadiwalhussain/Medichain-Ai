@@ -33,7 +33,10 @@ export function ensureSsrPolyfills() {
     };
     queueMicrotask(() => {
       if (typeof req.onsuccess === "function") {
-        req.onsuccess.call(req as IDBRequest<T>, { target: req } as unknown as Event);
+        req.onsuccess.call(
+          req as unknown as IDBRequest<T>,
+          { target: req } as unknown as Event
+        );
       }
     });
     return req as unknown as IDBRequest<T>;
@@ -50,7 +53,7 @@ export function ensureSsrPolyfills() {
       store.delete(String(key));
       return makeRequest(undefined);
     },
-    getAll: () => makeRequest([...store.values()]),
+    getAll: () => makeRequest(Array.from(store.values())),
     clear: () => {
       store.clear();
       return makeRequest(undefined);

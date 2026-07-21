@@ -147,7 +147,7 @@ export async function getDoctorWorkspace(doctor: {
     grantMap.set(pw, list);
   }
 
-  const patientWallets = [...grantMap.keys()];
+  const patientWallets = Array.from(grantMap.keys());
   if (patientWallets.length === 0) {
     return {
       doctor: {

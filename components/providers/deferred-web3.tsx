@@ -52,19 +52,25 @@ export function DeferredWeb3({ children }: { children: React.ReactNode }) {
     }
 
     let idleId: number | undefined;
-    let timeoutId: number | undefined;
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
 
-    if (typeof window !== "undefined" && "requestIdleCallback" in window) {
-      idleId = window.requestIdleCallback(load, { timeout: 2500 });
+    const w = window as Window &
+      typeof globalThis & {
+        requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+        cancelIdleCallback?: (id: number) => void;
+      };
+
+    if (typeof w.requestIdleCallback === "function") {
+      idleId = w.requestIdleCallback(load, { timeout: 2500 });
     } else {
-      timeoutId = window.setTimeout(load, 1200);
+      timeoutId = setTimeout(load, 1200);
     }
 
     return () => {
-      if (idleId != null && "cancelIdleCallback" in window) {
-        window.cancelIdleCallback(idleId);
+      if (idleId != null && typeof w.cancelIdleCallback === "function") {
+        w.cancelIdleCallback(idleId);
       }
-      if (timeoutId != null) window.clearTimeout(timeoutId);
+      if (timeoutId != null) clearTimeout(timeoutId);
     };
   }, [needsNow, Provider]);
 
