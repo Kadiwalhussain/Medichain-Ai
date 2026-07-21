@@ -40,7 +40,10 @@ You NEVER diagnose, prescribe, or give emergency medical instructions.
 You NEVER claim certainty about a patient's condition.
 Flag values that commonly fall outside typical reference ranges when ranges or flags appear in the text.
 Suggest non-diagnostic questions the patient can ask their clinician.
-Return ONLY valid JSON matching the schema described by the user.`;
+Return ONLY valid JSON matching the schema described by the user.
+In the "summary" string, you MAY use lightweight Markdown for readability:
+**bold** for key terms, short paragraphs separated by blank lines, and bullet lists with "- " when helpful.
+Do not wrap the whole JSON in a code fence.`;
 
 function buildAnalysisUserPrompt(input: {
   text?: string;
@@ -59,7 +62,7 @@ ${(input.text || "").slice(0, 120000)}
 
 Return JSON with this exact shape:
 {
-  "summary": "2-4 short paragraphs in plain language",
+  "summary": "2-4 short paragraphs in plain language (Markdown allowed: **bold**, bullets)",
   "flaggedValues": [
     {
       "name": "test or finding name",
@@ -456,7 +459,8 @@ export async function generateClinicalBrief(input: {
 You prepare concise visit-prep briefs for licensed clinicians.
 You do NOT diagnose, prescribe, or replace clinical judgment.
 Flag uncertainty. Prefer actionable structure.
-Return ONLY valid JSON.`;
+Return ONLY valid JSON.
+String fields may use light Markdown (**bold**, short bullets) for readability.`;
 
   const user = `Create a visit-prep brief for the clinician.
 
@@ -646,7 +650,13 @@ export async function* streamFollowUpChat(input: {
 
   const system = `You are MediChain AI powered by Mistral. Answer the patient's clarifying question about their report summary in plain language.
 You do not diagnose or prescribe. If the question requires clinical judgment, say so and suggest asking their doctor.
-Keep answers concise (under ~250 words).`;
+Keep answers concise (under ~250 words).
+Format the reply with clean Markdown so it renders well in the app:
+- Use short paragraphs
+- Use **bold** for key terms (e.g. lab names, values)
+- Use bullet lists (- item) when listing points
+- Use ### headings only if the answer has clear sections
+Do not use raw HTML. Do not wrap the entire answer in a code fence.`;
 
   const user = `Report: ${input.reportTitle}
 

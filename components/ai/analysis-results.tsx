@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 
 import { AiDisclaimer } from "@/components/ai/ai-disclaimer";
+import { MarkdownContent } from "@/components/ai/markdown-content";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -53,9 +54,7 @@ export function AnalysisResults({
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground">
-            {analysis.summary}
-          </p>
+          <MarkdownContent content={analysis.summary} />
         </CardContent>
       </Card>
 
@@ -95,9 +94,9 @@ export function AnalysisResults({
                     </span>
                   ) : null}
                 </p>
-                <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-                  {f.explanation}
-                </p>
+                <div className="mt-1.5 text-xs text-muted-foreground [&_.markdown-body]:text-xs [&_.markdown-body_p]:text-muted-foreground">
+                  <MarkdownContent content={f.explanation} compact />
+                </div>
               </div>
             ))
           )}

@@ -17,6 +17,7 @@ import {
 import { toast } from "sonner";
 
 import { AiDisclaimer } from "@/components/ai/ai-disclaimer";
+import { MarkdownContent } from "@/components/ai/markdown-content";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { AddressMono } from "@/components/shared/address-mono";
 import { Badge } from "@/components/ui/badge";
@@ -662,9 +663,9 @@ export function DoctorDashboard({ firstName }: { firstName: string }) {
                   <div className="space-y-5">
                     <div>
                       <h3 className="text-lg font-semibold">{brief.headline}</h3>
-                      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                        {brief.patientSnapshot}
-                      </p>
+                      <div className="mt-2 text-muted-foreground">
+                        <MarkdownContent content={brief.patientSnapshot} />
+                      </div>
                     </div>
                     <BriefList title="Priorities" items={brief.priorities} />
                     <BriefList
@@ -678,9 +679,9 @@ export function DoctorDashboard({ firstName }: { firstName: string }) {
                     />
                     <div className="rounded-2xl border border-border/60 bg-muted/30 p-3 text-sm">
                       <p className="font-medium">Handoff notes</p>
-                      <p className="mt-1 text-muted-foreground">
-                        {brief.handoffNotes}
-                      </p>
+                      <div className="mt-1 text-muted-foreground">
+                        <MarkdownContent content={brief.handoffNotes} compact />
+                      </div>
                       <p className="mt-2 text-[11px] text-muted-foreground">
                         Model: {brief.model}
                       </p>
@@ -792,7 +793,7 @@ function BriefList({
                 : "border-border/50 bg-muted/20"
             )}
           >
-            {item}
+            <MarkdownContent content={item} compact />
           </li>
         ))}
       </ul>

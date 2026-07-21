@@ -6,6 +6,7 @@ import { Brain, Loader2, Send, Sparkles } from "lucide-react";
 
 import { AiDisclaimer } from "@/components/ai/ai-disclaimer";
 import { AnalysisResults } from "@/components/ai/analysis-results";
+import { MarkdownContent } from "@/components/ai/markdown-content";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -282,7 +283,10 @@ export function InsightsPageClient() {
                     {item.recordTitle}
                   </p>
                   <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
-                    {item.summary}
+                    {item.summary
+                      .replace(/[#*_`>~\[\]]/g, "")
+                      .replace(/\s+/g, " ")
+                      .trim()}
                   </p>
                   <p className="mt-1.5 text-[10px] text-muted-foreground">
                     {item.flaggedCount} flagged ·{" "}
@@ -333,18 +337,27 @@ export function InsightsPageClient() {
                           "rounded-soft px-3 py-2 text-sm",
                           m.role === "user"
                             ? "ml-6 bg-primary text-primary-foreground"
-                            : "mr-6 bg-background border border-border/60"
+                            : "mr-6 border border-border/60 bg-background"
                         )}
                       >
-                        {m.content ||
-                          (streaming && i === chat.length - 1 ? (
-                            <span className="inline-flex items-center gap-1 text-muted-foreground">
-                              <Loader2 className="h-3 w-3 animate-spin" />
-                              Thinking…
-                            </span>
-                          ) : (
-                            ""
-                          ))}
+                        {!m.content &&
+                        streaming &&
+                        i === chat.length - 1 ? (
+                          <span className="inline-flex items-center gap-1 text-muted-foreground">
+                            <Loader2 className="h-3 w-3 animate-spin" />
+                            Thinking…
+                          </span>
+                        ) : m.role === "assistant" ? (
+                          <MarkdownContent
+                            content={m.content}
+                            compact
+                            className="[&_p]:text-inherit [&_li]:text-inherit [&_strong]:text-inherit"
+                          />
+                        ) : (
+                          <p className="whitespace-pre-wrap leading-relaxed">
+                            {m.content}
+                          </p>
+                        )}
                       </div>
                     ))}
                     <div ref={chatEndRef} />
