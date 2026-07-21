@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowRight, ShieldPlus } from "lucide-react";
+import { ArrowRight, HeartHandshake } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { fadeUp, staggerContainer, viewportOnce } from "@/lib/motion";
@@ -11,61 +11,66 @@ export function FinalCta() {
   return (
     <section
       id="get-started"
-      className="relative overflow-hidden px-4 pb-20 sm:px-6 sm:pb-24 lg:px-8 lg:pb-28"
+      className="relative flex min-h-[60vh] items-center justify-center overflow-hidden px-4 py-16 sm:min-h-[65vh] sm:px-6 sm:py-20 lg:px-8"
     >
-      <div className="mx-auto max-w-5xl">
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+        <div className="absolute left-1/2 top-1/2 h-[min(65vmin,480px)] w-[min(65vmin,480px)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/15 blur-[100px]" />
+        <div className="absolute bottom-0 right-0 h-[30vmin] w-[30vmin] rounded-full bg-teal-500/10 blur-[80px]" />
+      </div>
+
+      <div className="relative mx-auto w-full max-w-4xl">
         <motion.div
           initial="hidden"
           whileInView="visible"
           viewport={viewportOnce}
           variants={staggerContainer}
-          className="relative overflow-hidden rounded-3xl border border-primary/20 bg-gradient-to-br from-primary via-medical-600 to-accent p-8 text-white shadow-soft-lg sm:p-12 lg:p-16"
+          className="relative mx-auto overflow-hidden rounded-3xl border border-primary/20 bg-gradient-to-br from-primary via-medical-600 to-teal-600 p-8 text-white shadow-soft-lg sm:p-12 lg:p-14"
         >
-          {/* Decorative mesh */}
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 opacity-30"
-            style={{
-              backgroundImage:
-                "radial-gradient(circle at 10% 20%, white 0%, transparent 40%), radial-gradient(circle at 90% 80%, white 0%, transparent 35%)",
-            }}
+            className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/15 blur-2xl"
           />
           <div
             aria-hidden
-            className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10 blur-2xl"
+            className="pointer-events-none absolute -bottom-20 -left-10 h-48 w-48 rounded-full bg-teal-300/20 blur-2xl"
           />
 
-          <div className="relative mx-auto max-w-2xl text-center">
+          <div className="relative mx-auto flex max-w-2xl flex-col items-center text-center">
             <motion.div
               variants={fadeUp}
-              className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-soft bg-white/15 backdrop-blur-sm"
+              className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15 backdrop-blur-sm"
             >
-              <ShieldPlus className="h-6 w-6" />
+              <HeartHandshake className="h-6 w-6" />
             </motion.div>
+
             <motion.h2
               variants={fadeUp}
               className="text-balance text-3xl font-bold tracking-tight sm:text-4xl"
             >
               Ready to take control of your health data?
             </motion.h2>
+
             <motion.p
               variants={fadeUp}
-              className="mt-4 text-balance text-base text-white/85 sm:text-lg"
+              className="mt-4 text-balance text-base text-white/90 sm:text-lg"
             >
-              Join MediChain AI and move from fragmented portals to one
-              patient-owned record — secured by blockchain, stored with
-              encryption, enhanced by AI.
+              Join as a patient, doctor, or hospital admin. No jargon required —
+              start with a free demo account in under a minute.
             </motion.p>
+
             <motion.div
               variants={fadeUp}
-              className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center"
+              className="mt-8 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row"
             >
               <Button
                 size="lg"
                 className="border-0 bg-white text-primary shadow-soft hover:bg-white/95"
                 asChild
               >
-                <Link href="/register">
+                <Link
+                  href="/register"
+                  className="inline-flex items-center gap-2"
+                >
                   Create your vault
                   <ArrowRight className="h-4 w-4" />
                 </Link>
@@ -76,15 +81,16 @@ export function FinalCta() {
                 className="border-white/40 bg-transparent text-white hover:bg-white/10 hover:text-white"
                 asChild
               >
-                <Link href="#how-it-works">See how it works</Link>
+                <Link href="/login">Sign in to demo</Link>
               </Button>
             </motion.div>
+
             <motion.p
               variants={fadeUp}
-              className="mt-6 text-xs text-white/70 sm:text-sm"
+              className="mt-6 max-w-md text-xs text-white/75 sm:text-sm"
             >
-              Wallet connect and account flows ship in the next build phases.
-              This CTA is ready for product onboarding.
+              Password for all demos: Demo1234 · Patient, doctor & hospital
+              roles included
             </motion.p>
           </div>
         </motion.div>

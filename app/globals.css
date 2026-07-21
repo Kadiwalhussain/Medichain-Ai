@@ -163,3 +163,49 @@
     @apply font-mono text-xs tracking-tight;
   }
 }
+
+/* ===== Blockchain landing motion ===== */
+@keyframes chain-orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes chain-scan {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 0 100%;
+  }
+}
+
+.chain-orbit {
+  animation: chain-orbit 28s linear infinite;
+}
+
+.chain-orbit-slow {
+  animation: chain-orbit 48s linear infinite reverse;
+}
+
+.chain-scanlines {
+  background-image: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(255, 255, 255, 0.03) 2px,
+    rgba(255, 255, 255, 0.03) 4px
+  );
+  animation: chain-scan 12s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chain-orbit,
+  .chain-orbit-slow,
+  .chain-scanlines {
+    animation: none !important;
+  }
+}

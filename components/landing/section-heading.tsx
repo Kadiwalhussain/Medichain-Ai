@@ -36,7 +36,7 @@ export function SectionHeading({
       )}
     >
       {eyebrow && (
-        <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-primary">
+        <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-primary">
           {eyebrow}
         </p>
       )}

@@ -12,28 +12,28 @@ const stats = [
     target: 100,
     suffix: "%",
     label: "Patient-owned records",
-    sublabel: "You hold the keys — always",
+    sublabel: "You decide who gets access",
   },
   {
-    id: "spof",
-    target: 0,
+    id: "roles",
+    target: 3,
     suffix: "",
-    label: "Single points of failure",
-    sublabel: "Distributed storage + chain permissions",
+    label: "Roles supported",
+    sublabel: "Patients · Doctors · Hospitals",
   },
   {
     id: "audit",
     target: 100,
     suffix: "%",
-    label: "Access events auditable",
-    sublabel: "Grants and revokes, on the record",
+    label: "Access is logged",
+    sublabel: "See activity anytime",
   },
   {
     id: "sensitive",
     target: 0,
     suffix: "",
-    label: "Sensitive content on-chain",
-    sublabel: "Metadata only — clinical data stays encrypted",
+    label: "Guesswork required",
+    sublabel: "Plain language + clear controls",
   },
 ] as const;
 
@@ -49,15 +49,15 @@ function StatItem({
   sublabel: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const value = useCountUp(ref, target, { duration: 1.5 });
+  const value = useCountUp(ref, target, { duration: 1.4 });
 
   return (
     <motion.div
       ref={ref}
       variants={fadeUp}
-      className="flex flex-col items-center px-4 py-6 text-center sm:py-2"
+      className="flex flex-col items-center rounded-2xl border border-border/50 bg-card/70 px-4 py-8 text-center shadow-soft backdrop-blur-sm dark:bg-card/40"
     >
-      <p className="bg-gradient-medical bg-clip-text text-4xl font-bold tracking-tight text-transparent sm:text-5xl">
+      <p className="bg-gradient-to-r from-primary to-teal-500 bg-clip-text text-4xl font-bold tracking-tight text-transparent sm:text-5xl">
         {value}
         {suffix}
       </p>
@@ -73,25 +73,13 @@ function StatItem({
 
 export function Stats() {
   return (
-    <section
-      id="security"
-      className="relative overflow-hidden border-y border-border/40 bg-gradient-to-br from-primary/5 via-background to-accent/5 py-14 sm:py-16"
-    >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-40"
-        style={{
-          backgroundImage:
-            "radial-gradient(circle at 20% 50%, hsl(217 100% 52% / 0.08), transparent 40%), radial-gradient(circle at 80% 50%, hsl(172 100% 38% / 0.08), transparent 40%)",
-        }}
-      />
-
+    <section id="security" className="relative overflow-hidden py-16 sm:py-20">
       <motion.div
         initial="hidden"
         whileInView="visible"
         viewport={viewportOnce}
         variants={staggerContainer}
-        className="relative mx-auto grid max-w-7xl grid-cols-2 gap-2 px-4 sm:px-6 lg:grid-cols-4 lg:gap-4 lg:px-8"
+        className="relative mx-auto grid max-w-7xl grid-cols-2 gap-3 px-4 sm:px-6 lg:grid-cols-4 lg:gap-4 lg:px-8"
       >
         {stats.map((stat) => (
           <StatItem key={stat.id} {...stat} />

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { usePathname } from "next/navigation";
+import { Loader2 } from "lucide-react";
 
 type ProviderComponent = React.ComponentType<{
   children: React.ReactNode;
@@ -18,8 +19,8 @@ function pathNeedsWeb3(pathname: string | null) {
 
 /**
  * Load RainbowKit/wagmi only when the route needs wallets, or after idle.
- * Keeps landing / login / register snappy (no WalletConnect init tax).
- * Children always render — provider wraps once the chunk is ready.
+ * For wallet routes, children wait until WagmiProvider is mounted so
+ * hooks like useAccount never throw WagmiProviderNotFoundError.
  */
 export function DeferredWeb3({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -33,7 +34,7 @@ export function DeferredWeb3({ children }: { children: React.ReactNode }) {
     if (Provider || loadingRef.current) return;
 
     const load = () => {
-      if (loadingRef.current || Provider) return;
+      if (loadingRef.current) return;
       loadingRef.current = true;
       import("@/components/providers/web3-provider")
         .then((m) => {
@@ -50,7 +51,6 @@ export function DeferredWeb3({ children }: { children: React.ReactNode }) {
       return;
     }
 
-    // Warm the chunk after first paint so dashboard opens faster later
     let idleId: number | undefined;
     let timeoutId: number | undefined;
 
@@ -67,6 +67,21 @@ export function DeferredWeb3({ children }: { children: React.ReactNode }) {
       if (timeoutId != null) window.clearTimeout(timeoutId);
     };
   }, [needsNow, Provider]);
+
+  // Marketing / auth pages: render immediately without wagmi
+  if (!needsNow && !Provider) {
+    return <>{children}</>;
+  }
+
+  // Wallet routes: wait for Wagmi so useAccount / ConnectButton never crash
+  if (needsNow && !Provider) {
+    return (
+      <div className="flex min-h-[40vh] flex-col items-center justify-center gap-3 text-sm text-muted-foreground">
+        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+        <p>Loading secure wallet layer…</p>
+      </div>
+    );
+  }
 
   if (!Provider) {
     return <>{children}</>;

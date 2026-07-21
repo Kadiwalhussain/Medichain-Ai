@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useInView } from "framer-motion";
-import { Brain, Link2, Lock } from "lucide-react";
+import { Brain, LockKeyhole, UserCheck } from "lucide-react";
 import { useRef } from "react";
 
 import { SectionHeading } from "@/components/landing/section-heading";
@@ -11,28 +11,28 @@ import { cn } from "@/lib/utils";
 
 const steps = [
   {
-    step: "01",
-    icon: Link2,
-    title: "Blockchain permissions",
+    step: "1",
+    icon: LockKeyhole,
+    title: "Store safely",
     description:
-      "Access grants live on-chain as transparent, auditable rules. You decide which wallet, clinic, or emergency role can open which record — and revoke it instantly.",
-    detail: "Smart contracts · Granular scopes · Immutable audit log",
+      "Upload records from your phone or computer. They’re encrypted so only people you allow can open them.",
+    detail: "Private vault · Encrypted files · Cloud backup option",
   },
   {
-    step: "02",
-    icon: Lock,
-    title: "IPFS encrypted storage",
+    step: "2",
+    icon: UserCheck,
+    title: "Share with permission",
     description:
-      "Files never sit in a single hospital silo. Encrypted payloads go to content-addressed storage; only authorized parties hold the keys to decrypt.",
-    detail: "End-to-end encryption · Content addressing · No honeypot DB",
+      "Invite a doctor or hospital for a visit. Set what they can see and for how long. Revoke access when you’re done.",
+    detail: "Clear permissions · Activity log · Emergency card",
   },
   {
-    step: "03",
+    step: "3",
     icon: Brain,
-    title: "AI clinical insights",
+    title: "Understand with AI",
     description:
-      "With your consent, Mistral AI summarizes history, flags gaps, and prepares shareable briefings for clinicians — faster care without retyping your life story.",
-    detail: "Report summaries · Context for visits · You stay in the loop",
+      "Get plain-language summaries of labs and reports. Prepare questions for your next appointment — with guidance, not diagnoses.",
+    detail: "On-demand AI · Easy language · Medical disclaimer always shown",
   },
 ] as const;
 
@@ -43,27 +43,30 @@ export function Solution() {
   return (
     <section
       id="how-it-works"
-      className="relative border-y border-border/40 bg-muted/30 py-20 sm:py-24 lg:py-28"
+      className="relative border-y border-border/50 bg-muted/30 py-20 sm:py-24 lg:py-28 dark:bg-muted/15"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
-          eyebrow="The solution"
-          title="Permissions, storage, and intelligence — one stack"
-          description="Blockchain sets the rules. IPFS holds encrypted content. AI turns your history into actionable insight — without giving up control."
+          eyebrow="How it works"
+          title="Three simple steps"
+          description="Whether you’re a patient organizing family records or a clinic coordinating care — the flow stays clear."
         />
 
         <div ref={lineRef} className="relative mt-14 lg:mt-16">
-          {/* Desktop connecting line */}
           <div
             aria-hidden
             className="pointer-events-none absolute left-0 right-0 top-[3.25rem] hidden h-0.5 lg:block"
           >
-            <div className="mx-auto h-full w-[calc(100%-8rem)] max-w-4xl overflow-hidden rounded-full bg-border/80">
+            <div className="mx-auto h-full w-[calc(100%-8rem)] max-w-4xl overflow-hidden rounded-full bg-border">
               <motion.div
-                className="h-full origin-left bg-gradient-to-r from-primary via-accent to-primary"
+                className="h-full origin-left bg-gradient-to-r from-primary via-teal-500 to-primary"
                 initial={{ scaleX: 0 }}
                 animate={lineInView ? { scaleX: 1 } : { scaleX: 0 }}
-                transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
+                transition={{
+                  duration: 1.1,
+                  ease: [0.22, 1, 0.36, 1],
+                  delay: 0.15,
+                }}
               />
             </div>
           </div>
@@ -74,17 +77,16 @@ export function Solution() {
               return (
                 <motion.div
                   key={item.step}
-                  initial={{ opacity: 0, y: 28 }}
+                  initial={{ opacity: 0, y: 24 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={viewportOnce}
                   transition={{
-                    duration: 0.55,
+                    duration: 0.5,
                     ease: [0.22, 1, 0.36, 1],
-                    delay: index * 0.12,
+                    delay: index * 0.1,
                   }}
                   className="relative"
                 >
-                  {/* Mobile vertical connector */}
                   {index < steps.length - 1 && (
                     <div
                       aria-hidden
@@ -94,18 +96,18 @@ export function Solution() {
 
                   <Card
                     className={cn(
-                      "relative h-full border-border/60 bg-card/90 shadow-soft backdrop-blur-sm",
+                      "relative h-full border-border/60 bg-card/90 shadow-soft backdrop-blur-sm dark:bg-card/60",
                       "transition-transform duration-300 hover:-translate-y-1 hover:shadow-soft-lg"
                     )}
                   >
                     <CardHeader className="space-y-4 pb-3">
                       <div className="flex items-center gap-4">
-                        <div className="relative z-10 flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-primary/20 bg-background shadow-soft">
-                          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-medical text-white shadow-glow-primary">
-                            <Icon className="h-6 w-6" />
+                        <div className="relative z-10 flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-primary/15 bg-background shadow-soft">
+                          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-teal-500 text-white shadow-soft">
+                            <Icon className="h-6 w-6" strokeWidth={1.75} />
                           </div>
                         </div>
-                        <span className="font-mono text-sm font-semibold tracking-widest text-muted-foreground">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-muted text-sm font-bold text-muted-foreground">
                           {item.step}
                         </span>
                       </div>
@@ -115,7 +117,7 @@ export function Solution() {
                       <p className="text-sm leading-relaxed text-muted-foreground">
                         {item.description}
                       </p>
-                      <p className="text-xs font-medium text-primary/90">
+                      <p className="text-xs font-medium text-primary">
                         {item.detail}
                       </p>
                     </CardContent>

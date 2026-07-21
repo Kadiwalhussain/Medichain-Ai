@@ -21,31 +21,31 @@ import { fadeUp, staggerContainer, viewportOnce } from "@/lib/motion";
 const problems = [
   {
     icon: Unlink,
-    title: "Fragmented records",
+    title: "Records are scattered",
     description:
-      "Labs, clinics, and hospitals each keep their own copy. When you switch providers, critical history stays behind — or arrives late as a fax stack.",
-    accent: "text-primary bg-primary/10",
+      "Labs, clinics, and hospitals each keep their own copy. Switching doctors often means retelling your story from scratch.",
+    accent: "bg-primary/10 text-primary",
   },
   {
     icon: LockKeyhole,
-    title: "Security risk",
+    title: "Hard to keep private",
     description:
-      "Centralized databases are honeypots. One breach can expose millions of charts. You rarely know who held your data — or when it leaked.",
-    accent: "text-destructive bg-destructive/10",
+      "Big databases can be targets. You rarely know who held your data — or when something went wrong.",
+    accent: "bg-destructive/10 text-destructive",
   },
   {
     icon: FolderOpen,
-    title: "No true ownership",
+    title: "You don’t really own them",
     description:
-      "Your health story lives in someone else’s system. Revoking access, exporting a full history, or proving consent is still friction, not a right.",
-    accent: "text-medical-600 bg-medical-500/10 dark:text-medical-400",
+      "Your health story lives in someone else’s system. Exporting a full history or stopping access is still too hard.",
+    accent: "bg-medical-500/10 text-medical-700 dark:text-medical-300",
   },
   {
     icon: AlertTriangle,
-    title: "Healthcare fraud",
+    title: "Trust is hard to verify",
     description:
-      "Altered claims, phantom procedures, and unverifiable histories cost the system billions — and put patients at risk when records can’t be trusted.",
-    accent: "text-accent bg-accent/10",
+      "When records can be altered or incomplete, patients and clinicians lose time — and sometimes safety.",
+    accent: "bg-accent/10 text-accent",
   },
 ] as const;
 
@@ -54,9 +54,9 @@ export function Problem() {
     <section id="problem" className="relative py-20 sm:py-24 lg:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
-          eyebrow="The problem"
-          title="Healthcare data is broken — and patients pay for it"
-          description="Today’s systems were built for institutions, not individuals. MediChain AI exists to reverse that model."
+          eyebrow="Why it matters"
+          title="Healthcare data is hard for everyone"
+          description="Patients feel lost. Doctors lack history. Hospitals juggle systems. MediChain is designed to fix that — together."
         />
 
         <motion.div
@@ -70,14 +70,16 @@ export function Problem() {
             const Icon = item.icon;
             return (
               <motion.div key={item.title} variants={fadeUp}>
-                <Card className="h-full border-border/60 bg-card/80 transition-shadow duration-300 hover:shadow-soft-lg">
+                <Card className="h-full border-border/60 bg-card/80 shadow-soft backdrop-blur-sm transition-shadow hover:shadow-soft-lg dark:bg-card/50">
                   <CardHeader className="pb-3">
                     <div
-                      className={`mb-3 flex h-11 w-11 items-center justify-center rounded-soft ${item.accent}`}
+                      className={`mb-3 flex h-11 w-11 items-center justify-center rounded-2xl ${item.accent}`}
                     >
-                      <Icon className="h-5 w-5" />
+                      <Icon className="h-5 w-5" strokeWidth={1.75} />
                     </div>
-                    <CardTitle>{item.title}</CardTitle>
+                    <CardTitle className="text-base sm:text-lg">
+                      {item.title}
+                    </CardTitle>
                   </CardHeader>
                   <CardContent>
                     <CardDescription className="text-sm leading-relaxed">
