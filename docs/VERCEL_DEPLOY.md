@@ -42,14 +42,26 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 4. Paste password into the URI
 5. Use that full string as `DATABASE_URL` on Vercel
 
-Example shapes (copy yours from the dashboard):
+### Working connection for this project (pooler)
+
+Direct host `db.*.supabase.co` is **IPv6-only** and often fails from local/Vercel IPv4.
+Use the **Session pooler** (port **5432**):
 
 ```env
-# Pooler (recommended on Vercel)
-DATABASE_URL="postgresql://postgres.PROJECT_REF:PASSWORD@aws-0-REGION.pooler.supabase.com:6543/postgres?pgbouncer=true&sslmode=require"
+DATABASE_URL="postgresql://postgres.tqbgudwzuqabmmhsqdhg:YOUR_PASSWORD@aws-1-ap-south-1.pooler.supabase.com:5432/postgres?sslmode=require"
+```
 
-# Direct
-DATABASE_URL="postgresql://postgres:PASSWORD@db.PROJECT_REF.supabase.co:5432/postgres?sslmode=require"
+Password has no special characters beyond `-` (no percent-encoding needed):
+`Jezmah-1xydxe-zudhyd`
+
+Other shapes (if dashboard shows them):
+
+```env
+# Direct (IPv6 — may not work everywhere)
+postgresql://postgres:PASSWORD@db.tqbgudwzuqabmmhsqdhg.supabase.co:5432/postgres?sslmode=require
+
+# Transaction pooler (port 6543) — use with ?pgbouncer=true for Prisma
+postgresql://postgres.PROJECT_REF:PASSWORD@aws-0-REGION.pooler.supabase.com:6543/postgres?pgbouncer=true&sslmode=require
 ```
 
 ### C) Create tables + demo data (once)
