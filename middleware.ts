@@ -1,40 +1,49 @@
-import { withAuth } from "next-auth/middleware";
-import { NextResponse } from "next/server";
+import { getToken } from "next-auth/jwt";
+import { type NextRequest, NextResponse } from "next/server";
 
-export default withAuth(
-  function middleware(req) {
-    const token = req.nextauth.token;
-    const path = req.nextUrl.pathname;
+import { updateSession } from "@/utils/supabase/middleware";
 
-    // Require wallet link before dashboard access
-    if (
-      path.startsWith("/dashboard") &&
-      token &&
-      !token.walletAddress
-    ) {
-      return NextResponse.redirect(new URL("/onboarding/wallet", req.url));
-    }
+/**
+ * Combined middleware:
+ * 1) Refresh Supabase auth cookies (when NEXT_PUBLIC_SUPABASE_* is set)
+ * 2) Protect /dashboard and /onboarding with NextAuth JWT
+ * 3) Require linked wallet before dashboard
+ */
+export default async function middleware(req: NextRequest) {
+  // Keep Supabase sessions fresh (no-op if env missing)
+  const response = await updateSession(req);
 
-    return NextResponse.next();
-  },
-  {
-    callbacks: {
-      authorized: ({ token, req }) => {
-        const path = req.nextUrl.pathname;
+  const path = req.nextUrl.pathname;
+  const needsAuth =
+    path.startsWith("/dashboard") || path.startsWith("/onboarding");
 
-        if (path.startsWith("/dashboard") || path.startsWith("/onboarding")) {
-          return !!token;
-        }
-
-        return true;
-      },
-    },
-    pages: {
-      signIn: "/login",
-    },
+  if (!needsAuth) {
+    return response;
   }
-);
+
+  const token = await getToken({
+    req,
+    secret: process.env.NEXTAUTH_SECRET,
+  });
+
+  if (!token) {
+    const login = new URL("/login", req.url);
+    login.searchParams.set("callbackUrl", path);
+    return NextResponse.redirect(login);
+  }
+
+  if (path.startsWith("/dashboard") && !token.walletAddress) {
+    return NextResponse.redirect(new URL("/onboarding/wallet", req.url));
+  }
+
+  return response;
+}
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/onboarding/:path*"],
+  matcher: [
+    /*
+     * All app routes except static assets.
+     */
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+  ],
 };
