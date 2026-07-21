@@ -10,6 +10,8 @@ import {
 } from "wagmi";
 import { toast } from "sonner";
 
+import { useNotificationsStore } from "@/store/notifications";
+
 import { encryptFile, payloadToBlob } from "@/lib/crypto/aes-client";
 import { patientRecordsAbi } from "@/lib/contracts/abis";
 import {
@@ -63,6 +65,12 @@ export function useSecureUpload(onComplete?: (record: MedicalRecord) => void) {
         setProgressDetail("Confirmed on-chain");
         toast.success("Record secured", {
           description: `Tx ${txHash.slice(0, 10)}… · ${explorerTxUrl(txHash, chainId)}`,
+        });
+        useNotificationsStore.getState().add({
+          title: "Record secured",
+          body: "Your encrypted file was saved and confirmed on-chain.",
+          href: "/dashboard/records",
+          kind: "success",
         });
 
         const listRes = await fetch("/api/records");
@@ -205,6 +213,12 @@ export function useSecureUpload(onComplete?: (record: MedicalRecord) => void) {
           );
         }
         toast.success("Encrypted record stored (off-chain confirm)");
+        useNotificationsStore.getState().add({
+          title: "Record uploaded",
+          body: "Encrypted and pinned. Chain confirm ran offline (no contract address).",
+          href: "/dashboard/records",
+          kind: "success",
+        });
         return;
       }
 

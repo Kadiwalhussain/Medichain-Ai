@@ -1,9 +1,10 @@
 "use client";
 
 import { signOut, useSession } from "next-auth/react";
-import { Bell, LogOut, Menu, UserRound, Wallet } from "lucide-react";
+import { LogOut, Menu, UserRound, Wallet } from "lucide-react";
 
 import { AddressMono } from "@/components/shared/address-mono";
+import { NotificationsMenu } from "@/components/shared/notifications-menu";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { Button } from "@/components/ui/button";
 import {
@@ -56,15 +57,7 @@ export function PatientTopbar({ title }: { title?: string }) {
       </div>
 
       <div className="flex items-center gap-1 sm:gap-2">
-        <Button
-          variant="ghost"
-          size="icon"
-          className="relative"
-          aria-label="Notifications"
-        >
-          <Icon icon={Bell} size="md" />
-          <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-accent ring-2 ring-background" />
-        </Button>
+        <NotificationsMenu />
 
         <ThemeToggle />
 

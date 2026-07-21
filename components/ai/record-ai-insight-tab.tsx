@@ -5,6 +5,7 @@ import { Brain, Loader2, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 
 import { AiDisclaimer } from "@/components/ai/ai-disclaimer";
+import { useNotificationsStore } from "@/store/notifications";
 import { AnalysisResults } from "@/components/ai/analysis-results";
 import { Button } from "@/components/ui/button";
 import { SAMPLE_LAB_REPORT } from "@/lib/ai/sample-lab";
@@ -131,6 +132,12 @@ export function RecordAiInsightTab({ record }: { record: MedicalRecord }) {
         });
       } else {
         toast.success("Mistral AI insight ready");
+        useNotificationsStore.getState().add({
+          title: "AI insight ready",
+          body: "A plain-language summary was generated for your report.",
+          href: "/dashboard/insights",
+          kind: "ai",
+        });
       }
     } catch (e) {
       const msg = e instanceof Error ? e.message : "Analysis failed";

@@ -30,7 +30,20 @@ export function Providers({ children }: { children: React.ReactNode }) {
           />
           <DeferredWeb3>
             {children}
-            <Toaster richColors position="top-right" closeButton />
+            <Toaster
+              richColors
+              position="top-right"
+              closeButton
+              expand
+              visibleToasts={5}
+              toastOptions={{
+                duration: 4500,
+                classNames: {
+                  toast: "border border-border/60 shadow-soft-lg",
+                },
+              }}
+              style={{ zIndex: 99999 }}
+            />
           </DeferredWeb3>
         </QueryProvider>
       </SessionProvider>
