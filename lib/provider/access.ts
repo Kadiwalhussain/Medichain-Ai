@@ -266,22 +266,29 @@ export async function getDoctorWorkspace(doctor: {
         createdAt: r.createdAt.toISOString(),
         status: r.status,
       })),
-      insights: p.insights.map((i) => {
-        let flaggedCount = 0;
-        try {
-          flaggedCount = (JSON.parse(i.flaggedValuesJson) as unknown[]).length;
-        } catch {
-          flaggedCount = 0;
-        }
-        return {
-          id: i.id,
-          recordTitle: i.recordTitle,
-          summary: i.summary,
-          flaggedCount,
-          model: i.model,
-          createdAt: i.createdAt.toISOString(),
-        };
-      }),
+      // Only surface insights tied to records the provider can see
+      insights: p.insights
+        .filter((i) => {
+          if (hasVault) return true;
+          return visibleRecords.some((r) => r.title === i.recordTitle);
+        })
+        .map((i) => {
+          let flaggedCount = 0;
+          try {
+            flaggedCount = (JSON.parse(i.flaggedValuesJson) as unknown[])
+              .length;
+          } catch {
+            flaggedCount = 0;
+          }
+          return {
+            id: i.id,
+            recordTitle: i.recordTitle,
+            summary: i.summary,
+            flaggedCount,
+            model: i.model,
+            createdAt: i.createdAt.toISOString(),
+          };
+        }),
       criticalInfo:
         emergency && p.criticalInfo
           ? {

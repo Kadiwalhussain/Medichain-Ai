@@ -92,11 +92,22 @@ export async function POST(request: Request) {
     }
 
     const data = parsed.data;
+
+    if (session.user.role !== "PATIENT") {
+      return NextResponse.json(
+        { error: "Only patient accounts can upload vault records" },
+        { status: 403 }
+      );
+    }
+
     const sessionWallet = session.user.walletAddress?.toLowerCase();
-    if (
-      sessionWallet &&
-      sessionWallet !== data.patientWallet.toLowerCase()
-    ) {
+    if (!sessionWallet) {
+      return NextResponse.json(
+        { error: "Link a wallet before uploading records" },
+        { status: 400 }
+      );
+    }
+    if (sessionWallet !== data.patientWallet.toLowerCase()) {
       return NextResponse.json(
         { error: "Wallet does not match linked account" },
         { status: 403 }

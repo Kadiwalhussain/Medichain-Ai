@@ -46,16 +46,15 @@ export async function GET(
 
   const hasInfo = await prisma.emergencyCriticalInfo.findUnique({
     where: { userId: row.userId },
-    select: { published: true, bloodGroup: true },
+    select: { published: true },
   });
 
+  // Public teaser only — never expose blood group or other PHI here
   return NextResponse.json({
     token: row.token,
     patientWallet: row.patientWallet,
     patientName: row.user.name?.split(" ")[0] || "Patient",
     criticalPublished: Boolean(hasInfo?.published),
-    // Teaser only — not full clinical detail
-    bloodGroupTeaser: hasInfo?.published ? hasInfo.bloodGroup : null,
   });
 }
 
@@ -91,14 +90,36 @@ export async function POST(
       );
     }
 
+    // Offline claims must belong to the authenticated provider wallet
+    if (
+      session?.user?.walletAddress &&
+      session.user.walletAddress.toLowerCase() !== wallet
+    ) {
+      return NextResponse.json(
+        {
+          error: "Wallet mismatch",
+          message: "Use the wallet linked to your signed-in provider account.",
+        },
+        { status: 403 }
+      );
+    }
+
     let allowed = false;
 
-    // Offline claims
+    // Offline claims (only after authenticated claim API wrote them)
     const claim = await prisma.emergencyClaim.findFirst({
       where: {
         patientWallet: row.patientWallet.toLowerCase(),
         providerWallet: wallet,
         expiresAt: { gt: new Date() },
+        ...(session?.user?.id
+          ? {
+              OR: [
+                { providerUserId: session.user.id },
+                { providerUserId: null },
+              ],
+            }
+          : {}),
       },
       orderBy: { createdAt: "desc" },
     });

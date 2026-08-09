@@ -57,28 +57,17 @@ export const authOptions: NextAuthOptions = {
     }),
   ],
   callbacks: {
-    async jwt({ token, user, trigger, session }) {
+    async jwt({ token, user, trigger }) {
       if (user) {
         token.id = user.id;
         token.role = user.role as Role;
         token.walletAddress = user.walletAddress ?? null;
+        token.name = user.name;
       }
 
-      // Support client-side session.update({ walletAddress })
-      if (trigger === "update" && session) {
-        if (typeof session.walletAddress !== "undefined") {
-          token.walletAddress = session.walletAddress as string | null;
-        }
-        if (typeof session.role !== "undefined") {
-          token.role = session.role as Role;
-        }
-        if (typeof session.name === "string") {
-          token.name = session.name;
-        }
-      }
-
-      // Refresh wallet from DB when token lacks it but user may have linked later
-      if (token.id && trigger === "update") {
+      // On session.update() always re-read role/wallet/name from DB.
+      // Never trust client-supplied role (prevents privilege escalation).
+      if (token.id && (trigger === "update" || trigger === "signIn")) {
         const dbUser = await prisma.user.findUnique({
           where: { id: token.id as string },
           select: { walletAddress: true, role: true, name: true },
@@ -96,7 +85,9 @@ export const authOptions: NextAuthOptions = {
       if (session.user) {
         session.user.id = token.id as string;
         session.user.role = token.role as Role;
-        session.user.walletAddress = (token.walletAddress as string | null) ?? null;
+        session.user.walletAddress =
+          (token.walletAddress as string | null) ?? null;
+        if (token.name) session.user.name = token.name as string;
       }
       return session;
     },
