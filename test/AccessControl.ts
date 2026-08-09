@@ -1,5 +1,5 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import hre from "hardhat";
 import { time } from "@nomicfoundation/hardhat-network-helpers";
 import {
   AccessControlRegistry,
@@ -7,6 +7,8 @@ import {
   PatientRecords,
 } from "../typechain-types";
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
+
+const { ethers } = hre;
 
 describe("MediChain AccessControl + PatientRecords + AuditLog", function () {
   let auditLog: AuditLog;

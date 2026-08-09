@@ -8,6 +8,8 @@ import { wrapAesKey } from "@/lib/crypto/key-wrap-server";
 import { toIpfsCidHash, toOnChainRecordId } from "@/lib/contracts/ids";
 import { prisma } from "@/lib/prisma";
 
+export const dynamic = "force-dynamic";
+
 const createSchema = z.object({
   title: z.string().min(1).max(200),
   type: z.enum(["prescription", "lab", "imaging", "discharge", "other"]),

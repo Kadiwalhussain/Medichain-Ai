@@ -408,12 +408,4 @@ contract AccessControlRegistry {
         }
         return true;
     }
-
-    function _isValid(Permission memory p) internal view returns (bool) {
-        if (!p.active) return false;
-        if (p.expiryTimestamp != 0 && block.timestamp > p.expiryTimestamp) {
-            return false;
-        }
-        return true;
-    }
 }

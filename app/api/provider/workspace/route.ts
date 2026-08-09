@@ -5,6 +5,7 @@ import { authOptions } from "@/lib/auth";
 import { getDoctorWorkspace } from "@/lib/provider/access";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {

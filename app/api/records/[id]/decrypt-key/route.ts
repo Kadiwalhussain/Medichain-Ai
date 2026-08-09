@@ -1,15 +1,17 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
-import { getAddress, type Address, type Hex } from "viem";
 
-import { checkOnChainAccess } from "@/lib/access/check-access";
+import { checkRecordAccess } from "@/lib/access/check-access";
+import { logAuditEvent } from "@/lib/audit/log-event";
 import { authOptions } from "@/lib/auth";
 import { unwrapAesKey } from "@/lib/crypto/key-wrap-server";
 import { prisma } from "@/lib/prisma";
 
+export const dynamic = "force-dynamic";
+
 /**
  * Return the unwrapped AES key ONLY if the requester is authorized
- * (patient owner or on-chain hasAccess).
+ * (patient owner, on-chain hasAccess, or offline audit grant).
  *
  * Client then fetches IPFS ciphertext and decrypts in-browser.
  * Never logs the raw key.
@@ -44,53 +46,27 @@ export async function POST(
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
 
-    let allowed = record.userId === session.user.id;
-    let accessReason: string = allowed ? "owner" : "denied";
+    const access = await checkRecordAccess({
+      sessionUserId: session.user.id,
+      sessionWallet: session.user.walletAddress,
+      record: {
+        id: record.id,
+        userId: record.userId,
+        patientWallet: record.patientWallet,
+        onChainRecordId: record.onChainRecordId,
+      },
+    });
 
-    if (!allowed) {
-      const wallet = session.user.walletAddress;
-      if (!wallet) {
-        return NextResponse.json(
-          {
-            error: "Access Denied",
-            code: "ACCESS_DENIED",
-            message:
-              "You do not have permission to decrypt this record. Connect a wallet with on-chain access.",
-          },
-          { status: 403 }
-        );
-      }
-
-      let requester: Address;
-      let patient: Address;
-      try {
-        requester = getAddress(wallet);
-        patient = getAddress(record.patientWallet);
-      } catch {
-        return NextResponse.json(
-          { error: "Access Denied", code: "ACCESS_DENIED" },
-          { status: 403 }
-        );
-      }
-
-      const access = await checkOnChainAccess({
-        requesterWallet: requester,
-        patientWallet: patient,
-        recordId: record.onChainRecordId as Hex,
-      });
-
-      allowed = access.allowed;
-      accessReason = access.reason;
-    }
-
-    if (!allowed) {
+    if (!access.allowed) {
       return NextResponse.json(
         {
           error: "Access Denied",
           code: "ACCESS_DENIED",
           message:
-            "On-chain AccessControl reports no active grant for your wallet. Request access from the patient.",
-          reason: accessReason,
+            access.reason === "no_wallet"
+              ? "You do not have permission to decrypt this record. Connect a wallet with an active grant."
+              : "No active grant for your wallet. Request access from the patient.",
+          reason: access.reason,
         },
         { status: 403 }
       );
@@ -99,13 +75,26 @@ export async function POST(
     // PROTOTYPE: unwrap server-KEK-wrapped key for authorized client only
     const aesKeyRawBase64 = unwrapAesKey(record.wrappedAesKey);
 
+    // Audit provider views (not patient self-views)
+    if (access.reason !== "owner" && session.user.walletAddress) {
+      void logAuditEvent({
+        userId: record.userId,
+        patientWallet: record.patientWallet,
+        actorWallet: session.user.walletAddress,
+        eventType: "view",
+        provider: session.user.walletAddress,
+        recordId: record.id,
+        meta: `decrypt-key · ${access.reason}`,
+      });
+    }
+
     return NextResponse.json({
       aesKeyRawBase64,
       ipfsCid: record.ipfsCid,
       mimeType: record.mimeType,
       fileName: record.fileName,
       iv: record.iv,
-      access: accessReason,
+      access: access.reason,
     });
   } catch (error) {
     console.error("[decrypt-key]", error);

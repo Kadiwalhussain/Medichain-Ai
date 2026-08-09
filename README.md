@@ -13,7 +13,7 @@
 [![Prisma](https://img.shields.io/badge/Prisma-PostgreSQL-2D3748?style=for-the-badge&logo=prisma)](https://www.prisma.io/)
 [![Mistral AI](https://img.shields.io/badge/Mistral-AI-FF7000?style=for-the-badge)](https://mistral.ai/)
 
-[Features](#-features) · [Architecture](#-architecture) · [Quick start](#-quick-start) · [Demo accounts](#-demo-accounts) · [Smart contracts](#-smart-contracts) · [Deploy](#-deployment)
+[How it works](#-how-it-works-background-deep-dive) · [Database](#-database-postgresql--prisma) · [Smart contracts](#-smart-contracts-solidity) · [Mermaid diagrams](#-mermaid-diagrams) · [Quick start](#-quick-start)
 
 </div>
 
@@ -21,7 +21,14 @@
 
 ## Overview
 
-**MediChain AI** is a full-stack healthcare platform that puts patients in control of their medical data. Records are encrypted on the client, stored as ciphertext on IPFS, and indexed on-chain with hashes only — never clinical free text. Patients grant and revoke provider access, prepare emergency critical-info cards for ER teams, and use Mistral-powered AI to understand labs and reports in plain language.
+**MediChain AI** is a full-stack healthcare platform that puts patients in control of their medical data.
+
+| Layer | What lives there | What never lives there |
+| --- | --- | --- |
+| **Browser** | AES-GCM encryption/decryption, wallet signatures | — |
+| **PostgreSQL (Prisma)** | User accounts, record *metadata*, wrapped AES keys, AI summaries, emergency critical fields, audit mirror | Plaintext medical files |
+| **IPFS (Pinata or local)** | Encrypted JSON envelopes (ciphertext only) | Plaintext clinical content |
+| **Blockchain (Polygon Amoy / Sepolia)** | Hashes, record IDs, permission grants, audit action tags | Clinical free text, file bytes, AES keys |
 
 | Who | What they get |
 | --- | --- |
@@ -29,107 +36,524 @@
 | **Doctors** | Shared-patient workspace, visit prep briefs, time-limited emergency claims |
 | **Hospital admins** | Facility ops view, staff load, network patients, access policies, AI ops brief |
 
-> **Prototype notice:** This project demonstrates production-minded architecture (encryption, chain commitments, dual audit). Some key-management and emergency fields are intentionally simplified for demos — see [Privacy & security](#-privacy--security).
-
----
-
-## Why MediChain?
-
-Healthcare data is still fragmented, hard to own, and hard to trust:
-
-- **Scattered** — labs, clinics, and hospitals each keep their own copy  
-- **Opaque** — patients rarely know who accessed what, and when  
-- **Locked in** — switching providers means retelling your story from scratch  
-- **Jargon-heavy** — results arrive without context patients can act on  
-
-MediChain addresses this with three principles:
-
-1. **Store safely** — client-side AES-GCM encryption before anything leaves the device  
-2. **Share with permission** — on-chain grants/revokes + emergency time-boxed access  
-3. **Understand with AI** — educational summaries and follow-up chat (always with a medical disclaimer)
+> **Prototype notice:** Key wrapping uses a server `RECORD_KEK` and some emergency fields are stored clearly in Postgres for demos. Production should use KMS / threshold encryption and encrypt-at-rest for clinical-adjacent data.
 
 ---
 
 ## Features
 
-### Patient vault
-- Encrypted document upload (labs, imaging, prescriptions, discharge summaries, and more)
-- Step-by-step upload flow: encrypt → pin to IPFS → confirm on-chain (or offline confirm when contracts are unset)
-- Record library with filters, detail sheets, and secure in-browser decrypt & view
-- Activity feed and health-oriented overview cards
-
-### Access control
-- Patient-controlled grants per provider and optional per-record scope
-- Expiry support and full revoke lifecycle
-- Doctor and hospital workspaces that only surface authorized patients/records
-
-### Emergency access
-- Patient-authored critical info (blood group, allergies, meds, conditions, contacts)
-- QR / token link → high-contrast emergency card for clinicians
-- Wallet-signed `emergencyAccess` with duration limits
-- Offline claim path when contracts are not deployed
-
-### AI (Mistral)
-- On-demand report analysis (text + vision models for image reports)
-- Flagged values, suggested questions for the next visit, follow-up streaming chat
-- Clinical brief / visit prep for doctors; facility ops brief for hospital admins
-- **Non-dismissible medical disclaimer** on all AI surfaces — guidance, not diagnosis
-
-### Audit & trust
-- Append-only on-chain `AuditLog` for protocol events  
-- Postgres audit mirror always available (upload, grant, revoke, view, emergency, critical_update)
-- Explorer links when a `txHash` is present
-
-### Auth & multi-role UX
-- NextAuth email/password for dashboards  
-- RainbowKit / wagmi wallet link for chain actions  
-- Role-aware routing: Patient · Doctor · Hospital Admin  
-- Marketing landing, polished dark/light UI (shadcn/ui + Framer Motion)
+- **Dual auth** — NextAuth email/password + RainbowKit wallet link  
+- **Client-side AES-GCM** → IPFS ciphertext → on-chain CID hash  
+- **Permissions** — grant/revoke vault-wide or per-record (hybrid offline + on-chain)  
+- **Emergency card** — critical-info subset + QR + time-boxed provider claim  
+- **Mistral AI** — report analysis, streaming chat, clinical brief, facility ops  
+- **Dual audit** — Postgres always; on-chain `AuditLog` when contracts are deployed  
+- **Role dashboards** — Patient · Doctor · Hospital Admin  
 
 ---
 
-## Architecture
+## How it works (background deep dive)
+
+This section explains **exactly** what happens under the hood so you can reason about the system when debugging or extending it.
+
+### The golden rule
 
 ```
-┌─────────────────────────────────────────────────────────────────────────┐
-│                         MediChain AI (Next.js 14)                        │
-│  Marketing · Auth · Patient / Doctor / Hospital dashboards · Emergency  │
-└────────────┬──────────────────────────┬───────────────────┬─────────────┘
-             │                          │                   │
-             ▼                          ▼                   ▼
-    ┌────────────────┐       ┌──────────────────┐   ┌─────────────────┐
-    │  PostgreSQL    │       │  IPFS (Pinata or │   │  Polygon Amoy / │
-    │  (Prisma)      │       │  local .data/)   │   │  Sepolia        │
-    │  metadata,     │       │  ciphertext only │   │  hashes +       │
-    │  wrapped keys, │       │                  │   │  permissions +  │
-    │  audit mirror, │       │                  │   │  audit trail    │
-    │  AI summaries  │       │                  │   │                 │
-    └────────────────┘       └──────────────────┘   └─────────────────┘
-             │
-             ▼
-    ┌────────────────┐
-    │  Mistral AI    │  server-side only (analyze · chat · briefs)
-    └────────────────┘
+Plaintext medical file  →  only exists in the browser during encrypt/decrypt
+Ciphertext              →  IPFS
+Hashes + permissions    →  blockchain
+Accounts + metadata     →  PostgreSQL
 ```
 
-### Data flow (upload)
+If someone steals your database dump, they get **wrapped** keys (not raw AES keys in clear if KEK is separate), metadata, and AI text — **not** the raw PDFs unless they also have `RECORD_KEK` and the IPFS blobs. If someone steals IPFS pins alone, they get **ciphertext** they cannot decrypt without the AES key.
+
+---
+
+### 1. Authentication & sessions
 
 ```
-Browser                    Server / IPFS                 Blockchain
-───────                    ────────────                 ──────────
-1. Select file
-2. AES-GCM encrypt
-   (key generated client-side)
-3. Upload ciphertext  ──►  Pin to IPFS (CID)
-4. Wrap AES key       ──►  Store metadata + wrapped key
-                           in Postgres (prototype KEK)
-5. Wallet tx          ──────────────────────────────►  PatientRecords
-                                                        recordId +
-                                                        keccak256(CID)
-6. Audit event        ──►  Postgres mirror  +  ─────►  AuditLog
+User registers (email + password + role)
+  → password hashed with bcrypt (cost 12)
+  → User row in Postgres
+
+User logs in
+  → NextAuth Credentials provider verifies bcrypt
+  → JWT session stores: id, role, walletAddress
+  → middleware protects /dashboard/* and requires wallet for dashboards
+
+User links wallet (onboarding)
+  → POST /api/user/link-wallet
+  → walletAddress unique on User
+  → session.update() refreshes JWT
 ```
 
-**Rule of thumb:** clinical free text never goes on-chain. IPFS holds ciphertext only. Postgres holds metadata, prototype key wraps, emergency fields (demo), and educational AI text.
+**Roles** (`enum Role`): `PATIENT` | `DOCTOR` | `HOSPITAL_ADMIN`  
+Routing helpers in `lib/routing.ts` send each role to the right dashboard.
+
+---
+
+### 2. Uploading a medical record (end-to-end)
+
+This is the core write path. Implemented mainly in:
+
+- Client: `hooks/use-secure-upload.ts` + `lib/crypto/aes-client.ts`  
+- API: `/api/ipfs/upload`, `/api/records`  
+- Chain: `PatientRecords.addRecord`  
+- DB: `MedicalRecord` + `AuditEvent`
+
+**Step by step:**
+
+| Step | Where | What happens |
+| --- | --- | --- |
+| 1. Encrypt | Browser | `crypto.subtle` generates AES-256-GCM key + 12-byte IV. File → ciphertext. Envelope JSON: `{ v, alg, iv, ciphertext, mimeType, fileName }`. |
+| 2. Pin | Server `/api/ipfs/upload` | Accepts **only** JSON envelope (must start with `{`). Pins to Pinata if `PINATA_JWT` set, else local `.data/ipfs/` with pseudo-CID `bafydev…`. |
+| 3. Save metadata | Server `/api/records` POST | Computes `onChainRecordId = keccak256(offChainId:wallet)` and `ipfsCidHash = keccak256(CID)`. **Wraps** AES key with server KEK (`lib/crypto/key-wrap-server.ts`). Inserts `MedicalRecord` with `status: pending_chain`. Logs audit `upload`. |
+| 4a. Chain (if configured) | Wallet | User signs `PatientRecords.addRecord(patient, recordId, ipfsCidHash)`. Only hash goes on-chain. |
+| 4b. Offline | Client | If no contract addresses, PATCH status → `confirmed` without tx (dev/demo). |
+| 5. Finalize | Server PATCH | Stores `txHash`, `chainId`, `status: confirmed`. |
+
+**Important IDs:**
+
+```
+MedicalRecord.id          = off-chain cuid-like string (e.g. rec_… or seed_rec_…)
+onChainRecordId           = keccak256( id + ":" + walletLowercase )   → bytes32 on chain
+ipfsCid                   = IPFS content id of encrypted blob
+ipfsCidHash               = keccak256(ipfsCid string)               → bytes32 on chain
+wrappedAesKey             = AES-GCM(KEK, rawKeyBase64)              → only in Postgres
+```
+
+---
+
+### 3. Decrypting / viewing a record
+
+```
+Client SecureViewer
+  → POST /api/records/:id/decrypt-key
+       server: checkRecordAccess (owner | on-chain | offline grant)
+       server: unwrapAesKey(wrappedAesKey) → raw key base64
+       (never logged)
+  → GET /api/ipfs/:cid  (ciphertext JSON)
+  → decryptPayload in browser → Blob URL for PDF/image/text
+```
+
+**Access check order** (`lib/access/check-access.ts`):
+
+1. **Owner** — `record.userId === session.user.id`  
+2. **On-chain** — if contracts configured: `AccessControl.hasAccess(provider, patient, recordId)`  
+3. **Offline hybrid** — Postgres `AuditEvent` grants for provider wallet (not revoked), matching `ALL_RECORDS`, off-chain `record.id`, or `onChainRecordId`  
+
+Emergency claims **do not** unlock full medical files — only the critical-info subset via emergency APIs.
+
+---
+
+### 4. Permissions (grant / revoke)
+
+UI: `/dashboard/permissions` · API: `/api/permissions`
+
+| Mode | Behavior |
+| --- | --- |
+| **Hybrid / offline** (no contracts) | Grant/revoke written as `AuditEvent` (`grant` / `revoke`). Doctor workspace + decrypt-key honor these immediately. |
+| **With contracts** | Patient should also call `AccessControl.grantAccess` / `revokeAccess` from wallet; pass `txHash` into the API for explorer links. On-chain is source of truth; audit mirror still used for UI history. |
+
+**Vault-wide grant:** `recordId = "ALL_RECORDS"` (off-chain) maps to `bytes32(0)` on-chain (`AccessControlRegistry.ALL_RECORDS`).
+
+---
+
+### 5. Emergency access
+
+1. Patient saves critical info (blood group, allergies, meds, …) → Postgres `EmergencyCriticalInfo`  
+2. Optional on-chain: `setCriticalInfo` stores **hashes only**  
+3. Patient gets QR → `/emergency/{token}`  
+4. Provider connects wallet → claims with duration (max 7 days)  
+5. `EmergencyClaim` row + audit `emergency`  
+6. Provider sees high-contrast critical card — **not** the full vault  
+
+---
+
+### 6. AI pipeline
+
+| Endpoint | Purpose |
+| --- | --- |
+| `POST /api/ai/analyze-report` | Mistral (or mock) → summary, flagged values, questions → optional `AiInsight` row |
+| `POST /api/ai/chat` | Follow-up streaming chat with disclaimer |
+| `POST /api/ai/clinical-brief` | Doctor visit-prep brief |
+| `POST /api/ai/facility-ops` | Hospital ops brief |
+| `GET /api/ai/insights` | List patient insights |
+
+- API key: **server-only** `MISTRAL_API_KEY`  
+- UI always shows non-dismissible medical disclaimer  
+- Insights are educational, not a legal medical record of truth  
+
+---
+
+### 7. Hybrid mode (works without deployed contracts)
+
+When `NEXT_PUBLIC_*_ADDRESS` are empty / zero:
+
+| Feature | Offline behavior |
+| --- | --- |
+| Upload | Encrypt + pin + DB; status confirmed offline |
+| Decrypt (owner) | Works |
+| Decrypt (doctor) | Works if audit **grant** exists |
+| Permissions UI | Full grant/revoke via audit mirror |
+| Emergency claim | Works via Postgres |
+| Audit page | Postgres events (no explorer links) |
+| Doctor workspace | Built from grant/view/emergency audit rows |
+
+---
+
+## Mermaid diagrams
+
+> GitHub renders these natively in the README.
+
+### System architecture
+
+```mermaid
+flowchart TB
+  subgraph Client["Browser (Next.js client)"]
+    UI[Dashboards / Landing]
+    AES[AES-GCM encrypt / decrypt]
+    W3[wagmi + RainbowKit wallet]
+  end
+
+  subgraph Next["Next.js App Router + API"]
+    Auth[NextAuth JWT]
+    API[API routes]
+    KEK[Key wrap / unwrap KEK]
+    Mistral[Mistral AI server calls]
+  end
+
+  subgraph Data["Data plane"]
+    PG[(PostgreSQL via Prisma)]
+    IPFS[(IPFS Pinata or .data/ipfs)]
+    CHAIN[(Polygon Amoy / Sepolia)]
+  end
+
+  UI --> Auth
+  UI --> API
+  AES --> API
+  W3 --> CHAIN
+  API --> KEK
+  API --> PG
+  API --> IPFS
+  API --> Mistral
+  API -.->|optional reads/writes| CHAIN
+  W3 -->|addRecord / grantAccess / emergencyAccess| CHAIN
+```
+
+### Upload sequence
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor P as Patient (browser)
+  participant API as Next.js API
+  participant IPFS as IPFS
+  participant DB as PostgreSQL
+  participant BC as PatientRecords (chain)
+
+  P->>P: AES-256-GCM encrypt file
+  P->>API: POST /api/ipfs/upload (ciphertext JSON)
+  API->>IPFS: pinEncryptedBlob
+  IPFS-->>API: CID
+  API-->>P: CID + gateway URL
+
+  P->>API: POST /api/records (metadata + raw AES key)
+  API->>API: wrapAesKey with RECORD_KEK
+  API->>DB: INSERT MedicalRecord (pending_chain)
+  API->>DB: INSERT AuditEvent upload
+  API-->>P: recordId, onChainRecordId, ipfsCidHash
+
+  alt Contracts configured
+    P->>BC: addRecord(patient, recordId, ipfsCidHash)
+    BC-->>P: txHash
+    P->>API: PATCH status=confirmed + txHash
+  else Offline / hybrid
+    P->>API: PATCH status=confirmed (no tx)
+  end
+  API->>DB: UPDATE MedicalRecord
+```
+
+### Decrypt sequence
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor U as User (patient or doctor)
+  participant API as Next.js API
+  participant AC as Access check
+  participant DB as PostgreSQL
+  participant IPFS as IPFS
+  participant BC as AccessControl (optional)
+
+  U->>API: POST /api/records/:id/decrypt-key
+  API->>DB: load MedicalRecord
+  API->>AC: checkRecordAccess
+
+  alt Owner
+    AC-->>API: allowed owner
+  else Contracts live
+    AC->>BC: hasAccess(provider, patient, recordId)
+    BC-->>AC: true/false
+  else Hybrid offline
+    AC->>DB: AuditEvent grants / revokes
+    DB-->>AC: active grant?
+  end
+
+  alt Denied
+    API-->>U: 403 ACCESS_DENIED
+  else Allowed
+    API->>API: unwrapAesKey
+    API-->>U: aesKeyRawBase64 + ipfsCid
+    U->>API: GET /api/ipfs/:cid
+    API->>IPFS: fetch ciphertext
+    IPFS-->>U: encrypted envelope
+    U->>U: decrypt in browser → view
+  end
+```
+
+### Grant / revoke access
+
+```mermaid
+sequenceDiagram
+  actor Patient
+  participant UI as Permissions UI
+  participant API as /api/permissions
+  participant DB as AuditEvent
+  participant AC as AccessControlRegistry
+
+  Patient->>UI: Grant doctor wallet + scope
+  UI->>API: POST action=grant
+  API->>DB: log grant (provider, recordId)
+  opt Contracts configured
+    Patient->>AC: grantAccess(provider, recordId, expiry)
+    AC->>AC: emit AccessGranted + AuditLog
+  end
+
+  Note over DB: Doctor decrypt-key / workspace<br/>reads active grants
+
+  Patient->>UI: Revoke
+  UI->>API: POST action=revoke
+  API->>DB: log revoke
+  opt Contracts configured
+    Patient->>AC: revokeAccess(provider, recordId)
+  end
+```
+
+### Smart contract relationships
+
+```mermaid
+flowchart LR
+  Deployer -->|deploys| AL[AuditLog]
+  Deployer -->|deploys with audit addr| ACR[AccessControlRegistry]
+  Deployer -->|deploys with audit + access| PR[PatientRecords]
+  Deployer -->|setWriter| AL
+
+  ACR -->|logAction| AL
+  PR -->|logAction| AL
+  PR -->|hasAccess check| ACR
+
+  Patient -->|grantAccess / revokeAccess / setCriticalInfo| ACR
+  Provider -->|emergencyAccess| ACR
+  Patient -->|addRecord| PR
+```
+
+### Database entity relationship
+
+```mermaid
+erDiagram
+  User ||--o{ MedicalRecord : owns
+  User ||--o{ AiInsight : has
+  User ||--o| EmergencyCriticalInfo : authors
+  User ||--o| EmergencyAccessToken : has
+  User ||--o{ AuditEvent : "optional userId"
+  User ||--o{ EmergencyClaim : "provider claims"
+  MedicalRecord ||--o{ AiInsight : "optional link"
+
+  User {
+    string id PK
+    string email UK
+    string passwordHash
+    enum role
+    string walletAddress UK
+  }
+
+  MedicalRecord {
+    string id PK
+    string userId FK
+    string ipfsCid
+    string ipfsCidHash
+    string onChainRecordId
+    string wrappedAesKey
+    string iv
+    string status
+    string txHash
+  }
+
+  AiInsight {
+    string id PK
+    string userId FK
+    string recordId FK
+    string summary
+    string flaggedValuesJson
+    string questionsJson
+    string model
+  }
+
+  EmergencyCriticalInfo {
+    string id PK
+    string userId UK
+    string bloodGroup
+    string allergies
+    bool published
+    string payloadHash
+  }
+
+  EmergencyAccessToken {
+    string token UK
+    string userId UK
+    string patientWallet
+    bool active
+  }
+
+  EmergencyClaim {
+    string id PK
+    string patientWallet
+    string providerWallet
+    datetime expiresAt
+  }
+
+  AuditEvent {
+    string id PK
+    string patientWallet
+    string actorWallet
+    string eventType
+    string provider
+    string recordId
+    string txHash
+  }
+```
+
+### Role → data access
+
+```mermaid
+flowchart TB
+  subgraph Patient
+    P1[Own records decrypt]
+    P2[Grant / revoke]
+    P3[AI insights]
+    P4[Emergency publish + QR]
+    P5[Audit log of own vault]
+  end
+
+  subgraph Doctor
+    D1[Shared patients from grants]
+    D2[Decrypt only granted records]
+    D3[Clinical brief AI]
+    D4[Emergency claim critical info]
+  end
+
+  subgraph HospitalAdmin
+    H1[Aggregates + staff load]
+    H2[Network patient metadata]
+    H3[Policies view]
+    H4[Facility ops AI]
+    H5[No plaintext file decrypt]
+  end
+```
+
+---
+
+## Database (PostgreSQL + Prisma)
+
+Schema: [`prisma/schema.prisma`](./prisma/schema.prisma)
+
+### Models (what each table is for)
+
+| Model | Purpose |
+| --- | --- |
+| **User** | Account: name, email, bcrypt hash, role, optional unique wallet |
+| **MedicalRecord** | Off-chain index of an encrypted file: title, type, CID, hashes, **wrapped** AES key, status/tx |
+| **AiInsight** | Educational AI output linked to user (and optionally a record) |
+| **EmergencyCriticalInfo** | Patient-authored ER subset (prototype: cleartext in DB) |
+| **EmergencyAccessToken** | Opaque token for QR `/emergency/{token}` |
+| **EmergencyClaim** | Time-boxed provider claim (mirrors chain emergency when used) |
+| **AuditEvent** | Always-on audit mirror: upload, grant, revoke, view, emergency, critical_update |
+
+### What is intentionally NOT in the DB
+
+- Raw PDF/image bytes  
+- Unwrapped AES keys (only KEK-wrapped)  
+- Full clinical free text on-chain either — DB may hold short AI summaries / emergency fields for the demo  
+
+### Seed data
+
+```bash
+npm run db:seed
+```
+
+Creates demo patients, doctors, hospital admins, encrypted sample records under `.data/ipfs`, AI insights, grants/revokes, and an emergency claim story. See [`DEMO_ACCOUNTS.md`](./DEMO_ACCOUNTS.md).
+
+---
+
+## Smart contracts (Solidity)
+
+Source: [`contracts/`](./contracts) · Tests: [`test/AccessControl.ts`](./test/AccessControl.ts) · Deploy: [`scripts/deploy.ts`](./scripts/deploy.ts)
+
+### Deploy order
+
+1. **AuditLog** — empty trail, deployer is owner + writer  
+2. **AccessControlRegistry(auditLog)**  
+3. **PatientRecords(auditLog, accessControl)**  
+4. `auditLog.setWriter(accessControl, true)`  
+5. `auditLog.setWriter(patientRecords, true)`  
+
+Addresses are printed and written to `deployments/{chainId}.json`.
+
+### Contract responsibilities
+
+#### `AuditLog.sol`
+
+- Append-only list of `{ actor, patient, action, recordId, dataHash, timestamp }`  
+- Only `isWriter` addresses (or owner) may `logAction`  
+- **Never** stores clinical strings — only `bytes32` action tags and hashes  
+
+#### `AccessControlRegistry` (`AccessControl.sol`)
+
+| Function | Who | Effect |
+| --- | --- | --- |
+| `grantAccess(provider, recordId, expiry)` | Patient | Active permission (0 expiry = no expiry) |
+| `revokeAccess(provider, recordId)` | Patient | Deactivates permission |
+| `hasAccess(provider, patient, recordId)` | Anyone (view) | True if specific or `ALL_RECORDS` grant valid; emergency only for emergency record ids |
+| `setCriticalInfo(hashes…)` | Patient | Publishes hash commitments |
+| `emergencyAccess(patient, provider, duration)` | Provider | Time-boxed grant ≤ 7 days; requires published critical info |
+
+Constants:
+
+- `ALL_RECORDS = bytes32(0)` — vault-wide  
+- `EMERGENCY_RECORD = keccak256("EMERGENCY_CRITICAL")`  
+
+#### `PatientRecords.sol`
+
+| Function | Who | Effect |
+| --- | --- | --- |
+| `addRecord(patient, recordId, ipfsCidHash)` | Patient or authorized provider | Indexes metadata; logs `UPLOAD_RECORD` |
+| `getRecord` / `getRecords` / `recordExists` | Anyone (view) | Read index only |
+
+`canWrite` modifier: `msg.sender == patient` OR `accessControl.hasAccess(...)`.
+
+### On-chain vs off-chain mapping
+
+```
+Off-chain                          On-chain
+─────────────────────────────────  ────────────────────────────────
+MedicalRecord.id                   — (not stored; used to derive id)
+onChainRecordId (0x…)              Record.recordId
+ipfsCid (string)                   — (not stored in clear)
+ipfsCidHash (0x…)                  Record.ipfsCidHash
+AuditEvent.eventType "grant"       ACTION_GRANT + Permission
+EmergencyCriticalInfo fields       CriticalInfo *Hash fields only
+```
 
 ---
 
@@ -137,53 +561,15 @@ Browser                    Server / IPFS                 Blockchain
 
 | Layer | Stack |
 | --- | --- |
-| **App** | Next.js 14 (App Router), TypeScript, React 18 |
-| **UI** | Tailwind CSS, shadcn/ui (Radix), Framer Motion, Recharts, Lucide |
-| **State / data** | Zustand, TanStack Query, React Hook Form + Zod |
-| **Auth** | NextAuth (credentials), bcryptjs |
-| **Web3** | wagmi, viem, RainbowKit, Hardhat, ethers, Solidity 0.8.20 |
-| **Storage** | Pinata IPFS (or local `.data/ipfs` fallback) |
-| **Database** | PostgreSQL + Prisma (Supabase-friendly) |
-| **AI** | Mistral (`mistral-small-latest`, `pixtral-12b-2409` for vision) |
-| **Deploy** | Vercel (frontend) · Polygon Amoy / Sepolia (contracts) |
-
----
-
-## Smart contracts
-
-Solidity contracts live in [`/contracts`](./contracts):
-
-| Contract | Role |
-| --- | --- |
-| **`AuditLog.sol`** | Append-only, queryable trail. Writers only. Metadata / hashes — never clinical content. |
-| **`AccessControl.sol`** (`AccessControlRegistry`) | Grants, revokes, critical-info hash commitments, time-limited `emergencyAccess`. |
-| **`PatientRecords.sol`** | On-chain index: `recordId` + `ipfsCidHash` + uploader + timestamp. Patient or authorized writer only. |
-
-### Notable actions (hashed tags)
-
-- `UPLOAD_RECORD`
-- `GRANT_ACCESS` / `REVOKE_ACCESS`
-- `CRITICAL_INFO_UPDATE`
-- `EMERGENCY_ACCESS`
-
-Deploy scripts: [`scripts/deploy.ts`](./scripts/deploy.ts) via Hardhat.
-
-```bash
-npm run contracts:compile
-npm run contracts:test
-npm run contracts:deploy:amoy    # or :local
-```
-
-Copy printed addresses into `.env`:
-
-```bash
-NEXT_PUBLIC_AUDIT_LOG_ADDRESS=0x...
-NEXT_PUBLIC_ACCESS_CONTROL_ADDRESS=0x...
-NEXT_PUBLIC_PATIENT_RECORDS_ADDRESS=0x...
-NEXT_PUBLIC_CHAIN=polygonAmoy   # or sepolia
-```
-
-Without contract addresses, the app still works in **offline / hybrid mode**: encrypt + pin, Postgres audit, and emergency claims offline.
+| App | Next.js 14 App Router, TypeScript, React 18 |
+| UI | Tailwind, shadcn/ui, Framer Motion, Recharts |
+| State | Zustand, TanStack Query |
+| Auth | NextAuth JWT, bcryptjs |
+| Web3 | wagmi, viem, RainbowKit, Hardhat, ethers, Solidity 0.8.20 |
+| Storage | Pinata IPFS or local `.data/ipfs` |
+| DB | PostgreSQL + Prisma (Supabase-friendly) |
+| AI | Mistral (`mistral-small-latest`, `pixtral-12b-2409`) |
+| Deploy | Vercel + Polygon Amoy / Sepolia |
 
 ---
 
@@ -192,28 +578,24 @@ Without contract addresses, the app still works in **offline / hybrid mode**: en
 ```
 medichain-ai/
 ├── app/
-│   ├── (marketing)/          # Landing page
+│   ├── (marketing)/          # Landing
 │   ├── (auth)/               # Login, register, wallet onboarding
-│   ├── dashboard/            # Role dashboards (patient, doctor, hospital, …)
+│   ├── dashboard/            # Patient / doctor / hospital / insights / audit / permissions
 │   ├── emergency/[token]/   # Public ER critical-info view
-│   └── api/                  # Auth, records, IPFS, AI, audit, emergency, workspaces
-├── components/
-│   ├── landing/              # Hero, problem, solution, features, stats
-│   ├── patient/              # Vault UI, upload, records, overview
-│   ├── ai/                   # Insights, chat, disclaimer, analysis
-│   ├── emergency/            # Setup + high-contrast ER view
-│   ├── audit/                # Audit log UI
-│   ├── dashboard/            # Doctor & hospital shells
-│   ├── auth/                 # Forms & wallet link flow
-│   └── ui/                   # shadcn primitives
-├── contracts/                # Solidity (AuditLog, AccessControl, PatientRecords)
-├── lib/                      # crypto, IPFS, contracts, AI, auth, audit helpers
-├── prisma/                   # schema + seed (demo accounts)
-├── scripts/                  # Hardhat deploy, icon generation
+│   └── api/                  # REST: auth, records, ipfs, ai, permissions, emergency, audit
+├── components/               # UI shells, patient vault, AI, emergency, landing
+├── contracts/                # AuditLog, AccessControl, PatientRecords
+├── lib/
+│   ├── access/               # Unified access checks (chain + offline)
+│   ├── crypto/               # AES client + server key wrap
+│   ├── ipfs/                 # Pinata + local store
+│   ├── contracts/            # ABIs, addresses, id helpers
+│   ├── ai/                   # Mistral helpers
+│   └── audit/                # Postgres audit writer
+├── prisma/                   # schema + seed
+├── scripts/                  # deploy.ts, icons
 ├── test/                     # Hardhat tests
-├── hooks/ store/ types/      # Client hooks, Zustand, shared types
-├── docs/                     # Deploy & API key notes
-└── public/                   # Brand assets & favicons
+└── docs/                     # Deploy notes
 ```
 
 ---
@@ -222,23 +604,21 @@ medichain-ai/
 
 ### Prerequisites
 
-- **Node.js** 18+
-- **npm** 9+
-- **PostgreSQL** (local or hosted, e.g. Supabase / Neon)
+- Node.js 18+ · npm 9+ · PostgreSQL  
 
 ### Install & run
 
 ```bash
 git clone https://github.com/Kadiwalhussain/Medichain-Ai.git
-cd Medichain-Ai   # or medichain-ai if your folder name differs
+cd Medichain-Ai
 
 cp .env.example .env
-# Fill DATABASE_URL, NEXTAUTH_*, RECORD_KEK, and optional keys (see below)
+# Set at least: DATABASE_URL, NEXTAUTH_URL, NEXTAUTH_SECRET, RECORD_KEK
 
 npm install
 npx prisma db push
-npm run db:seed          # optional but recommended for demos
-npm run dev              # Turbo dev server → http://localhost:3000
+npm run db:seed          # recommended
+npm run dev              # http://localhost:3000
 ```
 
 ### Scripts
@@ -246,18 +626,16 @@ npm run dev              # Turbo dev server → http://localhost:3000
 | Command | Description |
 | --- | --- |
 | `npm run dev` | Dev server (Turbopack) |
-| `npm run dev:webpack` | Dev server (Webpack) |
 | `npm run build` | `prisma generate` + production build |
 | `npm run start` | Production server |
 | `npm run lint` | ESLint |
 | `npm run db:push` | Push Prisma schema |
 | `npm run db:studio` | Prisma Studio |
-| `npm run db:seed` | Seed demo users, records, insights, audit story |
+| `npm run db:seed` | Seed demo universe |
 | `npm run contracts:compile` | Compile Solidity |
 | `npm run contracts:test` | Hardhat tests |
 | `npm run contracts:deploy:amoy` | Deploy to Polygon Amoy |
 | `npm run contracts:deploy:local` | Deploy on Hardhat network |
-| `npm run icons:generate` | Regenerate app icons |
 
 ---
 
@@ -268,91 +646,64 @@ Copy [`.env.example`](./.env.example) → `.env`. **Never** prefix secrets with 
 | Variable | Required | Purpose |
 | --- | --- | --- |
 | `DATABASE_URL` | **Yes** | PostgreSQL connection string |
-| `NEXTAUTH_URL` | **Yes** | App URL (`http://localhost:3000` locally) |
-| `NEXTAUTH_SECRET` | **Yes** | Session encryption secret |
-| `RECORD_KEK` | **Yes (prod)** | Server KEK wrapping per-file AES keys (**prototype** — use KMS in production) |
-| `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` | Prod | [WalletConnect Cloud](https://cloud.walletconnect.com) project ID |
+| `NEXTAUTH_URL` | **Yes** | App URL |
+| `NEXTAUTH_SECRET` | **Yes** | JWT/session secret |
+| `RECORD_KEK` | **Yes (prod)** | Server KEK for wrapping file AES keys |
+| `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` | Prod | WalletConnect Cloud |
 | `NEXT_PUBLIC_CHAIN` | No | `polygonAmoy` (default) or `sepolia` |
-| `PINATA_JWT` / key+secret | No | Pinata IPFS; without it, local `.data/ipfs` is used |
-| `PINATA_GATEWAY` / `NEXT_PUBLIC_IPFS_GATEWAY` | No | IPFS HTTP gateway base |
-| `MISTRAL_API_KEY` | No | Enables real analysis; mock/sample path if unset |
-| `MISTRAL_MODEL` | No | Default `mistral-small-latest` |
-| `MISTRAL_VISION_MODEL` | No | Default `pixtral-12b-2409` |
-| `AMOY_RPC_URL` / `SEPOLIA_RPC_URL` | Deploy | RPC endpoints |
-| `DEPLOYER_PRIVATE_KEY` | Deploy | Deployer key (**never commit**) |
-| `NEXT_PUBLIC_*_ADDRESS` | Chain features | Deployed contract addresses |
-| `NEXT_PUBLIC_SUPABASE_URL` | Optional | Supabase client helpers |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Optional | Supabase anon/publishable key |
-
-More deploy detail: [`docs/VERCEL_DEPLOY.md`](./docs/VERCEL_DEPLOY.md) · API keys: [`docs/API_KEYS.md`](./docs/API_KEYS.md)
+| `PINATA_JWT` | No | IPFS; else local `.data/ipfs` |
+| `MISTRAL_API_KEY` | No | Real AI; mock path if unset |
+| `AMOY_RPC_URL` / `DEPLOYER_PRIVATE_KEY` | Deploy | Contract deploy |
+| `NEXT_PUBLIC_AUDIT_LOG_ADDRESS` | Chain | Deployed AuditLog |
+| `NEXT_PUBLIC_ACCESS_CONTROL_ADDRESS` | Chain | Deployed AccessControlRegistry |
+| `NEXT_PUBLIC_PATIENT_RECORDS_ADDRESS` | Chain | Deployed PatientRecords |
 
 ---
 
 ## Demo accounts
 
-Seed the database, then sign in. **Password for every account:** `Demo1234`
+**Password for every account:** `Demo1234`
 
-```bash
-npm run db:seed
-npm run dev
-```
-
-### Patients
-
-| Name | Email | Seeded content |
+| Role | Email | Notes |
 | --- | --- | --- |
-| **Ayesha Khan** (primary) | `patient@demo.medichain` | 7 encrypted records, 3 AI insights, full audit timeline, emergency card + QR |
-| Bilal Ahmed | `patient2@demo.medichain` | 2 records, 1 AI insight, emergency card |
-| Sara Malik | `client@demo.medichain` | 2 records, 1 AI insight, emergency card |
+| Patient (primary) | `patient@demo.medichain` | Ayesha — full vault + AI + emergency |
+| Patient | `patient2@demo.medichain` | Bilal |
+| Patient | `client@demo.medichain` | Sara |
+| Doctor (primary) | `doctor@demo.medichain` | Hassan — vault-wide on Ayesha |
+| Doctor | `doctor2@demo.medichain` | Fatima — revoked HbA1c story |
+| Hospital | `hospital@demo.medichain` | City General |
+| Hospital | `hospital2@demo.medichain` | Riverside |
 
-### Doctors
-
-| Name | Email | Workspace |
-| --- | --- | --- |
-| **Dr. Hassan Raza** (primary) | `doctor@demo.medichain` | Ayesha vault-wide + Bilal CBC + active ER claim; AI visit prep |
-| Dr. Fatima Noor | `doctor2@demo.medichain` | Sara thyroid grant; Ayesha HbA1c revoked (access lifecycle demo) |
-
-### Hospital admins
-
-| Name | Email | Workspace |
-| --- | --- | --- |
-| City Hospital Admin | `hospital@demo.medichain` | City General — departments, staff, network patients, policies, AI ops |
-| Riverside Clinic Admin | `hospital2@demo.medichain` | Smaller clinic variant |
-
-All seeded users have a **pre-linked wallet** so dashboards open without MetaMask for UI demos.
-
-Full walkthrough of Ayesha’s records, AI insights, and audit story: **[`DEMO_ACCOUNTS.md`](./DEMO_ACCOUNTS.md)**
+Full story: [`DEMO_ACCOUNTS.md`](./DEMO_ACCOUNTS.md)
 
 ---
 
 ## End-to-end acceptance flow
 
-1. **Register** as Patient → **link wallet** (or use a seeded demo account).  
-2. **My Records** → encrypt/upload a file → appears after confirm.  
-3. **Permissions** (or second account) → grant access on-chain when contracts are set.  
-4. Open a record → **AI Insight** → Analyze (or sample lab) → disclaimer always visible.  
-5. **AI Insights** page → follow-up chat streams.  
-6. **Emergency Access** → save critical info → QR → open `/emergency/{token}` in another wallet → sign `emergencyAccess` → critical card.  
-7. **Audit Log** → filter by type; explorer links when `txHash` is present.  
-8. **Doctor** login → shared patients → AI visit prep.  
-9. **Hospital** login → capacity / providers / network patients / AI ops.
+1. Login as **Ayesha** → My Records → Decrypt & view a lab  
+2. Upload a new file (wallet connected) → appears as confirmed  
+3. **Permissions** → grant a doctor wallet vault or one record  
+4. Login as **Dr Hassan** → shared patients → open record → decrypt  
+5. **AI Insights** → analyze / chat (disclaimer visible)  
+6. **Emergency** → publish critical info → open QR as another user → claim  
+7. **Audit Log** → see upload / grant / view / emergency events  
+8. Hospital admin → capacity, providers, AI ops  
 
 ---
 
-## API surface (high level)
+## API surface
 
-| Area | Routes (under `/api`) |
+| Area | Routes |
 | --- | --- |
-| **Auth** | `auth/[...nextauth]`, `auth/register` |
-| **Records** | `records`, `records/[id]`, `records/[id]/decrypt-key` |
-| **IPFS** | `ipfs/upload`, `ipfs/[cid]` |
-| **AI** | `ai/analyze-report`, `ai/chat`, `ai/insights`, `ai/clinical-brief`, `ai/facility-ops` |
-| **Emergency** | `emergency/critical-info`, `emergency/token/[token]`, `emergency/claim` |
-| **Audit** | `audit` |
-| **Workspaces** | `provider/workspace`, `hospital/workspace` |
-| **User** | `user/link-wallet` |
-
-AI routes keep `MISTRAL_API_KEY` **server-side only**.
+| Auth | `/api/auth/[...nextauth]`, `/api/auth/register` |
+| Records | `/api/records`, `/api/records/[id]`, `/api/records/[id]/decrypt-key` |
+| IPFS | `/api/ipfs/upload`, `/api/ipfs/[cid]` |
+| Permissions | `/api/permissions` |
+| AI | `/api/ai/analyze-report`, `chat`, `insights`, `clinical-brief`, `facility-ops` |
+| Emergency | `/api/emergency/critical-info`, `token/[token]`, `claim` |
+| Workspaces | `/api/provider/workspace`, `/api/hospital/workspace` |
+| Audit | `/api/audit` |
+| User | `/api/user/link-wallet` |
 
 ---
 
@@ -360,13 +711,13 @@ AI routes keep `MISTRAL_API_KEY` **server-side only**.
 
 | Principle | Implementation |
 | --- | --- |
-| No clinical free text on-chain | Only hashes, record IDs, wallets, action tags |
-| Ciphertext-only IPFS | AES-GCM envelope pinned; gateways serve encrypted blobs |
-| Client-side encryption | Keys generated in the browser before upload |
-| Key wrapping (prototype) | Server `RECORD_KEK` wraps AES keys in Postgres — **replace with KMS / threshold encryption for production** |
-| Emergency fields (prototype) | Critical info stored off-chain for demo — **encrypt at rest in production** |
-| AI safety | Educational summaries only; non-dismissible medical disclaimer; minimal retention of source excerpts |
-| Secrets | Never `NEXT_PUBLIC_` for API keys, KEKs, or private keys |
+| No clinical free text on-chain | Only hashes, IDs, wallets, action tags |
+| Ciphertext-only IPFS | AES-GCM envelope |
+| Client-side encrypt/decrypt | Web Crypto in browser |
+| Key wrap (prototype) | `RECORD_KEK` — replace with KMS for production |
+| Emergency scope | Critical subset only — not full vault |
+| AI safety | Disclaimer always; educational only |
+| Secrets | Never `NEXT_PUBLIC_` for keys / KEKs / private keys |
 
 ---
 
@@ -374,61 +725,44 @@ AI routes keep `MISTRAL_API_KEY` **server-side only**.
 
 ### Frontend (Vercel)
 
-1. Import [Kadiwalhussain/Medichain-Ai](https://github.com/Kadiwalhussain/Medichain-Ai) into Vercel.  
-2. Framework: **Next.js** · Root: `./` · Build: `npm run build`.  
-3. Set production env vars (hosted Postgres `DATABASE_URL`, `NEXTAUTH_URL`, secrets).  
-4. Prefer Supabase **session/transaction pooler** for `DATABASE_URL` on serverless.  
-5. Update WalletConnect / callback URLs to your domain.  
-6. Redeploy after adding contract addresses.
-
-See **[`docs/VERCEL_DEPLOY.md`](./docs/VERCEL_DEPLOY.md)** for a full checklist.
+1. Import [Kadiwalhussain/Medichain-Ai](https://github.com/Kadiwalhussain/Medichain-Ai)  
+2. Build: `npm run build` · Root: `./`  
+3. Set production env (hosted Postgres pooler recommended)  
+4. Details: [`docs/VERCEL_DEPLOY.md`](./docs/VERCEL_DEPLOY.md)  
 
 ### Contracts (Polygon Amoy)
 
-1. Fund a deployer with Amoy MATIC.  
-2. Set `AMOY_RPC_URL`, `DEPLOYER_PRIVATE_KEY`, `NEXT_PUBLIC_CHAIN=polygonAmoy`.  
-3. `npm run contracts:compile && npm run contracts:test && npm run contracts:deploy:amoy`  
-4. Paste addresses into Vercel / local `.env` and restart.
+```bash
+npm run contracts:compile
+npm run contracts:test
+npm run contracts:deploy:amoy
+# paste printed addresses into .env / Vercel
+```
 
 ---
 
-## Roles at a glance
+## Recent fixes (maintenance)
 
-```
-PATIENT ─────────── vault, permissions, AI insights, emergency card, audit
-DOCTOR  ─────────── shared patients, authorized records, visit prep AI, ER claims
-HOSPITAL_ADMIN ──── facility overview, staff, network patients, policies, ops AI
-```
-
-Routing and nav are role-aware via NextAuth session + middleware.
-
----
-
-## Design & product principles
-
-- **Patient first** — every share is explicit; revoke is first-class  
-- **Honest AI** — plain language, visit questions, never a silent diagnosis  
-- **Hybrid resilience** — product works with or without live contracts  
-- **Beautiful defaults** — marketing-grade landing, soft clinical UI, dark mode  
-- **Auditability** — dual trail (chain + Postgres) for demos and real networks  
+- Hardhat toolbox peer dependencies installed so `contracts:compile` / `test` work  
+- Unified **offline + on-chain** access checks so demo doctor grants can decrypt  
+- Emergency no longer exposes full medical file list in doctor workspace  
+- Permissions page + `/api/permissions` (was a placeholder)  
+- `isContractsConfigured` requires all three contract addresses  
+- `metadataBase` set for Open Graph URLs  
+- API routes marked `force-dynamic` where session/headers are required  
 
 ---
 
 ## Contributing
 
-Contributions, issues, and feature ideas are welcome.
-
-1. Fork the repo  
-2. Create a branch: `git checkout -b feature/your-feature`  
-3. Commit clearly and open a PR against `main`  
-
-Please avoid committing `.env`, private keys, or real PHI.
+1. Fork → branch → PR against `main`  
+2. Never commit `.env`, private keys, or real PHI  
 
 ---
 
 ## License
 
-This project is provided for educational and demonstration purposes. Review and harden cryptography, key management, compliance (HIPAA/GDPR as applicable), and clinical workflows before any production healthcare use.
+Educational / demonstration purposes. Harden crypto, key management, and compliance before any production healthcare use.
 
 ---
 
@@ -436,11 +770,10 @@ This project is provided for educational and demonstration purposes. Review and 
 
 | Resource | URL |
 | --- | --- |
-| **Repository** | https://github.com/Kadiwalhussain/Medichain-Ai |
-| **Demo accounts** | [DEMO_ACCOUNTS.md](./DEMO_ACCOUNTS.md) |
-| **Vercel deploy guide** | [docs/VERCEL_DEPLOY.md](./docs/VERCEL_DEPLOY.md) |
-| **API keys notes** | [docs/API_KEYS.md](./docs/API_KEYS.md) |
-| **Env template** | [.env.example](./.env.example) |
+| Repository | https://github.com/Kadiwalhussain/Medichain-Ai |
+| Demo accounts | [DEMO_ACCOUNTS.md](./DEMO_ACCOUNTS.md) |
+| Vercel deploy | [docs/VERCEL_DEPLOY.md](./docs/VERCEL_DEPLOY.md) |
+| Env template | [.env.example](./.env.example) |
 
 ---
 
@@ -448,6 +781,6 @@ This project is provided for educational and demonstration purposes. Review and 
 
 **MediChain AI** — *Your health records. Safe, shared, simple.*
 
-Built with Next.js · Solidity · IPFS · Mistral AI
+Built with Next.js · Solidity · IPFS · Mistral AI · Prisma
 
 </div>

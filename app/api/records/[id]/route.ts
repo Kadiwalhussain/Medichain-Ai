@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
-import { getAddress, type Address, type Hex } from "viem";
 import { z } from "zod";
 
-import { checkOnChainAccess } from "@/lib/access/check-access";
+import { checkRecordAccess } from "@/lib/access/check-access";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+
+export const dynamic = "force-dynamic";
 
 const patchSchema = z.object({
   status: z.enum(["pending_chain", "confirmed", "failed"]).optional(),
@@ -52,36 +53,15 @@ export async function GET(
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
 
-    // Owner always can view metadata
-    if (record.userId === session.user.id) {
-      return NextResponse.json({ record, access: "owner" });
-    }
-
-    // Providers: must have linked wallet + on-chain access
-    const wallet = session.user.walletAddress;
-    if (!wallet) {
-      return NextResponse.json(
-        { error: "Access Denied", code: "ACCESS_DENIED" },
-        { status: 403 }
-      );
-    }
-
-    let requester: Address;
-    let patient: Address;
-    try {
-      requester = getAddress(wallet);
-      patient = getAddress(record.patientWallet);
-    } catch {
-      return NextResponse.json(
-        { error: "Access Denied", code: "ACCESS_DENIED" },
-        { status: 403 }
-      );
-    }
-
-    const access = await checkOnChainAccess({
-      requesterWallet: requester,
-      patientWallet: patient,
-      recordId: record.onChainRecordId as Hex,
+    const access = await checkRecordAccess({
+      sessionUserId: session.user.id,
+      sessionWallet: session.user.walletAddress,
+      record: {
+        id: record.id,
+        userId: record.userId,
+        patientWallet: record.patientWallet,
+        onChainRecordId: record.onChainRecordId,
+      },
     });
 
     if (!access.allowed) {

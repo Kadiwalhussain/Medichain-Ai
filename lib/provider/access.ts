@@ -191,6 +191,7 @@ export async function getDoctorWorkspace(doctor: {
           summary: true,
           createdAt: true,
           status: true,
+          onChainRecordId: true,
         },
       },
       insights: {
@@ -213,10 +214,14 @@ export async function getDoctorWorkspace(doctor: {
     const pw = (p.walletAddress || "").toLowerCase();
     const grants = grantMap.get(pw) || [];
     const hasVault = grants.some((g) => g.scope === "vault" && g.active);
-    const activeRecordIds = new Set(
+    // Grants may store off-chain MedicalRecord.id OR on-chain bytes32 hash
+    const activeRecordKeys = new Set(
       grants
         .filter((g) => g.active && g.scope === "record" && g.recordId)
-        .map((g) => g.recordId as string)
+        .flatMap((g) => {
+          const rid = g.recordId as string;
+          return [rid, rid.toLowerCase(), rid.toUpperCase()];
+        })
     );
     const emergency = emergencyClaims.find(
       (c) =>
@@ -227,9 +232,21 @@ export async function getDoctorWorkspace(doctor: {
       walletEq(c.patientWallet, p.walletAddress)
     );
 
-    const visibleRecords = p.records.filter(
-      (r) => hasVault || emergency || activeRecordIds.has(r.id)
-    );
+    // Emergency unlocks critical-info only — NOT full medical files
+    const visibleRecords = p.records.filter((r) => {
+      if (hasVault) return true;
+      if (activeRecordKeys.has(r.id)) return true;
+      if (r.onChainRecordId && activeRecordKeys.has(r.onChainRecordId)) {
+        return true;
+      }
+      if (
+        r.onChainRecordId &&
+        activeRecordKeys.has(r.onChainRecordId.toLowerCase())
+      ) {
+        return true;
+      }
+      return false;
+    });
 
     return {
       id: p.id,

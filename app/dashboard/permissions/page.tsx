@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth";
 
-import { PlaceholderPage } from "@/components/patient/placeholder-page";
+import { PermissionsPageClient } from "@/components/patient/permissions/permissions-page";
 import { authOptions } from "@/lib/auth";
 import { dashboardPathForRole } from "@/lib/routing";
 
@@ -17,11 +17,5 @@ export default async function PermissionsPage() {
     redirect(dashboardPathForRole(session.user.role));
   }
 
-  return (
-    <PlaceholderPage
-      title="Permissions"
-      description="Grant and revoke scoped access for doctors and facilities. Full flow ships with on-chain grants."
-      iconName="key"
-    />
-  );
+  return <PermissionsPageClient />;
 }

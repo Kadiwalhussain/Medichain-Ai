@@ -56,10 +56,16 @@ export function getContractAddresses(chainId?: number) {
 
 export function isContractsConfigured(chainId?: number): boolean {
   const a = getContractAddresses(chainId);
+  const looksLikeAddress = (addr: Address) =>
+    typeof addr === "string" &&
+    addr.length === 42 &&
+    addr.startsWith("0x") &&
+    addr !== zeroAddress;
+
   return (
-    a.patientRecords !== zeroAddress &&
-    a.accessControl !== zeroAddress &&
-    a.patientRecords.length === 42
+    looksLikeAddress(a.patientRecords) &&
+    looksLikeAddress(a.accessControl) &&
+    looksLikeAddress(a.auditLog)
   );
 }
 

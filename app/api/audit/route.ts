@@ -18,6 +18,8 @@ import {
   explorerTxUrl,
   getContractAddresses,
 } from "@/lib/contracts/addresses";
+
+export const dynamic = "force-dynamic";
 import { prisma } from "@/lib/prisma";
 
 function publicClient() {
