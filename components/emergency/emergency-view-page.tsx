@@ -147,8 +147,8 @@ export function EmergencyViewPage({ token }: { token: string }) {
           description: hash.slice(0, 14) + "…",
         });
       } else {
-        // Offline prototype path
-        await fetch("/api/emergency/claim", {
+        // Offline / hybrid path — requires signed-in provider with linked wallet
+        const claimRes = await fetch("/api/emergency/claim", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -157,6 +157,14 @@ export function EmergencyViewPage({ token }: { token: string }) {
             durationSeconds: DEFAULT_DURATION,
           }),
         });
+        const claimData = await claimRes.json().catch(() => ({}));
+        if (!claimRes.ok) {
+          throw new Error(
+            claimData.message ||
+              claimData.error ||
+              "Sign in as a doctor/hospital provider with a linked wallet to claim access."
+          );
+        }
         await fetchCritical(address);
         toast.success("Emergency access granted (offline mode)");
       }
