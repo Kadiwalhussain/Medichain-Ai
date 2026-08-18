@@ -29,4 +29,23 @@ final class AppConfigTests: XCTestCase {
     func testFixtureDemoOrigin() {
         XCTAssertEqual(AppConfig.fixtureDemoOrigin.host, "demo.medichain.local")
     }
+
+    func testReleaseDefaultsNeverUseLocalhost() {
+        let config = AppConfig.releaseDefaults
+        XCTAssertEqual(config.apiBaseURL.scheme, "https")
+        XCTAssertEqual(config.publicOrigin.scheme, "https")
+        XCTAssertNotEqual(config.apiBaseURL.host, "127.0.0.1")
+        XCTAssertNotEqual(config.apiBaseURL.host, "localhost")
+        XCTAssertFalse(config.allowLocalhost)
+        XCTAssertEqual(config.backend, .next)
+    }
+
+    func testBundleFallbackMatchesCompilation() {
+        let fallback = AppConfig.bundleFallback
+        #if DEBUG
+        XCTAssertEqual(fallback, AppConfig.debugDefaults)
+        #else
+        XCTAssertEqual(fallback, AppConfig.releaseDefaults)
+        #endif
+    }
 }

@@ -13,8 +13,8 @@ struct WalletPlaceholderView: View {
                         subtitle: "Paste 0x + 40 hex, or generate a demo address. No WalletConnect in v1."
                     )
                     MCEmptyState(
-                        title: "Wallet onboarding is next",
-                        message: "PR2b adds paste + generate-demo, then POST /api/user/link-wallet. Hospital and doctor accounts still need a linked wallet.",
+                        title: "Wallet onboarding is coming",
+                        message: "Paste a 0x address or generate a demo wallet. Hospital and doctor accounts still need a linked wallet.",
                         systemImage: "wallet.pass",
                         accent: MCPalette.accentLight
                     )

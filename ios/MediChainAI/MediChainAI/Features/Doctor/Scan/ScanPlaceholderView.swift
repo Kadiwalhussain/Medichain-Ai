@@ -7,10 +7,10 @@ struct ScanPlaceholderView: View {
                 MCSectionHeader(
                     eyebrow: "Doctor only",
                     title: "Scan / paste token",
-                    subtitle: "Camera QR and paste land in PR5. Hospital admin has no claim UI."
+                    subtitle: "Scan or paste an emergency token. Hospital admin has no claim UI."
                 )
                 MCEmptyState(
-                    title: "Scanner lands in PR5",
+                    title: "Scanner coming soon",
                     message: "Scan or paste an emergency token, pick a duration, then claim. Emergency never unlocks vault files.",
                     systemImage: "qrcode.viewfinder",
                     accent: Color(hex: 0xE11D48)

@@ -15,7 +15,8 @@ enum MCMetrics {
     static let space24: CGFloat = 24
     static let space32: CGFloat = 32
 
-    static let glassBlur: CGFloat = 20
+    static let glassShadowRadius: CGFloat = 32
+    static let glassShadowY: CGFloat = 8
     static let hairline: CGFloat = 1
 }
 

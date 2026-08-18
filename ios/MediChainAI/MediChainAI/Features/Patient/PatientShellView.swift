@@ -38,7 +38,7 @@ struct PatientOverviewPlaceholderView: View {
                 MCSectionHeader(
                     eyebrow: "Patient",
                     title: "Overview",
-                    subtitle: "Live counts land in PR3. Health sparkline stays bundled and labeled Demo trends."
+                    subtitle: "Summary cards fill in after you sign in. Health sparkline stays bundled and labeled Demo trends."
                 )
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
                     summaryCard("Records", "—", "square.stack.3d.up")
@@ -58,7 +58,7 @@ struct PatientOverviewPlaceholderView: View {
                 }
                 MCEmptyState(
                     title: "No activity yet",
-                    message: "Audit events appear here after you link a wallet. A 400 from /api/audit is an empty feed, not a hard failure.",
+                    message: "Audit events appear here after you link a wallet. Without a wallet this feed stays empty.",
                     systemImage: "clock.arrow.circlepath"
                 )
             }
@@ -89,7 +89,7 @@ struct PatientRecordsPlaceholderView: View {
     var body: some View {
         MCPlaceholderScreen(
             title: "My Records",
-            message: "List, upload, decrypt, and the secure viewer land in PR3. Files are encrypted on this iPhone before upload.",
+            message: "Upload, decrypt, and the secure viewer will live here. Files are encrypted on this iPhone before upload.",
             systemImage: "lock.doc"
         )
     }
@@ -112,7 +112,7 @@ struct PatientEmergencyPlaceholderView: View {
                 MCSectionHeader(
                     eyebrow: "Critical subset only",
                     title: "Emergency Access",
-                    subtitle: "QR and publish land in PR5. Emergency never unlocks vault files."
+                    subtitle: "Publish a critical-info card to show a QR. Emergency never unlocks vault files."
                 )
                 MCCard {
                     VStack(alignment: .leading, spacing: 8) {
@@ -122,14 +122,14 @@ struct PatientEmergencyPlaceholderView: View {
                             Spacer()
                             MCBadge(title: "Unpublished", tone: .warning)
                         }
-                        Text("Blood group, allergies, conditions, and medications. Draft saves send published: false.")
+                        Text("Blood group, allergies, conditions, and medications. Save a draft without publishing, or publish to show the QR.")
                             .font(MCTypography.footnote)
                             .foregroundStyle(.secondary)
                     }
                 }
                 MCEmptyState(
                     title: "No QR yet",
-                    message: "When published, the QR encodes publicOrigin/emergency/{token}. Claims reveal the critical subset only.",
+                    message: "When published, the QR opens a time-limited emergency card. Claims reveal the critical subset only.",
                     systemImage: "qrcode",
                     accent: Color(hex: 0xE11D48)
                 )
@@ -158,7 +158,7 @@ struct PatientAuditPlaceholderView: View {
     var body: some View {
         MCPlaceholderScreen(
             title: "Audit Log",
-            message: "Filters use timestamp, not createdAt. Requires a linked wallet.",
+            message: "Filter by type, provider, and date. A linked wallet is required to load the log.",
             systemImage: "scroll"
         )
     }

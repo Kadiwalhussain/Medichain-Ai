@@ -191,7 +191,7 @@ struct WelcomeView: View {
     }
 }
 
-private struct DemoRoleSheet: View {
+struct DemoRoleSheet: View {
     var onSelect: (Role) -> Void
 
     var body: some View {

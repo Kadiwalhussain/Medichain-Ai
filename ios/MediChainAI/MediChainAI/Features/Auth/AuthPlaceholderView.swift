@@ -3,6 +3,7 @@ import SwiftUI
 struct AuthPlaceholderView: View {
     var mode: AuthPlaceholderMode
     @Environment(AppEnvironment.self) private var environment
+    @State private var showDemoRoles = false
 
     var body: some View {
         NavigationStack {
@@ -12,15 +13,15 @@ struct AuthPlaceholderView: View {
                         eyebrow: mode == .register ? "Account" : "Welcome back",
                         title: mode == .register ? "Create free account" : "Sign in",
                         subtitle: mode == .register
-                            ? "Three steps — account, role, then a wallet. Auth ships in the next iOS PR."
-                            : "Identity-only JWT. This shell does not call the network."
+                            ? "Three steps — account, role, then a wallet. Sign-in is not connected yet."
+                            : "Use your MediChain email. This screen does not call the network yet."
                     )
                     MCEmptyState(
-                        title: mode == .register ? "Registration is next" : "Login is next",
-                        message: "PR2b wires register, login, Keychain, and the wallet gate. Use Try demo to explore the three role shells now.",
+                        title: mode == .register ? "Registration is coming" : "Sign-in is coming",
+                        message: "Create an account or sign in to open your vault. Try a demo role to explore the shells now.",
                         systemImage: mode == .register ? "person.badge.plus" : "person.crop.circle",
                         actionTitle: "Try demo",
-                        action: { environment.openWelcome() }
+                        action: { showDemoRoles = true }
                     )
                     if mode == .register {
                         VStack(spacing: 10) {
@@ -53,6 +54,14 @@ struct AuthPlaceholderView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Back") { environment.openWelcome() }
                 }
+            }
+            .sheet(isPresented: $showDemoRoles) {
+                DemoRoleSheet { role in
+                    showDemoRoles = false
+                    environment.enterDemo(role: role)
+                }
+                .presentationDetents([.medium])
+                .presentationDragIndicator(.visible)
             }
         }
     }

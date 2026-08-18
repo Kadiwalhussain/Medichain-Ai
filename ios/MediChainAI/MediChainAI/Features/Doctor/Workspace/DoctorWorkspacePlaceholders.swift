@@ -17,7 +17,7 @@ struct DoctorOverviewPlaceholderView: View {
                 }
                 MCEmptyState(
                     title: "Workspace is empty",
-                    message: "PR7 loads GET /api/provider/workspace. Decrypt only records you were granted.",
+                    message: "Workspace data loads when you sign in. Decrypt only records you were granted.",
                     systemImage: "stethoscope"
                 )
             }
@@ -46,7 +46,7 @@ struct DoctorPatientsPlaceholderView: View {
     var body: some View {
         MCPlaceholderScreen(
             title: "Shared patients",
-            message: "Emergency-active first. Dossier, granted decrypt, and clinical brief land in PR7.",
+            message: "Patients with an active emergency claim appear first. Dossier, granted decrypt, and visit prep will live here.",
             systemImage: "person.2"
         )
     }

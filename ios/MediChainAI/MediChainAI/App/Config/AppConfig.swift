@@ -17,24 +17,41 @@ struct AppConfig: Equatable, Sendable {
     static let polygonAmoyChainId = 80002
 
     static let debugDefaults = AppConfig(
-        apiBaseURL: URL(string: "http://127.0.0.1:3000")!,
-        publicOrigin: URL(string: "http://127.0.0.1:3000")!,
+        apiBaseURL: URL(static: "http://127.0.0.1:3000"),
+        publicOrigin: URL(static: "http://127.0.0.1:3000"),
         allowLocalhost: true,
         backend: .fixture,
         targetChainId: polygonAmoyChainId
     )
 
-    static let fixtureDemoOrigin = URL(string: "https://demo.medichain.local")!
+    static let releaseDefaults = AppConfig(
+        apiBaseURL: URL(static: "https://medichain.ai"),
+        publicOrigin: URL(static: "https://medichain.ai"),
+        allowLocalhost: false,
+        backend: .next,
+        targetChainId: polygonAmoyChainId
+    )
+
+    static let fixtureDemoOrigin = URL(static: "https://demo.medichain.local")
+
+    static var bundleFallback: AppConfig {
+        #if DEBUG
+        debugDefaults
+        #else
+        releaseDefaults
+        #endif
+    }
 
     static func fromBundle(_ bundle: Bundle = .main) -> AppConfig {
+        let fallback = bundleFallback
         let info = bundle.infoDictionary ?? [:]
-        let base = url(from: info["MEDICHAIN_API_BASE_URL"], fallback: debugDefaults.apiBaseURL)
-        let origin = url(from: info["MEDICHAIN_PUBLIC_ORIGIN"], fallback: debugDefaults.publicOrigin)
-        let allow = bool(from: info["MEDICHAIN_ALLOW_LOCALHOST"], fallback: debugDefaults.allowLocalhost)
+        let base = url(from: info["MEDICHAIN_API_BASE_URL"], fallback: fallback.apiBaseURL)
+        let origin = url(from: info["MEDICHAIN_PUBLIC_ORIGIN"], fallback: fallback.publicOrigin)
+        let allow = bool(from: info["MEDICHAIN_ALLOW_LOCALHOST"], fallback: fallback.allowLocalhost)
         let backendRaw = (info["MEDICHAIN_API_BACKEND"] as? String)?
             .trimmingCharacters(in: .whitespacesAndNewlines)
             .lowercased()
-        let backend = backendRaw.flatMap(APIBackend.init(rawValue:)) ?? .fixture
+        let backend = backendRaw.flatMap(APIBackend.init(rawValue:)) ?? fallback.backend
         return AppConfig(
             apiBaseURL: base,
             publicOrigin: origin,
@@ -57,6 +74,16 @@ struct AppConfig: Equatable, Sendable {
         case "NO", "FALSE", "0": return false
         default: return fallback
         }
+    }
+}
+
+extension URL {
+    init(static string: StaticString) {
+        let raw = string.withUTF8Buffer { String(decoding: $0, as: UTF8.self) }
+        guard let url = URL(string: raw) else {
+            preconditionFailure("Invalid URL literal: \(raw)")
+        }
+        self = url
     }
 }
 

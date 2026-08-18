@@ -84,7 +84,7 @@ struct MCPlaceholderScreen: View {
                 }
                 MCEmptyState(
                     title: "Coming soon",
-                    message: "This destination is scaffolded in the role shell. Data, network, and crypto land in later PRs.",
+                    message: "This section is ready in the shell. Records and insights appear after you sign in.",
                     systemImage: systemImage,
                     accent: accent
                 )

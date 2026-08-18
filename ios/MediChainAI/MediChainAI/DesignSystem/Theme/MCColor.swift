@@ -80,17 +80,6 @@ struct MCTheme: Equatable {
     }
 }
 
-private struct MCThemeKey: EnvironmentKey {
-    static let defaultValue = MCTheme(isDark: false)
-}
-
-extension EnvironmentValues {
-    var mcTheme: MCTheme {
-        get { self[MCThemeKey.self] }
-        set { self[MCThemeKey.self] = newValue }
-    }
-}
-
 extension Color {
     init(hex: UInt32, alpha: Double = 1) {
         self.init(

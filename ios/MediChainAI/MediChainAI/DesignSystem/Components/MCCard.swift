@@ -25,7 +25,11 @@ struct MCCard<Content: View>: View {
                 RoundedRectangle(cornerRadius: MCMetrics.radius, style: .continuous)
                     .strokeBorder(theme.border.opacity(0.7), lineWidth: 1)
             }
-            .shadow(color: theme.glassShadow, radius: 16, y: 8)
+            .shadow(
+                color: theme.glassShadow,
+                radius: MCMetrics.glassShadowRadius,
+                y: MCMetrics.glassShadowY
+            )
     }
 
     private var theme: MCTheme { .resolve(colorScheme) }

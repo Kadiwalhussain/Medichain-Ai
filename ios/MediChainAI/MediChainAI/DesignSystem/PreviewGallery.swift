@@ -2,7 +2,6 @@ import SwiftUI
 
 struct PreviewGalleryView: View {
     @Environment(AppEnvironment.self) private var environment
-    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         NavigationStack {

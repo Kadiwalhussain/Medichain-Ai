@@ -6,7 +6,7 @@ struct HospitalShellView: View {
             NavigationStack { HospitalCapacityPlaceholderView() }
                 .tabItem { Label("Capacity", systemImage: "building.2") }
             NavigationStack { HospitalProvidersPlaceholderView() }
-                .tabItem { Label("Staff", systemImage: "stethoscope") }
+                .tabItem { Label("Providers", systemImage: "stethoscope") }
             NavigationStack { HospitalNetworkPlaceholderView() }
                 .tabItem { Label("Network", systemImage: "person.3") }
             NavigationStack { HospitalPoliciesPlaceholderView() }
@@ -33,8 +33,8 @@ struct HospitalCapacityPlaceholderView: View {
                     stat("Occupancy", "—")
                 }
                 MCEmptyState(
-                    title: "Ops workspace is next",
-                    message: "PR8 loads GET /api/hospital/workspace. Blood group and conditions stay hidden unless emergencyPublished.",
+                    title: "Ops workspace is empty",
+                    message: "Workspace data loads when you sign in. Blood group and conditions stay hidden unless the emergency card is published.",
                     systemImage: "building.2"
                 )
             }
@@ -43,19 +43,7 @@ struct HospitalCapacityPlaceholderView: View {
         .background(MCScreenBackground())
         .navigationTitle("Capacity")
         .navigationBarTitleDisplayMode(.large)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                NavigationLink {
-                    SettingsView()
-                } label: {
-                    Image(systemName: "gearshape")
-                }
-                .accessibilityLabel("Settings")
-            }
-            ToolbarItem(placement: .topBarTrailing) {
-                AppearanceMenu()
-            }
-        }
+        .hospitalAccountToolbar()
     }
 
     private func stat(_ title: String, _ value: String) -> some View {
@@ -78,6 +66,7 @@ struct HospitalProvidersPlaceholderView: View {
             message: "Staff roster with views and status. Hospital cannot decrypt records those providers unlocked.",
             systemImage: "stethoscope"
         )
+        .hospitalAccountToolbar()
     }
 }
 
@@ -85,9 +74,10 @@ struct HospitalNetworkPlaceholderView: View {
     var body: some View {
         MCPlaceholderScreen(
             title: "Network patients",
-            message: "Show bloodGroup and conditions only when emergencyPublished is true. Unpublished rows render as —.",
+            message: "Blood group and conditions show only when the emergency card is published. Unpublished rows stay hidden.",
             systemImage: "person.3"
         )
+        .hospitalAccountToolbar()
     }
 }
 
@@ -95,9 +85,10 @@ struct HospitalPoliciesPlaceholderView: View {
     var body: some View {
         MCPlaceholderScreen(
             title: "Policies",
-            message: "Facility access policies. No emergency claim sheet on this role.",
+            message: "Facility access policies. This role has no emergency claim sheet.",
             systemImage: "checkmark.shield"
         )
+        .hospitalAccountToolbar()
     }
 }
 
@@ -105,11 +96,36 @@ struct HospitalAIPlaceholderView: View {
     var body: some View {
         MCPlaceholderScreen(
             title: "AI ops",
-            message: "Facility-ops brief only. Hospital ViewModel has no decrypt API.",
+            message: "Facility-ops brief only. Hospital admins cannot decrypt records.",
             systemImage: "sparkles",
             accent: MCPalette.accentLight,
             showsDisclaimer: true
         )
+        .hospitalAccountToolbar()
+    }
+}
+
+private struct HospitalAccountToolbar: ViewModifier {
+    func body(content: Content) -> some View {
+        content.toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                NavigationLink {
+                    SettingsView()
+                } label: {
+                    Image(systemName: "gearshape")
+                }
+                .accessibilityLabel("Settings")
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                AppearanceMenu()
+            }
+        }
+    }
+}
+
+private extension View {
+    func hospitalAccountToolbar() -> some View {
+        modifier(HospitalAccountToolbar())
     }
 }
 
