@@ -48,6 +48,8 @@ final class DoctorScanViewModel {
         decision = nil
         lookupGeneration += 1
         let generation = lookupGeneration
+        // Cancelled lookups must not leave the skeleton up; a follow-up loadTeaser sets this again.
+        isLoadingTeaser = false
         guard let token = EmergencyLinkParser.token(from: raw) else {
             error = "Enter a valid emergency token or /emergency/{token} URL."
             return

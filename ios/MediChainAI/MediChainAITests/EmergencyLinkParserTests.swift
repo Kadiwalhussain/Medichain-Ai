@@ -105,6 +105,21 @@ final class EmergencyLinkParserTests: XCTestCase {
         XCTAssertNil(model.reveal)
         XCTAssertEqual(model.error, EmergencyCopy.signInAsDoctor)
     }
+
+    @MainActor
+    func testInvalidPasteClearsSupersededLoadingFlag() async {
+        let environment = AppEnvironment(
+            config: .debugDefaults,
+            session: SessionStore(persisting: InMemorySessionStore())
+        )
+        let model = DoctorScanViewModel()
+        model.isLoadingTeaser = true
+        await model.applyRaw("short", role: .doctor, ownToken: nil, using: environment)
+        XCTAssertFalse(model.isLoadingTeaser)
+        XCTAssertNil(model.teaser)
+        XCTAssertNil(model.decision)
+        XCTAssertEqual(model.error, "Enter a valid emergency token or /emergency/{token} URL.")
+    }
 }
 
 final class EmergencyQRTests: XCTestCase {
