@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
 import { getAddress, type Address } from "viem";
 
-import { authOptions } from "@/lib/auth";
+import { getRequestUser } from "@/lib/auth-request";
 import {
   createPublicClient,
   http,
@@ -77,30 +76,33 @@ export async function POST(
       return NextResponse.json({ error: "Invalid token" }, { status: 404 });
     }
 
-    const session = await getServerSession(authOptions);
-    const wallet =
-      providerWallet ||
-      session?.user?.walletAddress?.toLowerCase() ||
-      null;
-
-    if (!wallet) {
+    const user = await getRequestUser(request);
+    if (!user?.id) {
       return NextResponse.json(
-        { error: "Connect a provider wallet" },
+        {
+          error: "Unauthorized",
+          message: "Sign in as a provider before revealing emergency info.",
+        },
         { status: 401 }
       );
     }
 
-    // Offline claims must belong to the authenticated provider wallet
-    if (
-      session?.user?.walletAddress &&
-      session.user.walletAddress.toLowerCase() !== wallet
-    ) {
+    const sessionWallet = user.walletAddress?.toLowerCase() || null;
+    if (providerWallet && sessionWallet && providerWallet !== sessionWallet) {
       return NextResponse.json(
         {
           error: "Wallet mismatch",
           message: "Use the wallet linked to your signed-in provider account.",
         },
         { status: 403 }
+      );
+    }
+
+    const wallet = sessionWallet;
+    if (!wallet) {
+      return NextResponse.json(
+        { error: "Connect a provider wallet" },
+        { status: 401 }
       );
     }
 
@@ -112,14 +114,7 @@ export async function POST(
         patientWallet: row.patientWallet.toLowerCase(),
         providerWallet: wallet,
         expiresAt: { gt: new Date() },
-        ...(session?.user?.id
-          ? {
-              OR: [
-                { providerUserId: session.user.id },
-                { providerUserId: null },
-              ],
-            }
-          : {}),
+        OR: [{ providerUserId: user.id }, { providerUserId: null }],
       },
       orderBy: { createdAt: "desc" },
     });
@@ -142,10 +137,7 @@ export async function POST(
     }
 
     // Patient owner can always preview their own emergency card
-    if (
-      session?.user?.walletAddress?.toLowerCase() ===
-      row.patientWallet.toLowerCase()
-    ) {
+    if (sessionWallet === row.patientWallet.toLowerCase()) {
       allowed = true;
     }
 

@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
 import { z } from "zod";
 
 import { logAuditEvent } from "@/lib/audit/log-event";
-import { authOptions } from "@/lib/auth";
+import { getRequestUser } from "@/lib/auth-request";
 import { isContractsConfigured } from "@/lib/contracts/addresses";
 import { prisma } from "@/lib/prisma";
 
@@ -13,17 +12,17 @@ export const dynamic = "force-dynamic";
  * List active grants for the logged-in patient (from AuditEvent mirror).
  * On-chain grants should also be written here after wallet confirm for hybrid mode.
  */
-export async function GET() {
+export async function GET(request: Request) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.id) {
+    const user = await getRequestUser(request);
+    if (!user?.id) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
-    if (session.user.role !== "PATIENT") {
+    if (user.role !== "PATIENT") {
       return NextResponse.json({ error: "Patients only" }, { status: 403 });
     }
 
-    const wallet = session.user.walletAddress?.toLowerCase();
+    const wallet = user.walletAddress?.toLowerCase();
     if (!wallet) {
       return NextResponse.json(
         { error: "Link a wallet first", grants: [] },
@@ -50,7 +49,7 @@ export async function GET() {
         },
       }),
       prisma.medicalRecord.findMany({
-        where: { userId: session.user.id },
+        where: { userId: user.id },
         select: { id: true, title: true, type: true, onChainRecordId: true },
         orderBy: { createdAt: "desc" },
       }),
@@ -136,15 +135,15 @@ const grantSchema = z.object({
  */
 export async function POST(request: Request) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.id) {
+    const user = await getRequestUser(request);
+    if (!user?.id) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
-    if (session.user.role !== "PATIENT") {
+    if (user.role !== "PATIENT") {
       return NextResponse.json({ error: "Patients only" }, { status: 403 });
     }
 
-    const patientWallet = session.user.walletAddress;
+    const patientWallet = user.walletAddress;
     if (!patientWallet) {
       return NextResponse.json(
         { error: "Link a wallet before managing permissions" },
@@ -175,7 +174,7 @@ export async function POST(request: Request) {
     if (data.recordId !== "ALL_RECORDS") {
       const rec = await prisma.medicalRecord.findFirst({
         where: {
-          userId: session.user.id,
+          userId: user.id,
           OR: [
             { id: data.recordId },
             { onChainRecordId: data.recordId },
@@ -202,7 +201,7 @@ export async function POST(request: Request) {
           : `Revoked access to record ${data.recordId}`;
 
     await logAuditEvent({
-      userId: session.user.id,
+      userId: user.id,
       patientWallet,
       actorWallet: patientWallet,
       eventType,

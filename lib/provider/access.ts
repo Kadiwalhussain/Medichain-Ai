@@ -546,8 +546,12 @@ export async function getHospitalWorkspace(admin: {
       walletAddress: p.walletAddress,
       records: p._count.records,
       insights: p._count.insights,
-      bloodGroup: p.criticalInfo?.bloodGroup || "—",
-      conditions: p.criticalInfo?.chronicConditions || "—",
+      bloodGroup: p.criticalInfo?.published
+        ? p.criticalInfo.bloodGroup || "—"
+        : "—",
+      conditions: p.criticalInfo?.published
+        ? p.criticalInfo.chronicConditions || "—"
+        : "—",
       emergencyPublished: p.criticalInfo?.published || false,
       createdAt: p.createdAt.toISOString(),
     })),

@@ -1,12 +1,11 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
 import { z } from "zod";
 
 import {
   analyzeReportWithMistral,
   isAiConfigured,
 } from "@/lib/ai/mistral";
-import { authOptions } from "@/lib/auth";
+import { getRequestUser } from "@/lib/auth-request";
 import { prisma } from "@/lib/prisma";
 
 export const runtime = "nodejs";
@@ -29,8 +28,8 @@ const bodySchema = z.object({
 
 export async function POST(request: Request) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.id) {
+    const user = await getRequestUser(request);
+    if (!user?.id) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
@@ -57,7 +56,7 @@ export async function POST(request: Request) {
 
     if (data.recordId) {
       const record = await prisma.medicalRecord.findFirst({
-        where: { id: data.recordId, userId: session.user.id },
+        where: { id: data.recordId, userId: user.id },
         select: { id: true, title: true, type: true },
       });
       if (!record) {
@@ -84,7 +83,7 @@ export async function POST(request: Request) {
     if (data.persist) {
       const insight = await prisma.aiInsight.create({
         data: {
-          userId: session.user.id,
+          userId: user.id,
           recordId,
           recordTitle,
           recordType,

@@ -1,8 +1,7 @@
-import { getServerSession } from "next-auth";
 import { z } from "zod";
 
 import { streamFollowUpChat } from "@/lib/ai/mistral";
-import { authOptions } from "@/lib/auth";
+import { getRequestUser } from "@/lib/auth-request";
 import { prisma } from "@/lib/prisma";
 import type { FlaggedValue } from "@/types/ai";
 
@@ -19,8 +18,8 @@ const bodySchema = z.object({
  * Response: text/event-stream of UTF-8 text chunks (simple SSE-style data lines).
  */
 export async function POST(request: Request) {
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.id) {
+  const user = await getRequestUser(request);
+  if (!user?.id) {
     return new Response(JSON.stringify({ error: "Unauthorized" }), {
       status: 401,
       headers: { "Content-Type": "application/json" },
@@ -46,7 +45,7 @@ export async function POST(request: Request) {
   }
 
   const insight = await prisma.aiInsight.findFirst({
-    where: { id: body.insightId, userId: session.user.id },
+    where: { id: body.insightId, userId: user.id },
   });
 
   if (!insight) {

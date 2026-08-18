@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
 import { z } from "zod";
 
 import { logAuditEvent } from "@/lib/audit/log-event";
-import { authOptions } from "@/lib/auth";
+import { getRequestUser } from "@/lib/auth-request";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -23,8 +22,8 @@ const schema = z.object({
  */
 export async function POST(request: Request) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.id) {
+    const user = await getRequestUser(request);
+    if (!user?.id) {
       return NextResponse.json(
         {
           error: "Unauthorized",
@@ -34,7 +33,7 @@ export async function POST(request: Request) {
       );
     }
 
-    if (session.user.role === "PATIENT") {
+    if (user.role === "PATIENT") {
       return NextResponse.json(
         {
           error: "Forbidden",
@@ -51,7 +50,7 @@ export async function POST(request: Request) {
     }
 
     const data = parsed.data;
-    const sessionWallet = session.user.walletAddress?.toLowerCase();
+    const sessionWallet = user.walletAddress?.toLowerCase();
     if (!sessionWallet) {
       return NextResponse.json(
         {
@@ -107,7 +106,7 @@ export async function POST(request: Request) {
       data: {
         patientWallet: tokenRow.patientWallet.toLowerCase(),
         providerWallet: data.providerWallet.toLowerCase(),
-        providerUserId: session.user.id,
+        providerUserId: user.id,
         durationSeconds: data.durationSeconds,
         expiresAt,
         txHash: data.txHash,

@@ -1,23 +1,22 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
 
 import {
   generateFacilityOpsBrief,
   isAiConfigured,
 } from "@/lib/ai/mistral";
-import { authOptions } from "@/lib/auth";
+import { getRequestUser } from "@/lib/auth-request";
 import { getHospitalWorkspace } from "@/lib/provider/access";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
-export async function POST() {
+export async function POST(request: Request) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.id) {
+    const user = await getRequestUser(request);
+    if (!user?.id) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
-    if (session.user.role !== "HOSPITAL_ADMIN") {
+    if (user.role !== "HOSPITAL_ADMIN") {
       return NextResponse.json(
         { error: "Hospital admins only" },
         { status: 403 }
@@ -25,10 +24,10 @@ export async function POST() {
     }
 
     const workspace = await getHospitalWorkspace({
-      id: session.user.id,
-      name: session.user.name ?? null,
-      email: session.user.email ?? null,
-      walletAddress: session.user.walletAddress,
+      id: user.id,
+      name: user.name ?? null,
+      email: user.email ?? null,
+      walletAddress: user.walletAddress,
     });
 
     const brief = await generateFacilityOpsBrief({

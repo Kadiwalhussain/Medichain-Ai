@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
 
 import { checkRecordAccess } from "@/lib/access/check-access";
 import { logAuditEvent } from "@/lib/audit/log-event";
-import { authOptions } from "@/lib/auth";
+import { getRequestUser } from "@/lib/auth-request";
 import { unwrapAesKey } from "@/lib/crypto/key-wrap-server";
 import { prisma } from "@/lib/prisma";
 
@@ -17,12 +16,12 @@ export const dynamic = "force-dynamic";
  * Never logs the raw key.
  */
 export async function POST(
-  _request: Request,
+  request: Request,
   context: { params: Promise<{ id: string }> | { id: string } }
 ) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.id) {
+    const user = await getRequestUser(request);
+    if (!user?.id) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
@@ -47,8 +46,8 @@ export async function POST(
     }
 
     const access = await checkRecordAccess({
-      sessionUserId: session.user.id,
-      sessionWallet: session.user.walletAddress,
+      sessionUserId: user.id,
+      sessionWallet: user.walletAddress,
       record: {
         id: record.id,
         userId: record.userId,
@@ -76,13 +75,13 @@ export async function POST(
     const aesKeyRawBase64 = unwrapAesKey(record.wrappedAesKey);
 
     // Audit provider views (not patient self-views)
-    if (access.reason !== "owner" && session.user.walletAddress) {
+    if (access.reason !== "owner" && user.walletAddress) {
       void logAuditEvent({
         userId: record.userId,
         patientWallet: record.patientWallet,
-        actorWallet: session.user.walletAddress,
+        actorWallet: user.walletAddress,
         eventType: "view",
-        provider: session.user.walletAddress,
+        provider: user.walletAddress,
         recordId: record.id,
         meta: `decrypt-key · ${access.reason}`,
       });

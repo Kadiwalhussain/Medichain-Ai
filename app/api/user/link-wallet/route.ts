@@ -1,16 +1,16 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
 import { getAddress, isAddress } from "viem";
 
-import { authOptions } from "@/lib/auth";
+import { issueMobileToken } from "@/lib/auth-mobile-token";
+import { getRequestUser, requestUsedBearer } from "@/lib/auth-request";
 import { prisma } from "@/lib/prisma";
 import { linkWalletSchema } from "@/lib/validations/auth";
 
 export async function POST(request: Request) {
   try {
-    const session = await getServerSession(authOptions);
+    const sessionUser = await getRequestUser(request);
 
-    if (!session?.user?.id) {
+    if (!sessionUser?.id) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
@@ -39,7 +39,7 @@ export async function POST(request: Request) {
           equals: checksummed,
           mode: "insensitive",
         },
-        NOT: { id: session.user.id },
+        NOT: { id: sessionUser.id },
       },
     });
 
@@ -51,7 +51,7 @@ export async function POST(request: Request) {
     }
 
     const user = await prisma.user.update({
-      where: { id: session.user.id },
+      where: { id: sessionUser.id },
       data: { walletAddress: checksummed },
       select: {
         id: true,
@@ -60,10 +60,29 @@ export async function POST(request: Request) {
       },
     });
 
-    return NextResponse.json({
+    const payload: {
+      message: string;
+      user: typeof user;
+      token?: string;
+      expiresAt?: string;
+    } = {
       message: "Wallet linked successfully",
       user,
-    });
+    };
+
+    if (requestUsedBearer(request) && sessionUser.email && sessionUser.name) {
+      const issued = await issueMobileToken({
+        id: user.id,
+        email: sessionUser.email,
+        name: sessionUser.name,
+        role: user.role,
+        walletAddress: user.walletAddress,
+      });
+      payload.token = issued.token;
+      payload.expiresAt = issued.expiresAt;
+    }
+
+    return NextResponse.json(payload);
   } catch (error) {
     console.error("[link-wallet]", error);
     return NextResponse.json(
@@ -73,16 +92,16 @@ export async function POST(request: Request) {
   }
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
-    const session = await getServerSession(authOptions);
+    const sessionUser = await getRequestUser(request);
 
-    if (!session?.user?.id) {
+    if (!sessionUser?.id) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const user = await prisma.user.findUnique({
-      where: { id: session.user.id },
+      where: { id: sessionUser.id },
       select: {
         id: true,
         walletAddress: true,

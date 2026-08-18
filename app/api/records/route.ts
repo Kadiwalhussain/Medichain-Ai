@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
 import { z } from "zod";
 
 import { logAuditEvent } from "@/lib/audit/log-event";
-import { authOptions } from "@/lib/auth";
+import { getRequestUser } from "@/lib/auth-request";
 import { wrapAesKey } from "@/lib/crypto/key-wrap-server";
 import { toIpfsCidHash, toOnChainRecordId } from "@/lib/contracts/ids";
 import { prisma } from "@/lib/prisma";
@@ -28,15 +27,15 @@ const createSchema = z.object({
     .regex(/^0x[a-fA-F0-9]{40}$/),
 });
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.id) {
+    const user = await getRequestUser(request);
+    if (!user?.id) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const records = await prisma.medicalRecord.findMany({
-      where: { userId: session.user.id },
+      where: { userId: user.id },
       orderBy: { createdAt: "desc" },
       select: {
         id: true,
@@ -77,8 +76,8 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.id) {
+    const user = await getRequestUser(request);
+    if (!user?.id) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
@@ -93,14 +92,14 @@ export async function POST(request: Request) {
 
     const data = parsed.data;
 
-    if (session.user.role !== "PATIENT") {
+    if (user.role !== "PATIENT") {
       return NextResponse.json(
         { error: "Only patient accounts can upload vault records" },
         { status: 403 }
       );
     }
 
-    const sessionWallet = session.user.walletAddress?.toLowerCase();
+    const sessionWallet = user.walletAddress?.toLowerCase();
     if (!sessionWallet) {
       return NextResponse.json(
         { error: "Link a wallet before uploading records" },
@@ -125,7 +124,7 @@ export async function POST(request: Request) {
     const record = await prisma.medicalRecord.create({
       data: {
         id,
-        userId: session.user.id,
+        userId: user.id,
         title: data.title,
         type: data.type,
         facility: data.facility,
@@ -160,7 +159,7 @@ export async function POST(request: Request) {
     });
 
     await logAuditEvent({
-      userId: session.user.id,
+      userId: user.id,
       patientWallet: data.patientWallet,
       actorWallet: data.patientWallet,
       eventType: "upload",

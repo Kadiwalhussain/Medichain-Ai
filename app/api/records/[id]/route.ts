@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
 import { z } from "zod";
 
 import { checkRecordAccess } from "@/lib/access/check-access";
-import { authOptions } from "@/lib/auth";
+import { getRequestUser } from "@/lib/auth-request";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -15,12 +14,12 @@ const patchSchema = z.object({
 });
 
 export async function GET(
-  _request: Request,
+  request: Request,
   context: { params: Promise<{ id: string }> | { id: string } }
 ) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.id) {
+    const user = await getRequestUser(request);
+    if (!user?.id) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
@@ -54,8 +53,8 @@ export async function GET(
     }
 
     const access = await checkRecordAccess({
-      sessionUserId: session.user.id,
-      sessionWallet: session.user.walletAddress,
+      sessionUserId: user.id,
+      sessionWallet: user.walletAddress,
       record: {
         id: record.id,
         userId: record.userId,
@@ -87,8 +86,8 @@ export async function PATCH(
   context: { params: Promise<{ id: string }> | { id: string } }
 ) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.id) {
+    const user = await getRequestUser(request);
+    if (!user?.id) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
@@ -97,7 +96,7 @@ export async function PATCH(
       where: { id },
       select: { userId: true },
     });
-    if (!existing || existing.userId !== session.user.id) {
+    if (!existing || existing.userId !== user.id) {
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
 

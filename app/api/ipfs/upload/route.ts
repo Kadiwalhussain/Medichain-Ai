@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
 
-import { authOptions } from "@/lib/auth";
+import { getRequestUser } from "@/lib/auth-request";
 import { isPinataConfigured, pinEncryptedBlob } from "@/lib/ipfs/pinata";
 
 /**
@@ -9,8 +8,8 @@ import { isPinataConfigured, pinEncryptedBlob } from "@/lib/ipfs/pinata";
  */
 export async function POST(request: Request) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.id) {
+    const user = await getRequestUser(request);
+    if (!user?.id) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 

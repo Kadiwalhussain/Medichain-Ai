@@ -1,12 +1,11 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
 import { z } from "zod";
 
 import {
   generateClinicalBrief,
   isAiConfigured,
 } from "@/lib/ai/mistral";
-import { authOptions } from "@/lib/auth";
+import { getRequestUser } from "@/lib/auth-request";
 import { getDoctorWorkspace } from "@/lib/provider/access";
 
 export const runtime = "nodejs";
@@ -18,11 +17,11 @@ const bodySchema = z.object({
 
 export async function POST(request: Request) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.id) {
+    const user = await getRequestUser(request);
+    if (!user?.id) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
-    if (session.user.role !== "DOCTOR") {
+    if (user.role !== "DOCTOR") {
       return NextResponse.json({ error: "Doctors only" }, { status: 403 });
     }
 
@@ -33,10 +32,10 @@ export async function POST(request: Request) {
     }
 
     const workspace = await getDoctorWorkspace({
-      id: session.user.id,
-      walletAddress: session.user.walletAddress,
-      name: session.user.name ?? null,
-      email: session.user.email ?? null,
+      id: user.id,
+      walletAddress: user.walletAddress,
+      name: user.name ?? null,
+      email: user.email ?? null,
     });
 
     const patient = workspace.patients.find((p) => p.id === parsed.data.patientId);
@@ -48,7 +47,7 @@ export async function POST(request: Request) {
     }
 
     const brief = await generateClinicalBrief({
-      doctorName: session.user.name || undefined,
+      doctorName: user.name || undefined,
       specialty: workspace.doctor.specialty,
       patientName: patient.name,
       records: patient.records.map((r) => ({

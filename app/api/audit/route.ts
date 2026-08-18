@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
 import {
   createPublicClient,
   http,
@@ -11,7 +10,7 @@ import {
 } from "viem";
 import { polygonAmoy, sepolia } from "viem/chains";
 
-import { authOptions } from "@/lib/auth";
+import { getRequestUser } from "@/lib/auth-request";
 import { getTargetChainId } from "@/lib/chain";
 import { auditLogAbi } from "@/lib/contracts/abis";
 import {
@@ -46,12 +45,12 @@ function actionLabel(action: Hex | string): string {
 
 export async function GET(request: Request) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.id) {
+    const user = await getRequestUser(request);
+    if (!user?.id) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const wallet = session.user.walletAddress?.toLowerCase();
+    const wallet = user.walletAddress?.toLowerCase();
     if (!wallet) {
       return NextResponse.json({ error: "No wallet linked" }, { status: 400 });
     }
