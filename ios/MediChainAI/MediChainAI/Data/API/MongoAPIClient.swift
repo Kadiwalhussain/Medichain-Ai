@@ -101,7 +101,7 @@ enum APIClientFactory {
         case .mongo:
             return MongoAPIClient()
         case .fixture:
-            return UnimplementedAPIClient()
+            return FixtureAPIClient(tokenProvider: http.tokenProvider)
         }
     }
 }

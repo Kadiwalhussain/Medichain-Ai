@@ -1,0 +1,305 @@
+import XCTest
+@testable import MediChainAI
+
+final class FixtureAPIClientTests: XCTestCase {
+    private let password = AuthValidation.demoPassword
+
+    func testKeccak256MatchesEthereum() {
+        XCTAssertEqual(
+            Keccak256.hex(""),
+            "0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470"
+        )
+        XCTAssertEqual(
+            Keccak256.hex("abc"),
+            "0x4e03657aea45a94fc7d47ba826c8d667c0d1e6e33a64a036ec44f58fa12d6c45"
+        )
+    }
+
+    func testSevenDemoAccountsLogin() async throws {
+        let emails = [
+            "patient@demo.medichain",
+            "patient2@demo.medichain",
+            "client@demo.medichain",
+            "doctor@demo.medichain",
+            "doctor2@demo.medichain",
+            "hospital@demo.medichain",
+            "hospital2@demo.medichain"
+        ]
+        for email in emails {
+            let (client, _) = try await signedIn(email: email)
+            let me = try await client.me()
+            XCTAssertEqual(me.user.email, email)
+            XCTAssertNotNil(me.user.walletAddress)
+        }
+    }
+
+    func testWrongPasswordIsUnauthorized() async {
+        let client = FixtureAPIClient()
+        do {
+            _ = try await client.login(email: "patient@demo.medichain", password: "nope")
+            XCTFail("Expected unauthorized")
+        } catch let error as APIError {
+            XCTAssertTrue(error.isUnauthorized)
+        } catch {
+            XCTFail("Unexpected \(error)")
+        }
+    }
+
+    func testAyeshaVaultAndLipidKeyFromKeysJSON() async throws {
+        let (client, _) = try await signedIn(email: "patient@demo.medichain")
+        let records = try await client.listRecords()
+        XCTAssertEqual(records.count, 7)
+        XCTAssertTrue(records.contains { $0.id == FixtureIDs.lipid })
+
+        let key = try await client.decryptKey(recordId: FixtureIDs.lipid)
+        XCTAssertEqual(key.access, .owner)
+        XCTAssertEqual(key.aesKeyRawBase64, bundledKey(FixtureIDs.lipid))
+        XCTAssertNotEqual(key.aesKeyRawBase64, ProcessInfo.processInfo.environment["RECORD_KEK"] ?? "RECORD_KEK")
+    }
+
+    func testGrantThenRevoke() async throws {
+        let (client, box) = try await signedIn(email: "patient@demo.medichain")
+        let fatimaWallet = "0x2222222222222222222222222222222222222222"
+
+        _ = try await client.updatePermission(
+            PermissionActionRequest(
+                action: "grant",
+                providerWallet: fatimaWallet,
+                recordId: FixtureIDs.lipid,
+                meta: "test grant lipid"
+            )
+        )
+
+        try await switchUser(client, box, email: "doctor2@demo.medichain")
+        let granted = try await client.decryptKey(recordId: FixtureIDs.lipid)
+        XCTAssertEqual(granted.access, .offline_grant)
+
+        try await switchUser(client, box, email: "patient@demo.medichain")
+        _ = try await client.updatePermission(
+            PermissionActionRequest(
+                action: "revoke",
+                providerWallet: fatimaWallet,
+                recordId: FixtureIDs.lipid,
+                meta: "test revoke lipid"
+            )
+        )
+
+        try await switchUser(client, box, email: "doctor2@demo.medichain")
+        do {
+            _ = try await client.decryptKey(recordId: FixtureIDs.lipid)
+            XCTFail("Revoked grant should deny decrypt")
+        } catch let error as APIError {
+            guard case .forbidden = error else {
+                return XCTFail("Expected forbidden, got \(error)")
+            }
+        }
+    }
+
+    func testOnChainRecordIdGrantMatches() async throws {
+        let (client, box) = try await signedIn(email: "patient@demo.medichain")
+        let detail = try await client.getRecord(id: FixtureIDs.lipid)
+        XCTAssertTrue(detail.record.onChainRecordId.hasPrefix("0x"))
+        XCTAssertEqual(detail.record.onChainRecordId.count, 66)
+        XCTAssertEqual(
+            detail.record.onChainRecordId,
+            FixtureDigest.onChainRecordId(FixtureIDs.lipid, wallet: "0x1111111111111111111111111111111111111111")
+        )
+
+        _ = try await client.updatePermission(
+            PermissionActionRequest(
+                action: "grant",
+                providerWallet: "0x2222222222222222222222222222222222222222",
+                recordId: detail.record.onChainRecordId,
+                meta: "grant by on-chain id"
+            )
+        )
+
+        try await switchUser(client, box, email: "doctor2@demo.medichain")
+        let key = try await client.decryptKey(recordId: FixtureIDs.lipid)
+        XCTAssertEqual(key.access, .offline_grant)
+    }
+
+    func testEmergencyClaimNeverUnlocksFiles() async throws {
+        let box = TokenBox()
+        let client = FixtureAPIClient(tokenProvider: { box.current() })
+        _ = try await client.register(
+            RegisterRequest(
+                name: "Dr ER Only",
+                email: "er-only@demo.medichain",
+                password: password,
+                confirmPassword: password,
+                role: .doctor
+            )
+        )
+        let session = try await client.login(email: "er-only@demo.medichain", password: password)
+        box.set(session.token)
+        let linked = try await client.linkWallet(address: "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
+        if let token = linked.token { box.set(token) }
+
+        _ = try await client.claimEmergency(
+            EmergencyClaimRequest(
+                token: FixtureIDs.ayeshaToken,
+                providerWallet: "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                durationSeconds: 3600,
+                txHash: nil,
+                chainId: nil
+            )
+        )
+
+        let workspace = try await client.doctorWorkspace()
+        let ayesha = workspace.patients.first { $0.id == FixtureIDs.ayesha }
+        XCTAssertEqual(ayesha?.emergencyClaim?.active, true)
+        XCTAssertTrue(ayesha?.records.isEmpty ?? true, "ER must not add visibleRecords")
+
+        do {
+            _ = try await client.decryptKey(recordId: FixtureIDs.lipid)
+            XCTFail("Emergency must not unlock files")
+        } catch let error as APIError {
+            guard case .forbidden = error else {
+                return XCTFail("Expected forbidden, got \(error)")
+            }
+        }
+    }
+
+    func testFatimaHba1cRevokedAndSaraThyroidGranted() async throws {
+        let (fatima, _) = try await signedIn(email: "doctor2@demo.medichain")
+        do {
+            _ = try await fatima.decryptKey(recordId: FixtureIDs.hba1c)
+            XCTFail("Fatima HbA1c grant is revoked")
+        } catch let error as APIError {
+            guard case .forbidden = error else {
+                return XCTFail("Expected forbidden, got \(error)")
+            }
+        }
+
+        let thyroid = try await fatima.decryptKey(recordId: FixtureIDs.saraThyroid)
+        XCTAssertEqual(thyroid.access, .offline_grant)
+    }
+
+    func testHassanVaultBilalCBCAndActiveER() async throws {
+        let (hassan, _) = try await signedIn(email: "doctor@demo.medichain")
+        let workspace = try await hassan.doctorWorkspace()
+        XCTAssertEqual(workspace.patients.count, 2)
+
+        let ayesha = try XCTUnwrap(workspace.patients.first { $0.id == FixtureIDs.ayesha })
+        XCTAssertEqual(ayesha.records.count, 7)
+        XCTAssertEqual(ayesha.emergencyClaim?.active, true)
+        XCTAssertNotNil(ayesha.criticalInfo)
+
+        let bilal = try XCTUnwrap(workspace.patients.first { $0.id == FixtureIDs.bilal })
+        XCTAssertEqual(bilal.records.map(\.id), [FixtureIDs.bilalCBC])
+        XCTAssertNil(bilal.criticalInfo)
+
+        let lipid = try await hassan.decryptKey(recordId: FixtureIDs.lipid)
+        XCTAssertEqual(lipid.access, .offline_grant)
+        let cbc = try await hassan.decryptKey(recordId: FixtureIDs.bilalCBC)
+        XCTAssertEqual(cbc.access, .offline_grant)
+    }
+
+    func testHospitalCannotDecrypt() async throws {
+        let (hospital, _) = try await signedIn(email: "hospital@demo.medichain")
+        do {
+            _ = try await hospital.decryptKey(recordId: FixtureIDs.lipid)
+            XCTFail("Hospital must not decrypt")
+        } catch let error as APIError {
+            guard case .forbidden = error else {
+                return XCTFail("Expected forbidden, got \(error)")
+            }
+        }
+
+        let city = try await hospital.hospitalWorkspace()
+        XCTAssertEqual(city.facility.code, "CGH-01")
+
+        let (riverside, _) = try await signedIn(email: "hospital2@demo.medichain")
+        let clinic = try await riverside.hospitalWorkspace()
+        XCTAssertEqual(clinic.facility.code, "RIV-01")
+    }
+
+    func testUploadThenGrantOnChainIdDecrypts() async throws {
+        let (client, box) = try await signedIn(email: "patient@demo.medichain")
+        let envelope = try XCTUnwrap(
+            #"{"v":1,"alg":"AES-GCM","iv":"AAAAAAAAAAAA","ciphertext":"AAAA","mimeType":"text/plain","fileName":"note.txt"}"#
+                .data(using: .utf8)
+        )
+        let uploaded = try await client.uploadEncryptedEnvelope(envelope, fileName: "note.txt.enc.json")
+        let created = try await client.createRecord(
+            CreateRecordRequest(
+                title: "In-session note",
+                type: .other,
+                facility: "Patient upload",
+                provider: nil,
+                summary: nil,
+                mimeType: "text/plain",
+                fileName: "note.txt",
+                fileSize: 12,
+                ipfsCid: uploaded.cid,
+                aesKeyRawBase64: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+                iv: "AAAAAAAAAAAA",
+                patientWallet: "0x1111111111111111111111111111111111111111"
+            )
+        )
+        XCTAssertTrue(created.id.hasPrefix("rec_"))
+        XCTAssertEqual(
+            created.onChainRecordId,
+            FixtureDigest.onChainRecordId(created.id, wallet: "0x1111111111111111111111111111111111111111")
+        )
+
+        _ = try await client.updatePermission(
+            PermissionActionRequest(
+                action: "grant",
+                providerWallet: "0x2222222222222222222222222222222222222221",
+                recordId: created.onChainRecordId,
+                meta: nil
+            )
+        )
+
+        try await switchUser(client, box, email: "doctor@demo.medichain")
+        let key = try await client.decryptKey(recordId: created.id)
+        XCTAssertEqual(key.access, .offline_grant)
+        XCTAssertEqual(key.aesKeyRawBase64, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=")
+    }
+
+    @MainActor
+    func testTryDemoLogsInAgainstFixture() async throws {
+        let environment = AppEnvironment(
+            config: .debugDefaults,
+            session: SessionStore(persisting: InMemorySessionStore())
+        )
+        environment.setBackend(.fixture)
+        let session = try await environment.api.login(
+            email: "patient@demo.medichain",
+            password: password
+        )
+        environment.applyAuthenticated(session)
+        XCTAssertEqual(environment.session.user?.email, "patient@demo.medichain")
+        XCTAssertEqual(environment.route, .roleShell(.patient))
+    }
+
+    private func signedIn(email: String) async throws -> (FixtureAPIClient, TokenBox) {
+        let box = TokenBox()
+        let client = FixtureAPIClient(tokenProvider: { box.current() })
+        try await switchUser(client, box, email: email)
+        return (client, box)
+    }
+
+    private func switchUser(_ client: FixtureAPIClient, _ box: TokenBox, email: String) async throws {
+        let session = try await client.login(email: email, password: password)
+        box.set(session.token)
+    }
+
+    private func bundledKey(_ recordId: String) -> String {
+        let bundle = Bundle(for: FixtureAPIClientTests.self)
+        let candidates = [
+            bundle.url(forResource: "keys", withExtension: "json", subdirectory: "Fixtures"),
+            bundle.url(forResource: "keys", withExtension: "json")
+        ]
+        guard let url = candidates.compactMap({ $0 }).first,
+              let data = try? Data(contentsOf: url),
+              let map = try? JSONDecoder().decode([String: String].self, from: data),
+              let key = map[recordId]
+        else {
+            return "TWVkaUNoYWluQUktbGlwaWQtZml4dHVyZS1rZXkzMiE="
+        }
+        return key
+    }
+}

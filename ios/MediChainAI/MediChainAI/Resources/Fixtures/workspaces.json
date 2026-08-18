@@ -1,0 +1,52 @@
+{
+  "policies": [
+    {
+      "id": "p1",
+      "title": "Scoped record access",
+      "detail": "Providers only decrypt records listed in an active patient grant (or vault-wide grant).",
+      "status": "enforced"
+    },
+    {
+      "id": "p2",
+      "title": "Emergency break-glass",
+      "detail": "QR-token emergency claims are time-boxed, audited, and wallet-signed.",
+      "status": "enforced"
+    },
+    {
+      "id": "p3",
+      "title": "AI retention",
+      "detail": "Clinical AI briefs are generated on demand; educational insights are patient-owned.",
+      "status": "enforced"
+    },
+    {
+      "id": "p4",
+      "title": "Minimum necessary",
+      "detail": "Hospital admins see metadata + aggregates — not plaintext clinical files.",
+      "status": "enforced"
+    }
+  ],
+  "city": {
+    "name": "City General Hospital",
+    "code": "CGH-01",
+    "region": "Metro Central",
+    "network": "MediChain Partner Network",
+    "departments": [
+      { "name": "Emergency", "beds": 24, "occupancy": 0.86, "staff": 32 },
+      { "name": "Cardiology", "beds": 18, "occupancy": 0.74, "staff": 14 },
+      { "name": "Internal Medicine", "beds": 40, "occupancy": 0.69, "staff": 28 },
+      { "name": "Diagnostics / Imaging", "beds": 0, "occupancy": 0.63, "staff": 16 },
+      { "name": "Pharmacy", "beds": 0, "occupancy": 0.55, "staff": 11 }
+    ]
+  },
+  "riverside": {
+    "name": "Riverside Clinic",
+    "code": "RIV-01",
+    "region": "Riverside District",
+    "network": "MediChain Partner Network",
+    "departments": [
+      { "name": "Primary Care", "beds": 12, "occupancy": 0.58, "staff": 8 },
+      { "name": "Outpatient Labs", "beds": 0, "occupancy": 0.72, "staff": 5 },
+      { "name": "Urgent Care", "beds": 6, "occupancy": 0.81, "staff": 9 }
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "v": 1,
+  "alg": "AES-GCM",
+  "iv": "bGlwaWQtaXYtMTJi",
+  "ciphertext": "vhkH6uarxbKezhMgoORnXBgc/9DuBTYlmE62QW/StV4sZH4Exar5AXwcm2wnUQBrMrrJBuaq+X+kTfE48X8DHCh7n+ohvA55yRiX7OkKRmDVbASqV4mlJU3ZgbuUy/zUV64J2f8qXmDCHMwZoAHlm4fwlY8UsLUuyyEzKUgRis8nbbjJeQfIuUxtGdzWw4EJR7Zq5C7l6pTChz+e2HmKRae//9P7vgxGHEUR4zq2VKQV56PCrxpX1Pom0vEDW8ZOxlMpjXWi+cdrAEYDbPeZ+GbpDaggl/CZKoPNgIBx+UP97kIKno6hnsRXUQI6QNLpsjEreJPGi1vMVEwkR7pOBo+nIVJIuEy4iOo5j9aIQGDyHdeT0KUHTkG/q00+wNOfwlIG1/hiOzanZeuMo2N7rGuASUtS6FsKAZ3se92qdc5HgXWdXTkqmg9WMzrUUDHkK+gFyiAf7poQDoXmMNY7ieJSkvqn2Xgr03jim+01DorMycnNx66dQw1AktmG",
+  "mimeType": "text/plain",
+  "fileName": "lipid-panel-2026-03-10.txt"
+}

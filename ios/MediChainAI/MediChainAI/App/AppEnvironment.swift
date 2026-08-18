@@ -82,7 +82,22 @@ final class AppEnvironment {
     func enterDemo(role: Role) {
         applyBackend(.fixture, persist: false)
         previewRole = role
-        route = .roleShell(role)
+        Task { await signInDemo(role: role) }
+    }
+
+    private func signInDemo(role: Role) async {
+        let email: String
+        switch role {
+        case .patient: email = "patient@demo.medichain"
+        case .doctor: email = "doctor@demo.medichain"
+        case .hospitalAdmin: email = "hospital@demo.medichain"
+        }
+        do {
+            let session = try await api.login(email: email, password: AuthValidation.demoPassword)
+            applyAuthenticated(session)
+        } catch {
+            route = .roleShell(role)
+        }
     }
 
     func openPreviewGallery() {

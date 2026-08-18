@@ -231,22 +231,13 @@ final class APIDecodingTests: XCTestCase {
         XCTAssertNil(environment.session.current)
     }
 
-    func testMongoAndFixtureStubsThrow() async {
+    func testMongoStubThrowsNotConfigured() async {
         let mongo = MongoAPIClient()
-        let fixture = UnimplementedAPIClient()
         do {
             _ = try await mongo.login(email: "a@b.co", password: "x")
             XCTFail("Mongo should throw")
         } catch let error as APIError {
             XCTAssertEqual(error, .notConfigured)
-        } catch {
-            XCTFail("Unexpected \(error)")
-        }
-        do {
-            _ = try await fixture.me()
-            XCTFail("Fixture should throw")
-        } catch let error as APIError {
-            XCTAssertEqual(error, .notImplemented)
         } catch {
             XCTFail("Unexpected \(error)")
         }

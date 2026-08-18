@@ -1,0 +1,755 @@
+{
+  "password": "Demo1234",
+  "users": [
+    {
+      "id": "seed_user_ayesha",
+      "name": "Ayesha Khan",
+      "email": "patient@demo.medichain",
+      "role": "PATIENT",
+      "walletAddress": "0x1111111111111111111111111111111111111111"
+    },
+    {
+      "id": "seed_user_bilal",
+      "name": "Bilal Ahmed",
+      "email": "patient2@demo.medichain",
+      "role": "PATIENT",
+      "walletAddress": "0x1111111111111111111111111111111111111112"
+    },
+    {
+      "id": "seed_user_sara",
+      "name": "Sara Malik",
+      "email": "client@demo.medichain",
+      "role": "PATIENT",
+      "walletAddress": "0x1111111111111111111111111111111111111113"
+    },
+    {
+      "id": "seed_user_hassan",
+      "name": "Dr. Hassan Raza",
+      "email": "doctor@demo.medichain",
+      "role": "DOCTOR",
+      "walletAddress": "0x2222222222222222222222222222222222222221"
+    },
+    {
+      "id": "seed_user_fatima",
+      "name": "Dr. Fatima Noor",
+      "email": "doctor2@demo.medichain",
+      "role": "DOCTOR",
+      "walletAddress": "0x2222222222222222222222222222222222222222"
+    },
+    {
+      "id": "seed_user_city",
+      "name": "City Hospital Admin",
+      "email": "hospital@demo.medichain",
+      "role": "HOSPITAL_ADMIN",
+      "walletAddress": "0x3333333333333333333333333333333333333331"
+    },
+    {
+      "id": "seed_user_riverside",
+      "name": "Riverside Clinic Admin",
+      "email": "hospital2@demo.medichain",
+      "role": "HOSPITAL_ADMIN",
+      "walletAddress": "0x3333333333333333333333333333333333333332"
+    }
+  ],
+  "records": [
+    {
+      "id": "seed_rec_ayesha_lipid",
+      "userId": "seed_user_ayesha",
+      "title": "Lipid panel — Mar 2026",
+      "type": "lab",
+      "facility": "City Diagnostics",
+      "provider": "Lab Corp Network",
+      "summary": "LDL and triglycerides elevated vs target; HDL adequate.",
+      "fileName": "lipid-panel-2026-03-10.txt",
+      "daysAgo": 4,
+      "mimeType": "text/plain",
+      "ipfsCid": "bafydevad2c878d4add2b81303b2e5f8ab812b2d1c021870d6fb3",
+      "iv": "bGlwaWQtaXYtMTJi",
+      "fileSize": 365,
+      "envelope": {
+        "v": 1,
+        "alg": "AES-GCM",
+        "iv": "bGlwaWQtaXYtMTJi",
+        "ciphertext": "vhkH6uarxbKezhMgoORnXBgc/9DuBTYlmE62QW/StV4sZH4Exar5AXwcm2wnUQBrMrrJBuaq+X+kTfE48X8DHCh7n+ohvA55yRiX7OkKRmDVbASqV4mlJU3ZgbuUy/zUV64J2f8qXmDCHMwZoAHlm4fwlY8UsLUuyyEzKUgRis8nbbjJeQfIuUxtGdzWw4EJR7Zq5C7l6pTChz+e2HmKRae//9P7vgxGHEUR4zq2VKQV56PCrxpX1Pom0vEDW8ZOxlMpjXWi+cdrAEYDbPeZ+GbpDaggl/CZKoPNgIBx+UP97kIKno6hnsRXUQI6QNLpsjEreJPGi1vMVEwkR7pOBo+nIVJIuEy4iOo5j9aIQGDyHdeT0KUHTkG/q00+wNOfwlIG1/hiOzanZeuMo2N7rGuASUtS6FsKAZ3se92qdc5HgXWdXTkqmg9WMzrUUDHkK+gFyiAf7poQDoXmMNY7ieJSkvqn2Xgr03jim+01DorMycnNx66dQw1AktmG",
+        "mimeType": "text/plain",
+        "fileName": "lipid-panel-2026-03-10.txt"
+      }
+    },
+    {
+      "id": "seed_rec_ayesha_cmp",
+      "userId": "seed_user_ayesha",
+      "title": "Comprehensive metabolic panel",
+      "type": "lab",
+      "facility": "City Diagnostics",
+      "provider": "Lab Corp Network",
+      "summary": "Fasting glucose elevated; renal and liver markers normal.",
+      "fileName": "cmp-2026-03-10.txt",
+      "daysAgo": 4,
+      "mimeType": "text/plain",
+      "ipfsCid": "bafydev92b9fa874021400b534028367f48555063b3ab7a437e1e",
+      "iv": "2Pow2AoemfOsov1N",
+      "fileSize": 500,
+      "envelope": {
+        "v": 1,
+        "alg": "AES-GCM",
+        "iv": "2Pow2AoemfOsov1N",
+        "ciphertext": "7CnkbbrVwMJUcJUpJj4Bj83GbKERLk0GhYCClIxeIImp7MiTRUqBa7JwErdxecZ48UTtkXry9gneGER0tRi+MD+UO2SJrHXtGryUAW6tscIFP/4DAtZuVcXybXIjDMGP2pMxfv7Twv/2Hg8u30o5ZEGEOnUHWFSm6OijAkvhg7mFDhGYzTg2gfi++wdxY6bWIZwv4WJGwQdYQA2XHwUK+iiIJk0+RCVDEpXfUeMDS17wcioS35R2kFpTqCkLurC/Bg1HVsYfc/z9TT0/yOH6vU1++t4jUtmH44gudfZ5N7u+bHrHVuGXgR0/4B8HtqCIJv9W5U25NyGULBWYl3Lxi+FosQJ5rPlFwt8aebeUKQjAk7eZVrnQFIFP0vgroxH6H7HcaT3pw88ud6QKFTOfKrFl5trmmm0FRzzDyQMQDPQHGEvfVbyVrYx4ynFxaAtSIc1JL1moHBXeBXHVR32MyPzuvf3A9nXX2WGPax/wHqLYlPskmGAcrTdsxWqlHKwNwth8t0sJvorceqhaQSUsouZtJtec0sBZhILSlTbqRs0w824CO3EJGXe4l37x1ZdJzv3TyIwZAORySAKpVtTuExzUMFxli0wRUUwrm25Dg8xCsqRrLbAmTNRnb7R+ItFMpc/3wjcQC5Vqp4eTk8XdDy45dnFj4iaGTGAr3kaxzVHOZDRQ",
+        "mimeType": "text/plain",
+        "fileName": "cmp-2026-03-10.txt"
+      }
+    },
+    {
+      "id": "seed_rec_ayesha_hba1c",
+      "userId": "seed_user_ayesha",
+      "title": "HbA1c — Feb 2026",
+      "type": "lab",
+      "facility": "Metro Labs",
+      "provider": "Metro Labs",
+      "summary": "HbA1c 6.2% — discuss glycemic goals with PCP.",
+      "fileName": "hba1c-2026-02-20.txt",
+      "daysAgo": 22,
+      "mimeType": "text/plain",
+      "ipfsCid": "bafydev5a7fe777b7b14e67c9737906274811299c2f1bbef92393",
+      "iv": "MzPwnFCj/yqXbApY",
+      "fileSize": 220,
+      "envelope": {
+        "v": 1,
+        "alg": "AES-GCM",
+        "iv": "MzPwnFCj/yqXbApY",
+        "ciphertext": "QFQD6cOmE6bBvWlndNhDD8+uOeQY5oyGEtYPpWBLviUo8iU9J5JpsWocRFc5LIq7AGnyoxc1yRcAay4r9OgtQDI0YdGoL8ibbNbo8Rqn1QEN4Q7gFxsIxylp9FjIfdtEp+oX8snTfFN76Be2TKxO+SYHuf6UUmZ+XnAfKcFAz64iRXYv2mJcI3D8O64CBHM0m/sFvClDNLKEev2isBQK7WEfeKBEk7+I8fJECS2f+fFalgyWNOdQd4IFeRO6BzG30xKyGIoduCZRTwY/nywQfnSVVD0NUdRPGwA04vcvVeK4SI7tcqSP3TX64a0=",
+        "mimeType": "text/plain",
+        "fileName": "hba1c-2026-02-20.txt"
+      }
+    },
+    {
+      "id": "seed_rec_ayesha_rx_met",
+      "userId": "seed_user_ayesha",
+      "title": "Metformin 500mg — refill",
+      "type": "prescription",
+      "facility": "Harbor Family Clinic",
+      "provider": "Dr. Anika Patel",
+      "summary": "Twice daily with meals. 90-day supply.",
+      "fileName": "rx-metformin-2026-03-01.txt",
+      "daysAgo": 13,
+      "mimeType": "text/plain",
+      "ipfsCid": "bafydevc795267cae3f52814bdcdbdbf9642c0f74b0fffc7550c3",
+      "iv": "bdgBww6iuFprjO1j",
+      "fileSize": 190,
+      "envelope": {
+        "v": 1,
+        "alg": "AES-GCM",
+        "iv": "bdgBww6iuFprjO1j",
+        "ciphertext": "RxmyNAH3F0drNdSy4f6HcavftwsgBJLROjtax57AWuh1vUeU/t+EYBRhxi36+W0LHlIPteQYaa0EISAITFB6uONka6vX57nuGYgEffRcMKvOtGwk3nJ7OozSYWdrRYccrLPWqaicl3NBWE2tEUrO9XxNKlGGHxcqwIG09mRqQWoXEbHftCUYeT8mZBeBG8EVmVlTw9mkQqJIoKwT/oiyi+1pU7QKj67q2qORyKvTUhI8y56RzBEwxXLKRfxEwAydkkb6NfTOzd70N3iYNps=",
+        "mimeType": "text/plain",
+        "fileName": "rx-metformin-2026-03-01.txt"
+      }
+    },
+    {
+      "id": "seed_rec_ayesha_rx_lis",
+      "userId": "seed_user_ayesha",
+      "title": "Lisinopril 10mg",
+      "type": "prescription",
+      "facility": "Harbor Family Clinic",
+      "provider": "Dr. Anika Patel",
+      "summary": "Once daily. Monitor home BP weekly.",
+      "fileName": "rx-lisinopril-2026-02-15.txt",
+      "daysAgo": 27,
+      "mimeType": "text/plain",
+      "ipfsCid": "bafydev70e7236e7b479c8ddc72e59993e14a34d21dde36f548e7",
+      "iv": "N6Unj/B/ZUpO9NA7",
+      "fileSize": 201,
+      "envelope": {
+        "v": 1,
+        "alg": "AES-GCM",
+        "iv": "N6Unj/B/ZUpO9NA7",
+        "ciphertext": "3bbAIbihgbvyo91XEU/Ld2dbftT4qsztEH2ES6QCsnDMPUgk3ZIcok40i0dDicktoWZsIV/WVunnrT93yCVJEoCSoGyZquwot/na8kHjfsJR1T8QoqYMFs5NMRec+BB4QYGFJreaNunweQ7bw50s8M7Olu55TKs2B7Qv/CxXnycuW2/qKF3Op5CkrqSuShDzn264iT7vILXBNOsDoC6V79k5ZvJqLBnho9w0G0/qTZwVKmpdLXYKGemgcre+6m7PN1pawEjVhVem/JZCDrWk/+y5LsrxIaD0gQ==",
+        "mimeType": "text/plain",
+        "fileName": "rx-lisinopril-2026-02-15.txt"
+      }
+    },
+    {
+      "id": "seed_rec_ayesha_xray",
+      "userId": "seed_user_ayesha",
+      "title": "Chest X-ray (PA/LAT)",
+      "type": "imaging",
+      "facility": "Riverside Imaging Center",
+      "provider": "Dr. Luis Ortega",
+      "summary": "No acute cardiopulmonary process identified.",
+      "fileName": "cxr-2026-01-28.txt",
+      "daysAgo": 46,
+      "mimeType": "text/plain",
+      "ipfsCid": "bafydev74921ad9f24dc6c85b4aa2e22be84b2311e4843d2b4b9f",
+      "iv": "QRu0Vk9HwWar69TD",
+      "fileSize": 219,
+      "envelope": {
+        "v": 1,
+        "alg": "AES-GCM",
+        "iv": "QRu0Vk9HwWar69TD",
+        "ciphertext": "byKiNZT5RkQ0O2UZePdEQKkHwBTxern0SZuAU4s0Fk9GOi/QLX8+Nr/9s5DE6En7vbcVDpMvtBOohuDpVESv6tql6zV0a6+3wiPA5+YpDfmewqxj8vt8dV8FzMhtLNJbc8Y2qbZPmz8VyW4AZBdq5B1SODqH0wFTdqyv+bWgp73wxlrLfRMRqm0I9UjzQz+QVM7RJgROuM78m0ozLLFyaRnLR6auN98+eHDlGDL7pk2AdXJJgJh7EmlUDX+skb0cNUbD/2dl9097sTpPMPhf34FIgwa96eAtV3N8Q4yzJDXyeA+vT0sJbbI9dQ==",
+        "mimeType": "text/plain",
+        "fileName": "cxr-2026-01-28.txt"
+      }
+    },
+    {
+      "id": "seed_rec_ayesha_discharge",
+      "userId": "seed_user_ayesha",
+      "title": "Observation discharge summary",
+      "type": "discharge",
+      "facility": "Riverside General Hospital",
+      "provider": "Dr. Mei Chen",
+      "summary": "Discharged stable after non-cardiac chest pain observation.",
+      "fileName": "discharge-2026-01-06.txt",
+      "daysAgo": 68,
+      "mimeType": "text/plain",
+      "ipfsCid": "bafydev6b0379d7293f3a93b6ed6613e111e8413ad1d8e58b35a0",
+      "iv": "1n+Jg6CKFGpt3lpC",
+      "fileSize": 281,
+      "envelope": {
+        "v": 1,
+        "alg": "AES-GCM",
+        "iv": "1n+Jg6CKFGpt3lpC",
+        "ciphertext": "TzhuBYHGbzX1pO9jnfwXS7ihgw1GRDIGOIAt6sLHL4wZFfyTdxAxoeolhK7i39JCd1MHEm142xxbtSqIwbVQYnXddX7n7O6gyV7RTEhYoVRRPKvXEpc0Cp/dRLifVD4ibQmPeMUJ541EGV8eIWE67MPJK+f9AqtZMQTy7/hRY+I3nZHLbONeJ4N8q6tbcADKettIltwyDnSnPXtFVaflnAbOxezN2S0aKebHILc2cRCii3jLqyaKBYYzgQpFPepewNI0tHCe2S8L+P93OLP+tQ0S/VPCts2HNldxBzcb/mav0RSGYmYaUdsP91e0GASbTpokxKTEwNc901XVu/xUfVaNvsqq8nAYr5V8YwnwBq0E6LJ2n9vw9oWNdXyh0um8ehKxlMeImjLx",
+        "mimeType": "text/plain",
+        "fileName": "discharge-2026-01-06.txt"
+      }
+    },
+    {
+      "id": "seed_rec_bilal_cbc",
+      "userId": "seed_user_bilal",
+      "title": "Complete blood count",
+      "type": "lab",
+      "facility": "City Diagnostics",
+      "provider": "Lab Corp Network",
+      "summary": "CBC within reference ranges.",
+      "fileName": "cbc-2026-03-12.txt",
+      "daysAgo": 2,
+      "mimeType": "text/plain",
+      "ipfsCid": "bafydev21d88bd8a69a189eb13881ad2524f11fd719625825bb89",
+      "iv": "+QTT7875Umc3+nk/",
+      "fileSize": 337,
+      "envelope": {
+        "v": 1,
+        "alg": "AES-GCM",
+        "iv": "+QTT7875Umc3+nk/",
+        "ciphertext": "RmtO+FV1sCG1UB+W0ZHv3AIaRMwuFz1KLpV+VRvWQpuX56NVEOW/CcfH3ecRb6WV9su+psQ7dZMXUThcYqpnSUgz3St/w8SWeilUVsnxo5tqTgnO84m6aEYUYED/+iMPnUl5r9UlTXpvy/EV15HA+j3HZfdWiXbMb7+GTkZObimtoSMKePYRUoG2ovlx/hIQSRYP/rVYXa3KIzO/PtHyJecCDtRjvMXzeAHzWNdSr3FHNykATW0omc6mG4YGGDwbCdib/lHs/V4COz54YSUbCTX2xRZa54UPiujbt8GBXNAJ73Osi7LWGOhfhV0+FQzAHuKrUL91aYyG8VAtqntXpO/HvAAz+JpuM6+nmXx3utDSQx8gyH2H+9boROyhvmuDPzPIiFcyKAr8Hk/SJDZeMVY/gMgferc12HSDJYKJTNxTiqyIQT+oB3QF/g5ehCae9e6B8gLEV97IvEDP2wqaEus=",
+        "mimeType": "text/plain",
+        "fileName": "cbc-2026-03-12.txt"
+      }
+    },
+    {
+      "id": "seed_rec_bilal_rx",
+      "userId": "seed_user_bilal",
+      "title": "Ibuprofen 400mg PRN",
+      "type": "prescription",
+      "facility": "Sports Med Clinic",
+      "provider": "Dr. Hassan Raza",
+      "summary": "Short course for musculoskeletal pain.",
+      "fileName": "rx-ibuprofen-2026-03-08.txt",
+      "daysAgo": 6,
+      "mimeType": "text/plain",
+      "ipfsCid": "bafydeva49c640c74effad10cd36a85716329c1d66ab2f0175efb",
+      "iv": "bztgaptMPQpIBTh/",
+      "fileSize": 189,
+      "envelope": {
+        "v": 1,
+        "alg": "AES-GCM",
+        "iv": "bztgaptMPQpIBTh/",
+        "ciphertext": "4is1QEuj9gFWpQVdEOlBrg91mGcR9EO1ty9k19r9fGD7TMOWeLZYPluDDqvYWOiruXyd1N6CpBLjwCGDR93cz+KoV2vm+XHIPEsr5YgvMAZ7DOc9U790nvcJeylfbrqw0DAXkylJKBGFWBbs9LEKsyDEgnTdOlYEc2QUWUGK5/t9UzY+ee2Ib/UjaE4ATNLqi4AzE8iGSFreGf+ha/74asLNs80YRSydmMqtW8mw4oIghkrxa+d9hwfnLvpr8s5x0LCruQF5Mu8zQFXnnQ==",
+        "mimeType": "text/plain",
+        "fileName": "rx-ibuprofen-2026-03-08.txt"
+      }
+    },
+    {
+      "id": "seed_rec_sara_thyroid",
+      "userId": "seed_user_sara",
+      "title": "Thyroid panel",
+      "type": "lab",
+      "facility": "Metro Labs",
+      "provider": "Metro Labs",
+      "summary": "TSH and free T4/T3 within normal limits.",
+      "fileName": "thyroid-2026-03-05.txt",
+      "daysAgo": 9,
+      "mimeType": "text/plain",
+      "ipfsCid": "bafydevf8a9f8782be55a650f70048a42c72d5d328be85a4c38a7",
+      "iv": "0khR03eBJvgdgPEY",
+      "fileSize": 263,
+      "envelope": {
+        "v": 1,
+        "alg": "AES-GCM",
+        "iv": "0khR03eBJvgdgPEY",
+        "ciphertext": "FmVjulmKbJ5E3K664+bGm2z+YQCD2z5GxQDuc6J0JqySgA2JNWD4GxnXlix6vC7ZXcxlHPE0Ym4dYX8MxOUfhJF9egpAF9YHxaROslnE2EtWdUoWU3g1cWA9vUXyP4CSX7nOw1ylFpH2moz/1kPpZfTD1taobcRpZxOMZRmRFGAf8a8fxXnkZVNIdTWbGq2bXn4Rf77rUBB2RGOOePJNvicFHGXAdI0a4XhLKr2ndAFFZmcfxq31gLbhCjvojXUa65kn34yfESPOe1ztEQ38iRQLPaSyLY4b81iS/kpEyWZg55F/eNgLxMYjPANWViIJzt1HMdAlIBRTTB4CBrohtIzt61WReyZ4yjhZaNBgHohy6VEE/fjh",
+        "mimeType": "text/plain",
+        "fileName": "thyroid-2026-03-05.txt"
+      }
+    },
+    {
+      "id": "seed_rec_sara_rx",
+      "userId": "seed_user_sara",
+      "title": "Vitamin D3 2000 IU",
+      "type": "prescription",
+      "facility": "Women's Health Center",
+      "provider": "Dr. Fatima Noor",
+      "summary": "Daily supplement with food.",
+      "fileName": "rx-vitd-2026-02-28.txt",
+      "daysAgo": 14,
+      "mimeType": "text/plain",
+      "ipfsCid": "bafydev0b5c0e2924d6c7a66bad37a129aaeebb7ca685cd90a165",
+      "iv": "OluiMBinafLSO9Gu",
+      "fileSize": 168,
+      "envelope": {
+        "v": 1,
+        "alg": "AES-GCM",
+        "iv": "OluiMBinafLSO9Gu",
+        "ciphertext": "nEobMDyOIZH/qYUghY7GwdfPTVTPwu12QPz0ebZrgn0oBYwwsiDgRSqC0b4k/fGAoo9NNVT17GGozA7i4eQG48E2AYmW2p7/Ip9rLX2Asalk2Q15atEDVNs/OneLOsWHyZEhUoHXBd/V8gvUELYmLwZBfenRW80SoYiI32XrMyNngpCvsE5Xic+uvzb/1i5JzAMkW7Qv+CpgvELN7lg4dXFPorYJUl4zQT6Rzi/SmFUTiUv827WMlA==",
+        "mimeType": "text/plain",
+        "fileName": "rx-vitd-2026-02-28.txt"
+      }
+    }
+  ],
+  "insights": [
+    {
+      "id": "seed_insight_ayesha_lipid",
+      "userId": "seed_user_ayesha",
+      "recordId": "seed_rec_ayesha_lipid",
+      "recordTitle": "Lipid panel — Mar 2026",
+      "recordType": "lab",
+      "daysAgo": 3,
+      "summary": "Your recent lipid panel shows total cholesterol and LDL (“bad” cholesterol) above common targets, and triglycerides a bit high. HDL is in an acceptable range. This pattern often leads clinicians to discuss diet, activity, and whether medication targets need adjusting — it is not a diagnosis by itself.",
+      "flaggedValues": [
+        {
+          "name": "LDL cholesterol",
+          "value": "142 mg/dL",
+          "referenceRange": "< 100 mg/dL (common target)",
+          "severity": "moderate",
+          "explanation": "Higher LDL is associated with cardiovascular risk over time. Your doctor interprets this with age, BP, diabetes, and family history."
+        },
+        {
+          "name": "Triglycerides",
+          "value": "168 mg/dL",
+          "referenceRange": "< 150 mg/dL",
+          "severity": "low",
+          "explanation": "Mildly elevated triglycerides can relate to meals, sugars, alcohol, or metabolic health. Fasting status matters."
+        },
+        {
+          "name": "Total cholesterol",
+          "value": "218 mg/dL",
+          "referenceRange": "< 200 mg/dL",
+          "severity": "moderate",
+          "explanation": "Total cholesterol is a summary number; LDL and HDL give more actionable detail."
+        }
+      ],
+      "questions": [
+        "What LDL target is right for me given my diabetes?",
+        "Should I change diet or start/adjust a statin?",
+        "When should we repeat this panel?"
+      ],
+      "sourceExcerpt": "CITY DIAGNOSTICS — Lipid Panel\nPatient: Ayesha Khan\nCollected: 2026-03-10 08:15  Fasting: Yes"
+    },
+    {
+      "id": "seed_insight_ayesha_hba1c",
+      "userId": "seed_user_ayesha",
+      "recordId": "seed_rec_ayesha_hba1c",
+      "recordTitle": "HbA1c — Feb 2026",
+      "recordType": "lab",
+      "daysAgo": 20,
+      "summary": "Your HbA1c of 6.2% reflects average blood sugar over roughly 2–3 months. Many guidelines treat values at or above 5.7% as a signal to review lifestyle and medications with a clinician. Combined with your elevated fasting glucose on the CMP, this is worth a focused conversation — not an emergency by itself.",
+      "flaggedValues": [
+        {
+          "name": "HbA1c",
+          "value": "6.2%",
+          "referenceRange": "Often < 5.7% without diabetes diagnosis context",
+          "severity": "moderate",
+          "explanation": "HbA1c is used to track long-term sugar control. Targets differ by person (age, hypoglycemia risk, comorbidities)."
+        }
+      ],
+      "questions": [
+        "What HbA1c goal should I aim for?",
+        "Do my Metformin dose or diet need changes?",
+        "How often should we recheck HbA1c?"
+      ],
+      "sourceExcerpt": "METRO LABS — HbA1c\nPatient: Ayesha Khan\nDate: 2026-02-20\n\nHbA1c                 6.2 %"
+    },
+    {
+      "id": "seed_insight_ayesha_cmp",
+      "userId": "seed_user_ayesha",
+      "recordId": "seed_rec_ayesha_cmp",
+      "recordTitle": "Comprehensive metabolic panel",
+      "recordType": "lab",
+      "daysAgo": 3,
+      "summary": "Kidney and liver markers on this CMP look reassuring. The main callout is fasting glucose at 116 mg/dL, which sits above typical fasting ranges and aligns with your diabetes history. Electrolytes are stable.",
+      "flaggedValues": [
+        {
+          "name": "Glucose (fasting)",
+          "value": "116 mg/dL",
+          "referenceRange": "70–99 mg/dL (typical fasting)",
+          "severity": "moderate",
+          "explanation": "Elevated fasting glucose should be interpreted with HbA1c, meds, and recent illness — not in isolation."
+        }
+      ],
+      "questions": [
+        "Is 116 consistent with my home glucometer readings?",
+        "Should I adjust evening Metformin?"
+      ],
+      "sourceExcerpt": "CITY DIAGNOSTICS — Comprehensive Metabolic Panel\nPatient: Ayesha Khan\nCollected: 2026-03-10 08:15"
+    },
+    {
+      "id": "seed_insight_bilal_cbc",
+      "userId": "seed_user_bilal",
+      "recordId": "seed_rec_bilal_cbc",
+      "recordTitle": "Complete blood count",
+      "recordType": "lab",
+      "daysAgo": 1,
+      "summary": "Bilal’s CBC values fall within common reference ranges. No automated flags for anemia or infection on this snapshot. Always correlate with symptoms (fatigue, fever, bruising).",
+      "flaggedValues": [
+        {
+          "name": "General review",
+          "value": "Within range",
+          "referenceRange": "",
+          "severity": "info",
+          "explanation": "No strong automated abnormalities detected. Clinical context still matters."
+        }
+      ],
+      "questions": [
+        "Do I need any sports-related blood work beyond CBC?"
+      ],
+      "sourceExcerpt": "CITY DIAGNOSTICS — Complete Blood Count\nPatient: Bilal Ahmed\nDate: 2026-03-12"
+    },
+    {
+      "id": "seed_insight_sara_thyroid",
+      "userId": "seed_user_sara",
+      "recordId": "seed_rec_sara_thyroid",
+      "recordTitle": "Thyroid panel",
+      "recordType": "lab",
+      "daysAgo": 8,
+      "summary": "Sara’s TSH, free T4, and free T3 are within typical ranges (euthyroid picture on paper). Migraine care and supplements remain separate topics for her clinician.",
+      "flaggedValues": [
+        {
+          "name": "TSH",
+          "value": "2.1 mIU/L",
+          "referenceRange": "0.4–4.0",
+          "severity": "info",
+          "explanation": "Mid-range TSH; no automated hypo/hyperthyroid flag."
+        }
+      ],
+      "questions": [
+        "Could migraine symptoms ever relate to thyroid changes?",
+        "How often should thyroid labs be repeated?"
+      ],
+      "sourceExcerpt": "METRO LABS — Thyroid Panel\nPatient: Sara Malik\nDate: 2026-03-05"
+    }
+  ],
+  "audits": [
+    {
+      "id": "seed_aud_01",
+      "userId": "seed_user_ayesha",
+      "patientWallet": "0x1111111111111111111111111111111111111111",
+      "actorWallet": "0x1111111111111111111111111111111111111111",
+      "eventType": "critical_update",
+      "meta": "Published emergency critical info",
+      "daysAgo": 90
+    },
+    {
+      "id": "seed_aud_02",
+      "userId": "seed_user_ayesha",
+      "patientWallet": "0x1111111111111111111111111111111111111111",
+      "actorWallet": "0x1111111111111111111111111111111111111111",
+      "eventType": "upload",
+      "recordId": "seed_rec_ayesha_discharge",
+      "txHashSeed": "tx-seed_rec_ayesha_discharge",
+      "meta": "Uploaded discharge summary",
+      "daysAgo": 68
+    },
+    {
+      "id": "seed_aud_03",
+      "userId": "seed_user_ayesha",
+      "patientWallet": "0x1111111111111111111111111111111111111111",
+      "actorWallet": "0x1111111111111111111111111111111111111111",
+      "eventType": "upload",
+      "recordId": "seed_rec_ayesha_xray",
+      "txHashSeed": "tx-seed_rec_ayesha_xray",
+      "meta": "Uploaded chest X-ray report",
+      "daysAgo": 46
+    },
+    {
+      "id": "seed_aud_04",
+      "userId": "seed_user_ayesha",
+      "patientWallet": "0x1111111111111111111111111111111111111111",
+      "actorWallet": "0x1111111111111111111111111111111111111111",
+      "eventType": "upload",
+      "recordId": "seed_rec_ayesha_hba1c",
+      "txHashSeed": "tx-seed_rec_ayesha_hba1c",
+      "meta": "Uploaded HbA1c",
+      "daysAgo": 22
+    },
+    {
+      "id": "seed_aud_05",
+      "userId": "seed_user_ayesha",
+      "patientWallet": "0x1111111111111111111111111111111111111111",
+      "actorWallet": "0x1111111111111111111111111111111111111111",
+      "eventType": "grant",
+      "provider": "0x2222222222222222222222222222222222222222",
+      "recordId": "seed_rec_ayesha_hba1c",
+      "txHashSeed": "grant-ayesha-fatima-hba1c",
+      "meta": "Granted Dr Fatima access to HbA1c (30 days)",
+      "daysAgo": 21
+    },
+    {
+      "id": "seed_aud_06",
+      "userId": "seed_user_ayesha",
+      "patientWallet": "0x1111111111111111111111111111111111111111",
+      "actorWallet": "0x2222222222222222222222222222222222222222",
+      "eventType": "view",
+      "provider": "0x2222222222222222222222222222222222222222",
+      "recordId": "seed_rec_ayesha_hba1c",
+      "meta": "Provider viewed HbA1c after grant",
+      "daysAgo": 20
+    },
+    {
+      "id": "seed_aud_07",
+      "userId": "seed_user_ayesha",
+      "patientWallet": "0x1111111111111111111111111111111111111111",
+      "actorWallet": "0x1111111111111111111111111111111111111111",
+      "eventType": "upload",
+      "recordId": "seed_rec_ayesha_rx_lis",
+      "meta": "Uploaded Lisinopril Rx",
+      "daysAgo": 27
+    },
+    {
+      "id": "seed_aud_08",
+      "userId": "seed_user_ayesha",
+      "patientWallet": "0x1111111111111111111111111111111111111111",
+      "actorWallet": "0x1111111111111111111111111111111111111111",
+      "eventType": "upload",
+      "recordId": "seed_rec_ayesha_rx_met",
+      "meta": "Uploaded Metformin Rx",
+      "daysAgo": 13
+    },
+    {
+      "id": "seed_aud_09",
+      "userId": "seed_user_ayesha",
+      "patientWallet": "0x1111111111111111111111111111111111111111",
+      "actorWallet": "0x1111111111111111111111111111111111111111",
+      "eventType": "grant",
+      "provider": "0x2222222222222222222222222222222222222221",
+      "recordId": "ALL_RECORDS",
+      "txHashSeed": "grant-ayesha-hassan-all",
+      "meta": "Granted Dr Hassan vault-wide access (7 days)",
+      "daysAgo": 5
+    },
+    {
+      "id": "seed_aud_10",
+      "userId": "seed_user_ayesha",
+      "patientWallet": "0x1111111111111111111111111111111111111111",
+      "actorWallet": "0x1111111111111111111111111111111111111111",
+      "eventType": "upload",
+      "recordId": "seed_rec_ayesha_lipid",
+      "txHashSeed": "tx-seed_rec_ayesha_lipid",
+      "meta": "Uploaded lipid panel",
+      "daysAgo": 4
+    },
+    {
+      "id": "seed_aud_11",
+      "userId": "seed_user_ayesha",
+      "patientWallet": "0x1111111111111111111111111111111111111111",
+      "actorWallet": "0x1111111111111111111111111111111111111111",
+      "eventType": "upload",
+      "recordId": "seed_rec_ayesha_cmp",
+      "txHashSeed": "tx-seed_rec_ayesha_cmp",
+      "meta": "Uploaded CMP",
+      "daysAgo": 4
+    },
+    {
+      "id": "seed_aud_12",
+      "userId": "seed_user_ayesha",
+      "patientWallet": "0x1111111111111111111111111111111111111111",
+      "actorWallet": "0x2222222222222222222222222222222222222221",
+      "eventType": "view",
+      "provider": "0x2222222222222222222222222222222222222221",
+      "recordId": "seed_rec_ayesha_lipid",
+      "meta": "Dr Hassan viewed lipid panel",
+      "daysAgo": 3
+    },
+    {
+      "id": "seed_aud_13",
+      "userId": "seed_user_ayesha",
+      "patientWallet": "0x1111111111111111111111111111111111111111",
+      "actorWallet": "0x1111111111111111111111111111111111111111",
+      "eventType": "revoke",
+      "provider": "0x2222222222222222222222222222222222222222",
+      "recordId": "seed_rec_ayesha_hba1c",
+      "txHashSeed": "revoke-ayesha-fatima",
+      "meta": "Revoked Dr Fatima access to HbA1c",
+      "daysAgo": 2
+    },
+    {
+      "id": "seed_aud_14",
+      "userId": "seed_user_ayesha",
+      "patientWallet": "0x1111111111111111111111111111111111111111",
+      "actorWallet": "0x2222222222222222222222222222222222222221",
+      "eventType": "emergency",
+      "provider": "0x2222222222222222222222222222222222222221",
+      "txHashSeed": "emergency-claim-ayesha-hassan",
+      "meta": "duration=3600 emergencyAccess",
+      "daysAgo": 0
+    },
+    {
+      "id": "seed_aud_15",
+      "userId": "seed_user_bilal",
+      "patientWallet": "0x1111111111111111111111111111111111111112",
+      "actorWallet": "0x1111111111111111111111111111111111111112",
+      "eventType": "critical_update",
+      "meta": "Published emergency critical info",
+      "daysAgo": 30
+    },
+    {
+      "id": "seed_aud_16",
+      "userId": "seed_user_bilal",
+      "patientWallet": "0x1111111111111111111111111111111111111112",
+      "actorWallet": "0x1111111111111111111111111111111111111112",
+      "eventType": "upload",
+      "recordId": "seed_rec_bilal_rx",
+      "meta": "Uploaded ibuprofen Rx",
+      "daysAgo": 6
+    },
+    {
+      "id": "seed_aud_17",
+      "userId": "seed_user_bilal",
+      "patientWallet": "0x1111111111111111111111111111111111111112",
+      "actorWallet": "0x1111111111111111111111111111111111111112",
+      "eventType": "grant",
+      "provider": "0x2222222222222222222222222222222222222221",
+      "recordId": "seed_rec_bilal_cbc",
+      "meta": "Granted Dr Hassan access to CBC",
+      "daysAgo": 2
+    },
+    {
+      "id": "seed_aud_18",
+      "userId": "seed_user_bilal",
+      "patientWallet": "0x1111111111111111111111111111111111111112",
+      "actorWallet": "0x1111111111111111111111111111111111111112",
+      "eventType": "upload",
+      "recordId": "seed_rec_bilal_cbc",
+      "meta": "Uploaded CBC",
+      "daysAgo": 2
+    },
+    {
+      "id": "seed_aud_19",
+      "userId": "seed_user_sara",
+      "patientWallet": "0x1111111111111111111111111111111111111113",
+      "actorWallet": "0x1111111111111111111111111111111111111113",
+      "eventType": "critical_update",
+      "meta": "Published emergency critical info",
+      "daysAgo": 40
+    },
+    {
+      "id": "seed_aud_20",
+      "userId": "seed_user_sara",
+      "patientWallet": "0x1111111111111111111111111111111111111113",
+      "actorWallet": "0x1111111111111111111111111111111111111113",
+      "eventType": "upload",
+      "recordId": "seed_rec_sara_rx",
+      "meta": "Uploaded Vitamin D Rx",
+      "daysAgo": 14
+    },
+    {
+      "id": "seed_aud_21",
+      "userId": "seed_user_sara",
+      "patientWallet": "0x1111111111111111111111111111111111111113",
+      "actorWallet": "0x1111111111111111111111111111111111111113",
+      "eventType": "upload",
+      "recordId": "seed_rec_sara_thyroid",
+      "meta": "Uploaded thyroid panel",
+      "daysAgo": 9
+    },
+    {
+      "id": "seed_aud_22",
+      "userId": "seed_user_sara",
+      "patientWallet": "0x1111111111111111111111111111111111111113",
+      "actorWallet": "0x1111111111111111111111111111111111111113",
+      "eventType": "grant",
+      "provider": "0x2222222222222222222222222222222222222222",
+      "recordId": "seed_rec_sara_thyroid",
+      "meta": "Granted Dr Fatima access to thyroid panel",
+      "daysAgo": 8
+    },
+    {
+      "id": "seed_aud_23",
+      "userId": "seed_user_sara",
+      "patientWallet": "0x1111111111111111111111111111111111111113",
+      "actorWallet": "0x2222222222222222222222222222222222222222",
+      "eventType": "view",
+      "provider": "0x2222222222222222222222222222222222222222",
+      "recordId": "seed_rec_sara_thyroid",
+      "meta": "Dr Fatima viewed thyroid panel",
+      "daysAgo": 8
+    }
+  ],
+  "critical": [
+    {
+      "id": "seed_info_ayesha",
+      "userId": "seed_user_ayesha",
+      "bloodGroup": "B+",
+      "allergies": "Penicillin, Peanuts",
+      "chronicConditions": "Type 2 diabetes, Mild hypertension",
+      "currentMedications": "Metformin 500mg BID; Lisinopril 10mg daily",
+      "emergencyContact": "Imran Khan · +92 300 1234567",
+      "notes": "Prefers Urdu/English. Wears medical alert bracelet.",
+      "published": true,
+      "daysAgo": 90
+    },
+    {
+      "id": "seed_info_bilal",
+      "userId": "seed_user_bilal",
+      "bloodGroup": "O+",
+      "allergies": "None known",
+      "chronicConditions": "Seasonal asthma (mild)",
+      "currentMedications": "Salbutamol inhaler PRN",
+      "emergencyContact": "Nadia Ahmed · +92 321 7654321",
+      "notes": "Athlete — may under-report pain.",
+      "published": true,
+      "daysAgo": 30
+    },
+    {
+      "id": "seed_info_sara",
+      "userId": "seed_user_sara",
+      "bloodGroup": "A+",
+      "allergies": "Sulfa drugs",
+      "chronicConditions": "Migraine with aura",
+      "currentMedications": "Sumatriptan 50mg PRN; Vitamin D3 2000 IU daily",
+      "emergencyContact": "Omar Malik · +92 333 9988776",
+      "notes": "Avoid bright lights during migraine attacks.",
+      "published": true,
+      "daysAgo": 40
+    }
+  ],
+  "tokens": [
+    {
+      "userId": "seed_user_ayesha",
+      "token": "demo-emergency-token-ayesha",
+      "patientWallet": "0x1111111111111111111111111111111111111111",
+      "active": true
+    },
+    {
+      "userId": "seed_user_bilal",
+      "token": "demo-emergency-token-bilal",
+      "patientWallet": "0x1111111111111111111111111111111111111112",
+      "active": true
+    },
+    {
+      "userId": "seed_user_sara",
+      "token": "demo-emergency-token-sara",
+      "patientWallet": "0x1111111111111111111111111111111111111113",
+      "active": true
+    }
+  ],
+  "claims": [
+    {
+      "id": "seed_claim_hassan_ayesha",
+      "patientUserId": "seed_user_ayesha",
+      "providerUserId": "seed_user_hassan",
+      "durationSeconds": 3600,
+      "expiresInSeconds": 3000,
+      "txHashSeed": "emergency-claim-ayesha-hassan"
+    }
+  ]
+}

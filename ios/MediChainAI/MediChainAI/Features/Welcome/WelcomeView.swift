@@ -466,7 +466,7 @@ struct DemoRoleSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 12) {
-                    Text("Open a role shell with empty screens. No network.")
+                    Text("Sign in with a bundled demo account. No Node server required.")
                         .font(MCTypography.footnote)
                         .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, alignment: .leading)

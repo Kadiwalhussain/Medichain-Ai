@@ -33,6 +33,11 @@ struct SettingsView: View {
             #if DEBUG
             Section("DEBUG backend") {
                 DebugBackendPicker()
+                if let fixture = environment.api as? FixtureAPIClient {
+                    Button("Reset fixture graph") {
+                        Task { await fixture.reset() }
+                    }
+                }
             }
             #endif
             Section("App") {
