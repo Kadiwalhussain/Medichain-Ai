@@ -251,6 +251,24 @@ final class APIDecodingTests: XCTestCase {
         XCTAssertEqual(SSEParser.popEvent(from: &buffer), .text("—"))
     }
 
+    func testSSEParserSurfacesErrorAndDoneFrames() {
+        var errorBuffer = Data()
+        errorBuffer.append(#"data: {"error":"Stream failed"}"#.data(using: .utf8)!)
+        errorBuffer.append(contentsOf: [0x0A, 0x0A])
+        XCTAssertEqual(SSEParser.popEvent(from: &errorBuffer), .error("Stream failed"))
+        XCTAssertTrue(errorBuffer.isEmpty)
+
+        var lone = Data()
+        lone.append(#"data: {"error":"Stream failed"}"#.data(using: .utf8)!)
+        lone.append(0x0A)
+        XCTAssertEqual(SSEParser.popEvent(from: &lone), .error("Stream failed"))
+
+        var done = Data()
+        done.append(#"data: {"done":true}"#.data(using: .utf8)!)
+        done.append(contentsOf: [0x0A, 0x0A])
+        XCTAssertEqual(SSEParser.popEvent(from: &done), .done)
+    }
+
     @MainActor
     func testUnauthorizedIgnoresStaleToken() {
         let environment = AppEnvironment(

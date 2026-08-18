@@ -350,6 +350,77 @@ final class FixtureAPIClientTests: XCTestCase {
         }
     }
 
+    func testAyeshaInsightsAreOwnerScoped() async throws {
+        let (patient, _) = try await signedIn(email: "patient@demo.medichain")
+        let insights = try await patient.listInsights()
+        XCTAssertEqual(insights.count, 3)
+        XCTAssertTrue(insights.contains { $0.id == FixtureIDs.ayeshaLipidInsight })
+
+        let lipid = try await patient.getInsight(id: FixtureIDs.ayeshaLipidInsight)
+        XCTAssertFalse(lipid.flaggedValues.isEmpty)
+        XCTAssertFalse(lipid.questionsForDoctor.isEmpty)
+        XCTAssertEqual(lipid.recordTitle, "Lipid panel — Mar 2026")
+
+        let (doctor, _) = try await signedIn(email: "doctor@demo.medichain")
+        do {
+            _ = try await doctor.getInsight(id: FixtureIDs.ayeshaLipidInsight)
+            XCTFail("Doctor must not read a patient-owned insight")
+        } catch let error as APIError {
+            guard case .notFound = error else {
+                return XCTFail("Expected notFound, got \(error)")
+            }
+        }
+    }
+
+    func testChatRequiresOwnerAndMinimumQuestion() async throws {
+        let (patient, _) = try await signedIn(email: "patient@demo.medichain")
+        do {
+            _ = try await collect(patient.streamChat(insightId: FixtureIDs.ayeshaLipidInsight, question: "hi"))
+            XCTFail("question < 3 must fail")
+        } catch let error as APIError {
+            guard case .badRequest = error else {
+                return XCTFail("Expected badRequest, got \(error)")
+            }
+        }
+
+        let events = try await collect(
+            patient.streamChat(insightId: FixtureIDs.ayeshaLipidInsight, question: "What does high LDL mean?")
+        )
+        XCTAssertTrue(events.contains { if case .text = $0 { return true }; return false })
+        XCTAssertEqual(events.last, .done)
+        XCTAssertFalse(events.contains { if case .error = $0 { return true }; return false })
+
+        let (doctor, _) = try await signedIn(email: "doctor@demo.medichain")
+        do {
+            _ = try await collect(
+                doctor.streamChat(insightId: FixtureIDs.ayeshaLipidInsight, question: "What does high LDL mean?")
+            )
+            XCTFail("Doctor must not chat on a patient insight")
+        } catch let error as APIError {
+            guard case .notFound = error else {
+                return XCTFail("Expected notFound, got \(error)")
+            }
+        }
+    }
+
+    func testAnalyzePersistsTextInsight() async throws {
+        let (patient, _) = try await signedIn(email: "patient@demo.medichain")
+        guard case .success(let body) = AnalyzeInput.request(
+            .text(AnalyzeInput.sampleLabReport),
+            title: AnalyzeInput.sampleLabTitle,
+            recordType: "lab",
+            recordId: nil
+        ) else {
+            return XCTFail("sample lab request should succeed")
+        }
+        XCTAssertEqual(body.persist, true)
+        let response = try await patient.analyzeReport(body)
+        XCTAssertNotNil(response.insightId)
+        XCTAssertFalse(response.analysis.questionsForDoctor.isEmpty)
+        let list = try await patient.listInsights()
+        XCTAssertEqual(list.count, 4)
+    }
+
     func testEmptyRecordIdIsValidationError() async throws {
         let (client, _) = try await signedIn(email: "patient@demo.medichain")
         do {
@@ -525,6 +596,14 @@ final class FixtureAPIClientTests: XCTestCase {
     private func switchUser(_ client: FixtureAPIClient, _ box: TokenBox, email: String) async throws {
         let session = try await client.login(email: email, password: password)
         box.set(session.token)
+    }
+
+    private func collect(_ stream: AsyncThrowingStream<ChatSSEEvent, Error>) async throws -> [ChatSSEEvent] {
+        var events: [ChatSSEEvent] = []
+        for try await event in stream {
+            events.append(event)
+        }
+        return events
     }
 
     private func bundledKey(_ recordId: String) -> String {

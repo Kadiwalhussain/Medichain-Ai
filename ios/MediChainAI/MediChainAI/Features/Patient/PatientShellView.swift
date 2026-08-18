@@ -36,24 +36,12 @@ struct PatientShellView: View {
     }
 }
 
-struct PatientInsightsPlaceholderView: View {
-    var body: some View {
-        MCPlaceholderScreen(
-            title: "AI Insights",
-            message: "Analyze UTF-8 text or jpeg/png. Chat is patient-owned. PDF is not analyzed in v1.",
-            systemImage: "brain.head.profile",
-            accent: MCPalette.accentLight,
-            showsDisclaimer: true
-        )
-    }
-}
-
 struct PatientMoreView: View {
     var body: some View {
         List {
             Section("Insights & history") {
                 NavigationLink {
-                    PatientInsightsPlaceholderView()
+                    InsightsView()
                 } label: {
                     Label("AI Insights", systemImage: "brain.head.profile")
                 }

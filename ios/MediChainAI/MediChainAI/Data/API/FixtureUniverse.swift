@@ -15,6 +15,9 @@ enum FixtureIDs {
     static let saraThyroid = "seed_rec_sara_thyroid"
 
     static let ayeshaToken = "demo-emergency-token-ayesha"
+
+    static let ayeshaLipidInsight = "seed_insight_ayesha_lipid"
+    static let ayeshaHba1cInsight = "seed_insight_ayesha_hba1c"
 }
 
 struct FixtureUser {
