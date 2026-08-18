@@ -27,38 +27,38 @@ export async function getRequestUser(req: Request): Promise<RequestUser | null> 
   const header = req.headers.get("authorization");
   if (header?.startsWith("Bearer ") && isMobileBearerEnabled()) {
     const raw = header.slice("Bearer ".length).trim();
+    const secret = process.env.NEXTAUTH_SECRET;
+    if (!secret) {
+      console.warn("[auth-request] NEXTAUTH_SECRET missing");
+      return null;
+    }
+    let token: Awaited<ReturnType<typeof decode>> = null;
     try {
-      const secret = process.env.NEXTAUTH_SECRET;
-      if (!secret) {
-        console.warn("[auth-request] decode failed");
-        return null;
-      }
-      const token = await decode({
+      token = await decode({
         token: raw,
         secret,
       });
-      const id =
-        (token?.id as string | undefined) ||
-        (token?.sub as string | undefined);
-      if (!id) {
-        console.warn("[auth-request] decode failed");
-        return null;
-      }
-      const user = await prisma.user.findUnique({
-        where: { id },
-        select: {
-          id: true,
-          email: true,
-          name: true,
-          role: true,
-          walletAddress: true,
-        },
-      });
-      return user;
     } catch {
       console.warn("[auth-request] decode failed");
       return null;
     }
+    const id =
+      (token?.id as string | undefined) ||
+      (token?.sub as string | undefined);
+    if (!id) {
+      console.warn("[auth-request] decode failed");
+      return null;
+    }
+    return prisma.user.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        role: true,
+        walletAddress: true,
+      },
+    });
   }
 
   try {

@@ -18,7 +18,11 @@ import { POST as mobileLoginPost } from "../app/api/auth/mobile/login/route";
 import { GET as mobileMeGet } from "../app/api/auth/mobile/me/route";
 import { POST as linkWalletPost } from "../app/api/user/link-wallet/route";
 import { GET as recordsGet } from "../app/api/records/route";
-import { GET as emergencyTokenGet } from "../app/api/emergency/token/[token]/route";
+import {
+  GET as emergencyTokenGet,
+  POST as emergencyTokenPost,
+} from "../app/api/emergency/token/[token]/route";
+import { POST as emergencyClaimPost } from "../app/api/emergency/claim/route";
 
 type Role = "PATIENT" | "DOCTOR" | "HOSPITAL_ADMIN";
 
@@ -338,5 +342,74 @@ describe("mobile Bearer identity-only auth", () => {
     assert.equal(body.patientName, "Ayesha");
     assert.equal(body.criticalPublished, true);
     assert.equal(body.bloodGroup, undefined);
+  });
+
+  test("POST reveal/claim require session and reject wallet mismatch", async () => {
+    store.users.push({
+      id: "user_doc",
+      name: "Dr. Hassan",
+      email: "doctor@example.com",
+      passwordHash: "x",
+      role: "DOCTOR",
+      walletAddress: "0x2222222222222222222222222222222222222221",
+    });
+    store.emergencyTokens.push({
+      token: "demo-emergency-token-ayesha",
+      active: true,
+      userId: "user_er",
+      patientWallet: "0x1111111111111111111111111111111111111111",
+      user: { name: "Ayesha Khan", id: "user_er" },
+    });
+
+    const revealParams = { params: { token: "demo-emergency-token-ayesha" } };
+    const otherWallet = "0x3333333333333333333333333333333333333333";
+    const claimBody = {
+      token: "demo-emergency-token-ayesha",
+      providerWallet: otherWallet,
+      durationSeconds: 3600,
+    };
+
+    const revealUnauth = await emergencyTokenPost(
+      jsonRequest(
+        "http://localhost/api/emergency/token/demo-emergency-token-ayesha",
+        { body: { providerWallet: otherWallet } }
+      ),
+      revealParams
+    );
+    assert.equal(revealUnauth.status, 401);
+
+    const claimUnauth = await emergencyClaimPost(
+      jsonRequest("http://localhost/api/emergency/claim", { body: claimBody })
+    );
+    assert.equal(claimUnauth.status, 401);
+
+    const issued = await issueMobileToken({
+      id: "user_doc",
+      email: "doctor@example.com",
+      name: "Dr. Hassan",
+      role: "DOCTOR",
+      walletAddress: "0x2222222222222222222222222222222222222221",
+    });
+
+    const revealMismatch = await emergencyTokenPost(
+      jsonRequest(
+        "http://localhost/api/emergency/token/demo-emergency-token-ayesha",
+        { token: issued.token, body: { providerWallet: otherWallet } }
+      ),
+      revealParams
+    );
+    assert.equal(revealMismatch.status, 403);
+    const revealJson = await revealMismatch.json();
+    assert.equal(revealJson.error, "Wallet mismatch");
+
+    const claimMismatch = await emergencyClaimPost(
+      jsonRequest("http://localhost/api/emergency/claim", {
+        token: issued.token,
+        body: claimBody,
+      })
+    );
+    assert.equal(claimMismatch.status, 403);
+    const claimJson = await claimMismatch.json();
+    assert.equal(claimJson.error, "Wallet mismatch");
   });
 });
