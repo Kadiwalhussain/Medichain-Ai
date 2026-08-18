@@ -1,0 +1,47 @@
+import SwiftUI
+
+struct RootView: View {
+    @Environment(AppEnvironment.self) private var environment
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        Group {
+            switch environment.route {
+            case .welcome:
+                WelcomeView()
+            case .auth(let mode):
+                AuthPlaceholderView(mode: mode)
+            case .wallet:
+                WalletPlaceholderView()
+            case .roleShell(let role):
+                roleShell(role)
+            case .previewGallery:
+                PreviewGalleryView()
+            }
+        }
+        .tint(MCPalette.navTint(for: colorScheme))
+        .animation(.snappy(duration: 0.28), value: environment.route)
+    }
+
+    @ViewBuilder
+    private func roleShell(_ role: Role) -> some View {
+        switch role {
+        case .patient:
+            PatientShellView()
+        case .doctor:
+            DoctorShellView()
+        case .hospitalAdmin:
+            HospitalShellView()
+        }
+    }
+}
+
+#Preview("Welcome") {
+    RootView()
+        .environment(AppEnvironment())
+}
+
+#Preview("Patient shell") {
+    RootView()
+        .environment(AppEnvironment(route: .roleShell(.patient)))
+}

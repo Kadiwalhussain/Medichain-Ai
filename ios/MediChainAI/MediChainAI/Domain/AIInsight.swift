@@ -1,0 +1,80 @@
+import Foundation
+
+enum FlaggedSeverity: String, CaseIterable, Identifiable, Sendable, Equatable, Hashable {
+    case low
+    case moderate
+    case high
+    case info
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .low: return "Low"
+        case .moderate: return "Moderate"
+        case .high: return "High"
+        case .info: return "Info"
+        }
+    }
+}
+
+struct FlaggedValue: Equatable, Hashable, Identifiable, Sendable {
+    var name: String
+    var value: String
+    var referenceRange: String?
+    var severity: FlaggedSeverity
+    var explanation: String
+
+    var id: String { name }
+}
+
+struct ReportAnalysis: Equatable, Hashable, Sendable {
+    var summary: String
+    var flaggedValues: [FlaggedValue]
+    var questionsForDoctor: [String]
+    var model: String
+    var analyzedAt: Date
+}
+
+struct AiInsightListItem: Identifiable, Equatable, Hashable, Sendable {
+    var id: String
+    var recordId: String
+    var recordTitle: String
+    var recordType: String
+    var summary: String
+    var flaggedCount: Int
+    var model: String
+    var createdAt: Date
+}
+
+struct AiInsightDetail: Identifiable, Equatable, Hashable, Sendable {
+    var id: String
+    var recordId: String
+    var recordTitle: String
+    var recordType: String
+    var summary: String
+    var flaggedCount: Int
+    var model: String
+    var createdAt: Date
+    var flaggedValues: [FlaggedValue]
+    var questionsForDoctor: [String]
+    var sourceExcerpt: String?
+
+    var listItem: AiInsightListItem {
+        AiInsightListItem(
+            id: id,
+            recordId: recordId,
+            recordTitle: recordTitle,
+            recordType: recordType,
+            summary: summary,
+            flaggedCount: flaggedCount,
+            model: model,
+            createdAt: createdAt
+        )
+    }
+}
+
+enum Copy {
+    static let aiDisclaimer =
+        "This is an AI-generated summary for educational purposes only and does not replace professional medical advice."
+}

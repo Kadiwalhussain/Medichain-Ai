@@ -1,0 +1,773 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		19E56C0F312EAAECC57822EF /* MediChainAIApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C10EC38528F84BEB247D3C /* MediChainAIApp.swift */; };
+		2814C1041A624FA0A1C6A5BC /* ScanPlaceholderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E16550B1A26099BB2DA1F2D /* ScanPlaceholderView.swift */; };
+		2870A8B52CF5D4EFB839FBD7 /* MCButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5617ECBC87F943600670866E /* MCButton.swift */; };
+		32627B194D4E9F5B6A99B0AC /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D513FE270C21EB4F451B3EC /* RootView.swift */; };
+		332BDC8C25F64AE066CBC502 /* WalletPlaceholderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2703FE4B1C6C336CC63D50DC /* WalletPlaceholderView.swift */; };
+		3CF99CE543BF7202E45E11BB /* DoctorShellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF547E13C35FB8CA188C54A1 /* DoctorShellView.swift */; };
+		43E7FF11A53E8910EB696335 /* Health.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DAB6F882F25A1D8EAD45718 /* Health.swift */; };
+		5AE1D76AC47333E11715C716 /* DoctorWorkspacePlaceholders.swift in Sources */ = {isa = PBXBuildFile; fileRef = A449354A9A6170AEFEE42EE4 /* DoctorWorkspacePlaceholders.swift */; };
+		5F73262E0818EC32E09A55E7 /* MCTypography.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BE22642830B4BB821DCFD42 /* MCTypography.swift */; };
+		6AED32E06410F9128729AF44 /* AuthPlaceholderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 725AF5C58488ECFB541BE495 /* AuthPlaceholderView.swift */; };
+		7A8DB8339CE0C46E1167C520 /* AppConfigTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3326159B8AC05C0559F5A44 /* AppConfigTests.swift */; };
+		82A977A4DD26EB33561EA0B9 /* Role.swift in Sources */ = {isa = PBXBuildFile; fileRef = 549F9E684826DFB5F41D4B18 /* Role.swift */; };
+		8306FA44AAC1E7D455C632CC /* MCEmptyState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88BE15687DDA64F2EBAF3816 /* MCEmptyState.swift */; };
+		8F21A2920361157D261A568C /* AppConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08C9F7E09E992BFDB2B01829 /* AppConfig.swift */; };
+		99A82ED2D8F6F861EFD8C7A5 /* MCMetrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE70D6A23D63EFA7CD7401B6 /* MCMetrics.swift */; };
+		9D10E44333FF900FDAE8F0BD /* PatientShellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A03AB039255A128417C30F5 /* PatientShellView.swift */; };
+		9F5B070ED6F2BE1CD73E6A1D /* HospitalShellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01F716F84FFF2485501BC09D /* HospitalShellView.swift */; };
+		B82ED38A14A623FF99B66709 /* DomainTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D38288C72D7ADD51860925C /* DomainTests.swift */; };
+		BD9DE0AEBDC52FD6DB00410F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3EFB64E68E78EEE89E0922F3 /* Assets.xcassets */; };
+		BDC3C1AB5A939AB7309AA521 /* AppEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 698CF729FF2A43D56254508D /* AppEnvironment.swift */; };
+		BE7651A8940F0C1E2882D543 /* WelcomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3C2AC9837C0FE86B7C9B30A /* WelcomeView.swift */; };
+		C149627BB20160EF7C31E248 /* MCBrandMark.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C78BF505415DFC629E21DE9 /* MCBrandMark.swift */; };
+		C7DD97D715DCA0F6FAED8706 /* MCColor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E6E73F8699E295B2E3D9EF3 /* MCColor.swift */; };
+		CE397B1ABA46D4E55D71E4DE /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71FCF8DA997EA8E26BB96E72 /* SettingsView.swift */; };
+		CF7777A331E89B2DE37C27A1 /* Activity.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8AD2EB0E06DAA8837780BCD /* Activity.swift */; };
+		D6EF81D53203E6B0EE0099F8 /* MCScreenBackground.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4E873AAF0E604DD3FFD742A /* MCScreenBackground.swift */; };
+		DC9BF7CE8201B320C24C5910 /* AIInsight.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF5EB496E050F34A9B360765 /* AIInsight.swift */; };
+		E0FB347CF24D90B3B1612C4E /* Record.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C5272AC24944628B6D2A5F9 /* Record.swift */; };
+		EA0AFDFCB6EF5A325FF3C198 /* MCCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10CE27F008E9F55E5B468FE9 /* MCCard.swift */; };
+		F3ED6228AA08C9432EF00DCF /* PreviewGallery.swift in Sources */ = {isa = PBXBuildFile; fileRef = 373E6771ABE2DA2376F05F1E /* PreviewGallery.swift */; };
+		F64DE565C2E3DE91A7854C6F /* MCChip.swift in Sources */ = {isa = PBXBuildFile; fileRef = 400870974F4863493470E6B7 /* MCChip.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		91E9CF8763BE07803A53379F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 40AA9561BD7E5BCBD54C80DA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B0E8F3C20844D9426CA92122;
+			remoteInfo = MediChainAI;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		01F716F84FFF2485501BC09D /* HospitalShellView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HospitalShellView.swift; sourceTree = "<group>"; };
+		08C9F7E09E992BFDB2B01829 /* AppConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfig.swift; sourceTree = "<group>"; };
+		10CE27F008E9F55E5B468FE9 /* MCCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCCard.swift; sourceTree = "<group>"; };
+		2703FE4B1C6C336CC63D50DC /* WalletPlaceholderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalletPlaceholderView.swift; sourceTree = "<group>"; };
+		2C09D056DE7B0751F59D9D2A /* .gitkeep */ = {isa = PBXFileReference; path = .gitkeep; sourceTree = "<group>"; };
+		2E16550B1A26099BB2DA1F2D /* ScanPlaceholderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanPlaceholderView.swift; sourceTree = "<group>"; };
+		373E6771ABE2DA2376F05F1E /* PreviewGallery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewGallery.swift; sourceTree = "<group>"; };
+		3C5272AC24944628B6D2A5F9 /* Record.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Record.swift; sourceTree = "<group>"; };
+		3EFB64E68E78EEE89E0922F3 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		400870974F4863493470E6B7 /* MCChip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCChip.swift; sourceTree = "<group>"; };
+		4D38288C72D7ADD51860925C /* DomainTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DomainTests.swift; sourceTree = "<group>"; };
+		549F9E684826DFB5F41D4B18 /* Role.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Role.swift; sourceTree = "<group>"; };
+		5617ECBC87F943600670866E /* MCButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCButton.swift; sourceTree = "<group>"; };
+		5C78BF505415DFC629E21DE9 /* MCBrandMark.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCBrandMark.swift; sourceTree = "<group>"; };
+		698CF729FF2A43D56254508D /* AppEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppEnvironment.swift; sourceTree = "<group>"; };
+		6A03AB039255A128417C30F5 /* PatientShellView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PatientShellView.swift; sourceTree = "<group>"; };
+		6DAB6F882F25A1D8EAD45718 /* Health.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Health.swift; sourceTree = "<group>"; };
+		71FCF8DA997EA8E26BB96E72 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		725AF5C58488ECFB541BE495 /* AuthPlaceholderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthPlaceholderView.swift; sourceTree = "<group>"; };
+		88BE15687DDA64F2EBAF3816 /* MCEmptyState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCEmptyState.swift; sourceTree = "<group>"; };
+		8BE22642830B4BB821DCFD42 /* MCTypography.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCTypography.swift; sourceTree = "<group>"; };
+		8D513FE270C21EB4F451B3EC /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		9E6E73F8699E295B2E3D9EF3 /* MCColor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCColor.swift; sourceTree = "<group>"; };
+		A449354A9A6170AEFEE42EE4 /* DoctorWorkspacePlaceholders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoctorWorkspacePlaceholders.swift; sourceTree = "<group>"; };
+		A7C10EC38528F84BEB247D3C /* MediChainAIApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediChainAIApp.swift; sourceTree = "<group>"; };
+		A8AD2EB0E06DAA8837780BCD /* Activity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Activity.swift; sourceTree = "<group>"; };
+		AECE3ABF2A9D353078FE310E /* .gitkeep */ = {isa = PBXFileReference; path = .gitkeep; sourceTree = "<group>"; };
+		B0A318FF877F9C58707BFFEF /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Release.xcconfig; sourceTree = "<group>"; };
+		B10C64FF923915554793D98D /* MediChainAITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MediChainAITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		B138E5F257C062CE12133475 /* MediChainAI.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = MediChainAI.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C09E00C13574CBAA3BC3EA48 /* .gitkeep */ = {isa = PBXFileReference; path = .gitkeep; sourceTree = "<group>"; };
+		D42244634155E192DE0D5E64 /* .gitkeep */ = {isa = PBXFileReference; path = .gitkeep; sourceTree = "<group>"; };
+		D429E7C2CA2C237E4DD03209 /* .gitkeep */ = {isa = PBXFileReference; path = .gitkeep; sourceTree = "<group>"; };
+		DED784CA6E27E27964C9BF86 /* .gitkeep */ = {isa = PBXFileReference; path = .gitkeep; sourceTree = "<group>"; };
+		E3C2AC9837C0FE86B7C9B30A /* WelcomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeView.swift; sourceTree = "<group>"; };
+		EE2AC821C185FEED1753410C /* Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
+		EE70D6A23D63EFA7CD7401B6 /* MCMetrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCMetrics.swift; sourceTree = "<group>"; };
+		EF5EB496E050F34A9B360765 /* AIInsight.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIInsight.swift; sourceTree = "<group>"; };
+		F3326159B8AC05C0559F5A44 /* AppConfigTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfigTests.swift; sourceTree = "<group>"; };
+		F4E873AAF0E604DD3FFD742A /* MCScreenBackground.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCScreenBackground.swift; sourceTree = "<group>"; };
+		FF41DD057934F52D42C525B6 /* .gitkeep */ = {isa = PBXFileReference; path = .gitkeep; sourceTree = "<group>"; };
+		FF547E13C35FB8CA188C54A1 /* DoctorShellView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoctorShellView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		131DAFF834BCA22644931551 /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				71FCF8DA997EA8E26BB96E72 /* SettingsView.swift */,
+			);
+			path = Settings;
+			sourceTree = "<group>";
+		};
+		275E46CEAF60465B54FE27E7 /* Components */ = {
+			isa = PBXGroup;
+			children = (
+				5C78BF505415DFC629E21DE9 /* MCBrandMark.swift */,
+				5617ECBC87F943600670866E /* MCButton.swift */,
+				10CE27F008E9F55E5B468FE9 /* MCCard.swift */,
+				400870974F4863493470E6B7 /* MCChip.swift */,
+				88BE15687DDA64F2EBAF3816 /* MCEmptyState.swift */,
+				F4E873AAF0E604DD3FFD742A /* MCScreenBackground.swift */,
+			);
+			path = Components;
+			sourceTree = "<group>";
+		};
+		2D90B9CF01B2035D5ACAF217 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				B08AB2C66E09BC4BA544E5CE /* Config */,
+				698CF729FF2A43D56254508D /* AppEnvironment.swift */,
+				A7C10EC38528F84BEB247D3C /* MediChainAIApp.swift */,
+				8D513FE270C21EB4F451B3EC /* RootView.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		3EB89D23D61D86437F7C1D31 /* Session */ = {
+			isa = PBXGroup;
+			children = (
+				DED784CA6E27E27964C9BF86 /* .gitkeep */,
+			);
+			path = Session;
+			sourceTree = "<group>";
+		};
+		40C6E74C4A8D0AF715BBF52F /* Patient */ = {
+			isa = PBXGroup;
+			children = (
+				6A03AB039255A128417C30F5 /* PatientShellView.swift */,
+			);
+			path = Patient;
+			sourceTree = "<group>";
+		};
+		4869A208EACE37DEAC5F9022 /* Scan */ = {
+			isa = PBXGroup;
+			children = (
+				2E16550B1A26099BB2DA1F2D /* ScanPlaceholderView.swift */,
+			);
+			path = Scan;
+			sourceTree = "<group>";
+		};
+		54A20B220817DBD3007DAA5F /* API */ = {
+			isa = PBXGroup;
+			children = (
+				AECE3ABF2A9D353078FE310E /* .gitkeep */,
+			);
+			path = API;
+			sourceTree = "<group>";
+		};
+		5835D19D99D86AA56F9681B7 /* Domain */ = {
+			isa = PBXGroup;
+			children = (
+				A8AD2EB0E06DAA8837780BCD /* Activity.swift */,
+				EF5EB496E050F34A9B360765 /* AIInsight.swift */,
+				6DAB6F882F25A1D8EAD45718 /* Health.swift */,
+				3C5272AC24944628B6D2A5F9 /* Record.swift */,
+				549F9E684826DFB5F41D4B18 /* Role.swift */,
+			);
+			path = Domain;
+			sourceTree = "<group>";
+		};
+		583F4C1D1FEE35A4F995F579 /* envelopes */ = {
+			isa = PBXGroup;
+			children = (
+				D429E7C2CA2C237E4DD03209 /* .gitkeep */,
+			);
+			path = envelopes;
+			sourceTree = "<group>";
+		};
+		5E0D56A6C0CCBD3F77F59716 /* Data */ = {
+			isa = PBXGroup;
+			children = (
+				54A20B220817DBD3007DAA5F /* API */,
+				CD740EC6498ADE2AED07A541 /* Cache */,
+				6AF430EE5FF1D987C53FCC84 /* Crypto */,
+				B1C7FACD08666064CA0ADFE8 /* DTOs */,
+				3EB89D23D61D86437F7C1D31 /* Session */,
+			);
+			path = Data;
+			sourceTree = "<group>";
+		};
+		6AF430EE5FF1D987C53FCC84 /* Crypto */ = {
+			isa = PBXGroup;
+			children = (
+				2C09D056DE7B0751F59D9D2A /* .gitkeep */,
+			);
+			path = Crypto;
+			sourceTree = "<group>";
+		};
+		7854FA9EEF3E5A3FC08A88BF /* Fixtures */ = {
+			isa = PBXGroup;
+			children = (
+				583F4C1D1FEE35A4F995F579 /* envelopes */,
+				C09E00C13574CBAA3BC3EA48 /* .gitkeep */,
+			);
+			path = Fixtures;
+			sourceTree = "<group>";
+		};
+		7D1C4D50D14615B167968971 /* Workspace */ = {
+			isa = PBXGroup;
+			children = (
+				A449354A9A6170AEFEE42EE4 /* DoctorWorkspacePlaceholders.swift */,
+			);
+			path = Workspace;
+			sourceTree = "<group>";
+		};
+		8000D99E5C224BE32E5162AE = {
+			isa = PBXGroup;
+			children = (
+				8BC30DEC94CF0D978E805F06 /* MediChainAI */,
+				D89E0E629FF438B767D1CC7E /* MediChainAITests */,
+				8E9ECC3EA2501CA06CE76F51 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		8105236B3F647B8D0921E75F /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				7854FA9EEF3E5A3FC08A88BF /* Fixtures */,
+				3EFB64E68E78EEE89E0922F3 /* Assets.xcassets */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		8BC30DEC94CF0D978E805F06 /* MediChainAI */ = {
+			isa = PBXGroup;
+			children = (
+				2D90B9CF01B2035D5ACAF217 /* App */,
+				5E0D56A6C0CCBD3F77F59716 /* Data */,
+				FC02B389E28C718F87A80A11 /* DesignSystem */,
+				5835D19D99D86AA56F9681B7 /* Domain */,
+				B84E155C4C56F1F00B8B7B19 /* Features */,
+				8105236B3F647B8D0921E75F /* Resources */,
+			);
+			path = MediChainAI;
+			sourceTree = "<group>";
+		};
+		8E9ECC3EA2501CA06CE76F51 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				B138E5F257C062CE12133475 /* MediChainAI.app */,
+				B10C64FF923915554793D98D /* MediChainAITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		8EA4BF3CAE099DD098051D5E /* Hospital */ = {
+			isa = PBXGroup;
+			children = (
+				01F716F84FFF2485501BC09D /* HospitalShellView.swift */,
+			);
+			path = Hospital;
+			sourceTree = "<group>";
+		};
+		A8CBE2865488BB64738957C5 /* Welcome */ = {
+			isa = PBXGroup;
+			children = (
+				E3C2AC9837C0FE86B7C9B30A /* WelcomeView.swift */,
+			);
+			path = Welcome;
+			sourceTree = "<group>";
+		};
+		A9A33736948DE2A5967DD926 /* Doctor */ = {
+			isa = PBXGroup;
+			children = (
+				4869A208EACE37DEAC5F9022 /* Scan */,
+				7D1C4D50D14615B167968971 /* Workspace */,
+				FF547E13C35FB8CA188C54A1 /* DoctorShellView.swift */,
+			);
+			path = Doctor;
+			sourceTree = "<group>";
+		};
+		B08AB2C66E09BC4BA544E5CE /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				08C9F7E09E992BFDB2B01829 /* AppConfig.swift */,
+				EE2AC821C185FEED1753410C /* Debug.xcconfig */,
+				B0A318FF877F9C58707BFFEF /* Release.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		B1C7FACD08666064CA0ADFE8 /* DTOs */ = {
+			isa = PBXGroup;
+			children = (
+				D42244634155E192DE0D5E64 /* .gitkeep */,
+			);
+			path = DTOs;
+			sourceTree = "<group>";
+		};
+		B84E155C4C56F1F00B8B7B19 /* Features */ = {
+			isa = PBXGroup;
+			children = (
+				F10F48BF5D4157EC0F0E1653 /* Auth */,
+				A9A33736948DE2A5967DD926 /* Doctor */,
+				8EA4BF3CAE099DD098051D5E /* Hospital */,
+				40C6E74C4A8D0AF715BBF52F /* Patient */,
+				131DAFF834BCA22644931551 /* Settings */,
+				E6E0E0F17F08899484359E35 /* Wallet */,
+				A8CBE2865488BB64738957C5 /* Welcome */,
+			);
+			path = Features;
+			sourceTree = "<group>";
+		};
+		C815EF09EAA03A126B4233D9 /* Theme */ = {
+			isa = PBXGroup;
+			children = (
+				9E6E73F8699E295B2E3D9EF3 /* MCColor.swift */,
+				EE70D6A23D63EFA7CD7401B6 /* MCMetrics.swift */,
+				8BE22642830B4BB821DCFD42 /* MCTypography.swift */,
+			);
+			path = Theme;
+			sourceTree = "<group>";
+		};
+		CD740EC6498ADE2AED07A541 /* Cache */ = {
+			isa = PBXGroup;
+			children = (
+				FF41DD057934F52D42C525B6 /* .gitkeep */,
+			);
+			path = Cache;
+			sourceTree = "<group>";
+		};
+		D89E0E629FF438B767D1CC7E /* MediChainAITests */ = {
+			isa = PBXGroup;
+			children = (
+				F3326159B8AC05C0559F5A44 /* AppConfigTests.swift */,
+				4D38288C72D7ADD51860925C /* DomainTests.swift */,
+			);
+			path = MediChainAITests;
+			sourceTree = "<group>";
+		};
+		E6E0E0F17F08899484359E35 /* Wallet */ = {
+			isa = PBXGroup;
+			children = (
+				2703FE4B1C6C336CC63D50DC /* WalletPlaceholderView.swift */,
+			);
+			path = Wallet;
+			sourceTree = "<group>";
+		};
+		F10F48BF5D4157EC0F0E1653 /* Auth */ = {
+			isa = PBXGroup;
+			children = (
+				725AF5C58488ECFB541BE495 /* AuthPlaceholderView.swift */,
+			);
+			path = Auth;
+			sourceTree = "<group>";
+		};
+		FC02B389E28C718F87A80A11 /* DesignSystem */ = {
+			isa = PBXGroup;
+			children = (
+				275E46CEAF60465B54FE27E7 /* Components */,
+				C815EF09EAA03A126B4233D9 /* Theme */,
+				373E6771ABE2DA2376F05F1E /* PreviewGallery.swift */,
+			);
+			path = DesignSystem;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		B0E8F3C20844D9426CA92122 /* MediChainAI */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 3100FE99F8FB37F41365155E /* Build configuration list for PBXNativeTarget "MediChainAI" */;
+			buildPhases = (
+				FD9B5C569822280E74CC502F /* Sources */,
+				AD98C809331425E2A8D91850 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MediChainAI;
+			packageProductDependencies = (
+			);
+			productName = MediChainAI;
+			productReference = B138E5F257C062CE12133475 /* MediChainAI.app */;
+			productType = "com.apple.product-type.application";
+		};
+		D51ABB336B7DFAC58CA94311 /* MediChainAITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6FD9CFC95B8D5DA48A4DDC9C /* Build configuration list for PBXNativeTarget "MediChainAITests" */;
+			buildPhases = (
+				F8FF763FD6C951E0C03E4CED /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				4A4C86CD430672EA94928454 /* PBXTargetDependency */,
+			);
+			name = MediChainAITests;
+			packageProductDependencies = (
+			);
+			productName = MediChainAITests;
+			productReference = B10C64FF923915554793D98D /* MediChainAITests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		40AA9561BD7E5BCBD54C80DA /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					B0E8F3C20844D9426CA92122 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					D51ABB336B7DFAC58CA94311 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = A91AD0A7FC41DCF4B344D355 /* Build configuration list for PBXProject "MediChainAI" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 8000D99E5C224BE32E5162AE;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 8E9ECC3EA2501CA06CE76F51 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				B0E8F3C20844D9426CA92122 /* MediChainAI */,
+				D51ABB336B7DFAC58CA94311 /* MediChainAITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		AD98C809331425E2A8D91850 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BD9DE0AEBDC52FD6DB00410F /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		F8FF763FD6C951E0C03E4CED /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7A8DB8339CE0C46E1167C520 /* AppConfigTests.swift in Sources */,
+				B82ED38A14A623FF99B66709 /* DomainTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FD9B5C569822280E74CC502F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DC9BF7CE8201B320C24C5910 /* AIInsight.swift in Sources */,
+				CF7777A331E89B2DE37C27A1 /* Activity.swift in Sources */,
+				8F21A2920361157D261A568C /* AppConfig.swift in Sources */,
+				BDC3C1AB5A939AB7309AA521 /* AppEnvironment.swift in Sources */,
+				6AED32E06410F9128729AF44 /* AuthPlaceholderView.swift in Sources */,
+				3CF99CE543BF7202E45E11BB /* DoctorShellView.swift in Sources */,
+				5AE1D76AC47333E11715C716 /* DoctorWorkspacePlaceholders.swift in Sources */,
+				43E7FF11A53E8910EB696335 /* Health.swift in Sources */,
+				9F5B070ED6F2BE1CD73E6A1D /* HospitalShellView.swift in Sources */,
+				C149627BB20160EF7C31E248 /* MCBrandMark.swift in Sources */,
+				2870A8B52CF5D4EFB839FBD7 /* MCButton.swift in Sources */,
+				EA0AFDFCB6EF5A325FF3C198 /* MCCard.swift in Sources */,
+				F64DE565C2E3DE91A7854C6F /* MCChip.swift in Sources */,
+				C7DD97D715DCA0F6FAED8706 /* MCColor.swift in Sources */,
+				8306FA44AAC1E7D455C632CC /* MCEmptyState.swift in Sources */,
+				99A82ED2D8F6F861EFD8C7A5 /* MCMetrics.swift in Sources */,
+				D6EF81D53203E6B0EE0099F8 /* MCScreenBackground.swift in Sources */,
+				5F73262E0818EC32E09A55E7 /* MCTypography.swift in Sources */,
+				19E56C0F312EAAECC57822EF /* MediChainAIApp.swift in Sources */,
+				9D10E44333FF900FDAE8F0BD /* PatientShellView.swift in Sources */,
+				F3ED6228AA08C9432EF00DCF /* PreviewGallery.swift in Sources */,
+				E0FB347CF24D90B3B1612C4E /* Record.swift in Sources */,
+				82A977A4DD26EB33561EA0B9 /* Role.swift in Sources */,
+				32627B194D4E9F5B6A99B0AC /* RootView.swift in Sources */,
+				2814C1041A624FA0A1C6A5BC /* ScanPlaceholderView.swift in Sources */,
+				CE397B1ABA46D4E55D71E4DE /* SettingsView.swift in Sources */,
+				332BDC8C25F64AE066CBC502 /* WalletPlaceholderView.swift in Sources */,
+				BE7651A8940F0C1E2882D543 /* WelcomeView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		4A4C86CD430672EA94928454 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B0E8F3C20844D9426CA92122 /* MediChainAI */;
+			targetProxy = 91E9CF8763BE07803A53379F /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		2B0D93BD3B9FB476C687E461 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = B0A318FF877F9C58707BFFEF /* Release.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = ai.medichain.ios;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 5.10;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		2FAF072556C77AF6D7AF7A3C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				INFOPLIST_FILE = "MediChainAI/Info-Debug.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = ai.medichain.ios;
+				PRODUCT_NAME = MediChainAI;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		4B2243F9E03BB598D023BBB4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				INFOPLIST_FILE = MediChainAI/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = ai.medichain.ios;
+				PRODUCT_NAME = MediChainAI;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		6F6E453789092973E06EE383 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = ai.medichain.ios.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MediChainAI.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/MediChainAI";
+			};
+			name = Debug;
+		};
+		CBB1A33E8291190D09D6E0E0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = EE2AC821C185FEED1753410C /* Debug.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = ai.medichain.ios;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 5.10;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		E79A4D220EBACCD24DEE99A9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = ai.medichain.ios.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MediChainAI.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/MediChainAI";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		3100FE99F8FB37F41365155E /* Build configuration list for PBXNativeTarget "MediChainAI" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2FAF072556C77AF6D7AF7A3C /* Debug */,
+				4B2243F9E03BB598D023BBB4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		6FD9CFC95B8D5DA48A4DDC9C /* Build configuration list for PBXNativeTarget "MediChainAITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6F6E453789092973E06EE383 /* Debug */,
+				E79A4D220EBACCD24DEE99A9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A91AD0A7FC41DCF4B344D355 /* Build configuration list for PBXProject "MediChainAI" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CBB1A33E8291190D09D6E0E0 /* Debug */,
+				2B0D93BD3B9FB476C687E461 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 40AA9561BD7E5BCBD54C80DA /* Project object */;
+}

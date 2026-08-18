@@ -1,0 +1,112 @@
+import XCTest
+@testable import MediChainAI
+
+final class DomainTests: XCTestCase {
+    func testRoleCasesMatchWeb() {
+        XCTAssertEqual(Role.allCases.map(\.rawValue), ["PATIENT", "DOCTOR", "HOSPITAL_ADMIN"])
+        XCTAssertEqual(Role.patient.title, "Patient")
+        XCTAssertEqual(Role.doctor.title, "Doctor")
+        XCTAssertEqual(Role.hospitalAdmin.title, "Hospital admin")
+    }
+
+    func testRecordTypeCasesMatchPatientTS() {
+        XCTAssertEqual(
+            RecordType.allCases.map(\.rawValue),
+            ["prescription", "lab", "imaging", "discharge", "other"]
+        )
+    }
+
+    func testRecordStatusIncludesWebAndWireValues() {
+        let raw = Set(RecordStatus.allCases.map(\.rawValue))
+        XCTAssertEqual(raw, ["ready", "pending", "processing", "pending_chain", "confirmed", "failed"])
+    }
+
+    func testUploadStepsMatchWebCapsule() {
+        XCTAssertEqual(
+            UploadStep.allCases.map(\.rawValue),
+            ["idle", "encrypting", "uploading", "saving", "confirming", "done", "error"]
+        )
+    }
+
+    func testMedicalRecordMatchesPatientShape() {
+        let record = MedicalRecord(
+            id: "seed_rec_ayesha_lipid",
+            title: "Lipid panel — Mar 2026",
+            type: .lab,
+            date: Date(timeIntervalSince1970: 1_723_636_800),
+            facility: "City Diagnostics",
+            provider: "Lab Corp Network",
+            summary: "LDL and triglycerides elevated vs target; HDL adequate.",
+            status: .confirmed,
+            fileName: "lipid-panel-2026-03-10.txt",
+            fileSize: 412,
+            mimeType: "text/plain",
+            ipfsCid: "bafydev",
+            ipfsCidHash: "0xabc",
+            onChainRecordId: "0xdef",
+            patientWallet: "0x1111111111111111111111111111111111111111",
+            txHash: "0x1111",
+            chainId: 80002,
+            gatewayUrl: nil
+        )
+        XCTAssertEqual(record.type, .lab)
+        XCTAssertEqual(record.status, .confirmed)
+        XCTAssertEqual(record.chainId, 80002)
+    }
+
+    func testActivityAndHealthAndSummary() {
+        let activity = ActivityItem(
+            id: "a1",
+            title: "Granted access",
+            description: "Vault-wide",
+            type: .permission,
+            timestamp: .now
+        )
+        let reading = HealthReading(date: .now, systolic: 122, diastolic: 78, glucose: 98)
+        let summary = PatientSummary(
+            totalRecords: 7,
+            activePermissions: 1,
+            lastAiInsight: "Your recent lipid panel shows…",
+            emergencyCardActive: true
+        )
+        XCTAssertEqual(activity.type, .permission)
+        XCTAssertEqual(reading.systolic, 122)
+        XCTAssertTrue(summary.emergencyCardActive)
+    }
+
+    func testAiTypesMatchAiTS() {
+        let flagged = FlaggedValue(
+            name: "LDL",
+            value: "142 mg/dL",
+            referenceRange: "< 100",
+            severity: .high,
+            explanation: "Often discussed with a clinician; not a diagnosis."
+        )
+        let detail = AiInsightDetail(
+            id: "seed_insight_ayesha_lipid",
+            recordId: "seed_rec_ayesha_lipid",
+            recordTitle: "Lipid panel — Mar 2026",
+            recordType: "lab",
+            summary: "Your recent lipid panel shows…",
+            flaggedCount: 1,
+            model: "mistral-small-latest",
+            createdAt: .now,
+            flaggedValues: [flagged],
+            questionsForDoctor: ["Should we repeat lipids in 12 weeks?"],
+            sourceExcerpt: "CITY DIAGNOSTICS"
+        )
+        XCTAssertEqual(detail.listItem.flaggedCount, 1)
+        XCTAssertEqual(FlaggedSeverity.allCases.map(\.rawValue), ["low", "moderate", "high", "info"])
+        XCTAssertTrue(Copy.aiDisclaimer.contains("does not replace professional medical advice"))
+    }
+
+    func testLandingStatsAreVerbatim() {
+        XCTAssertEqual(WelcomeCopy.stats.map(\.label), [
+            "Patient-owned records",
+            "Roles supported",
+            "Access is logged",
+            "Guesswork required"
+        ])
+        XCTAssertEqual(WelcomeCopy.stats.map(\.value), ["100%", "3", "100%", "0"])
+    }
+}
