@@ -752,14 +752,11 @@ actor FixtureAPIClient: MediChainAPI {
                 ($0.provider?.contains(provider) ?? false) || $0.actorWallet.contains(provider)
             }
         }
-        if let from = filter.from, let start = DateCodec.date(from: from) ?? isoDate(from) {
+        if let from = filter.from, let start = DateCodec.dayStart(from: from) {
             events = events.filter { $0.createdAt >= start }
         }
-        if let to = filter.to {
-            let end = DateCodec.date(from: to)
-                ?? isoDate(to + "T23:59:59")
-                ?? isoDate(to)
-            if let end { events = events.filter { $0.createdAt <= end } }
+        if let to = filter.to, let end = DateCodec.dayEnd(from: to) {
+            events = events.filter { $0.createdAt <= end }
         }
         if let q = filter.q?.lowercased(), !q.isEmpty {
             events = events.filter {
@@ -1261,9 +1258,5 @@ actor FixtureAPIClient: MediChainAPI {
             model: "mock-local",
             analyzedAt: store.now
         )
-    }
-
-    private func isoDate(_ raw: String) -> Date? {
-        DateCodec.date(from: raw) ?? DateCodec.date(from: raw + "Z")
     }
 }

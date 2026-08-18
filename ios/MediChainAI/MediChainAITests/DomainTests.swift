@@ -110,4 +110,27 @@ final class DomainTests: XCTestCase {
         ])
         XCTAssertEqual(WelcomeCopy.stats.map(\.value), ["100%", "3", "100%", "0"])
     }
+
+    func testAuditFilterUsesTimestampQueryFields() {
+        XCTAssertEqual(AuditEventType.allCases.map(\.rawValue), [
+            "all", "upload", "grant", "revoke", "emergency", "view", "critical_update"
+        ])
+        let day = Date(timeIntervalSince1970: 1_776_297_600)
+        let filter = AuditFilter.make(
+            eventType: .grant,
+            provider: " 0x2222 ",
+            from: day,
+            to: day,
+            q: " HbA1c "
+        )
+        XCTAssertEqual(filter.eventType, "grant")
+        XCTAssertEqual(filter.provider, "0x2222")
+        XCTAssertEqual(filter.from, MCFormat.yyyyMMdd(day))
+        XCTAssertEqual(filter.to, MCFormat.yyyyMMdd(day))
+        XCTAssertEqual(filter.q, "hba1c")
+        XCTAssertFalse(filter.isUnfiltered)
+        XCTAssertTrue(AuditFilter().isUnfiltered)
+        XCTAssertEqual(GrantScope.vault.title, "Vault")
+        XCTAssertEqual(PermissionScopeID.allRecords, "ALL_RECORDS")
+    }
 }

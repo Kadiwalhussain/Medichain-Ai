@@ -19,8 +19,20 @@ enum MCFormat {
         date.formatted(date: .abbreviated, time: .omitted)
     }
 
+    static func mediumDateTime(_ date: Date) -> String {
+        date.formatted(date: .abbreviated, time: .shortened)
+    }
+
     static func longDate(_ date: Date) -> String {
         date.formatted(date: .complete, time: .omitted)
+    }
+
+    /// Audit `from`/`to` query values. UTC calendar so it matches `DateCodec.dayStart`.
+    static func yyyyMMdd(_ date: Date, timeZone: TimeZone = TimeZone(secondsFromGMT: 0)!) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        let parts = calendar.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
     }
 
     static func truncate(_ text: String, limit: Int = 90) -> String {

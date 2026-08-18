@@ -6,6 +6,13 @@ final class APIDecodingTests: XCTestCase {
         XCTAssertNotNil(DateCodec.date(from: "2026-09-17T12:00:00.000Z"))
         XCTAssertNotNil(DateCodec.date(from: "2026-09-17T12:00:00Z"))
         XCTAssertNil(DateCodec.date(from: "not-a-date"))
+        XCTAssertNil(DateCodec.date(from: "2026-09-17"))
+        let start = try XCTUnwrap(DateCodec.dayStart(from: "2026-09-17"))
+        let end = try XCTUnwrap(DateCodec.dayEnd(from: "2026-09-17"))
+        XCTAssertEqual(MCFormat.yyyyMMdd(start), "2026-09-17")
+        XCTAssertEqual(MCFormat.yyyyMMdd(end), "2026-09-17")
+        XCTAssertGreaterThan(end, start)
+        XCTAssertEqual(end.timeIntervalSince(start), 86_400 - 1, accuracy: 0.5)
     }
 
     func testAuthSessionMatchesAppendixA() throws {

@@ -4,6 +4,18 @@ enum GrantScope: String, Codable, Sendable, Equatable {
     case vault
     case record
     case emergency
+
+    var title: String {
+        switch self {
+        case .vault: return "Vault"
+        case .record: return "Record"
+        case .emergency: return "Emergency"
+        }
+    }
+}
+
+enum PermissionScopeID {
+    static let allRecords = "ALL_RECORDS"
 }
 
 struct PermissionGrantDTO: Codable, Equatable, Sendable, Identifiable {

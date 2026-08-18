@@ -16,7 +16,7 @@ struct PatientShellView: View {
             .tabItem { Label("Records", systemImage: "doc.on.doc") }
 
             NavigationStack {
-                PatientPermissionsPlaceholderView()
+                PermissionsView()
             }
             .tabItem { Label("Permissions", systemImage: "key") }
 
@@ -36,16 +36,6 @@ struct PatientShellView: View {
     }
 }
 
-struct PatientPermissionsPlaceholderView: View {
-    var body: some View {
-        MCPlaceholderScreen(
-            title: "Permissions",
-            message: "Grant or revoke a doctor for the vault or a single record. Hybrid banner when contracts are unset.",
-            systemImage: "key"
-        )
-    }
-}
-
 struct PatientInsightsPlaceholderView: View {
     var body: some View {
         MCPlaceholderScreen(
@@ -54,16 +44,6 @@ struct PatientInsightsPlaceholderView: View {
             systemImage: "brain.head.profile",
             accent: MCPalette.accentLight,
             showsDisclaimer: true
-        )
-    }
-}
-
-struct PatientAuditPlaceholderView: View {
-    var body: some View {
-        MCPlaceholderScreen(
-            title: "Audit Log",
-            message: "Filter by type, provider, and date. A linked wallet is required to load the log.",
-            systemImage: "scroll"
         )
     }
 }
@@ -78,7 +58,7 @@ struct PatientMoreView: View {
                     Label("AI Insights", systemImage: "brain.head.profile")
                 }
                 NavigationLink {
-                    PatientAuditPlaceholderView()
+                    AuditView()
                 } label: {
                     Label("Audit Log", systemImage: "scroll")
                 }

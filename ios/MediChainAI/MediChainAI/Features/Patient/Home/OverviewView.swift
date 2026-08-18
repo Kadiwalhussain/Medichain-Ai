@@ -108,8 +108,20 @@ struct OverviewView: View {
     private var activity: some View {
         MCCard {
             VStack(alignment: .leading, spacing: 12) {
-                Text("Recent activity")
-                    .font(MCTypography.headline)
+                HStack {
+                    Text("Recent activity")
+                        .font(MCTypography.headline)
+                    Spacer()
+                    NavigationLink {
+                        AuditView()
+                    } label: {
+                        Text("See all")
+                            .font(MCTypography.caption)
+                            .fontWeight(.semibold)
+                            .foregroundStyle(MCPalette.primaryLight)
+                    }
+                    .accessibilityLabel("See all activity")
+                }
                 if let errorMessage = model.errorMessage, model.events.isEmpty, !model.auditNeedsWallet {
                     MCErrorBanner(message: errorMessage)
                 } else if model.auditNeedsWallet {

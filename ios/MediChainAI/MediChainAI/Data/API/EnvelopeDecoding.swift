@@ -68,4 +68,30 @@ enum DateCodec {
         defer { lock.unlock() }
         return fractional.string(from: date)
     }
+
+    /// `YYYY-MM-DD` as UTC midnight, or a full ISO-8601 instant.
+    static func dayStart(from raw: String) -> Date? {
+        if let date = date(from: raw) { return date }
+        lock.lock()
+        defer { lock.unlock() }
+        if let start = dayFormatter.date(from: raw) { return start }
+        return fractional.date(from: raw + "T00:00:00Z") ?? basic.date(from: raw + "T00:00:00Z")
+    }
+
+    /// Inclusive end of a `YYYY-MM-DD` day (23:59:59 UTC). Full ISO-8601 instants are returned as-is.
+    static func dayEnd(from raw: String) -> Date? {
+        if raw.count <= 10, let start = dayStart(from: raw) {
+            return start.addingTimeInterval(86_400 - 1)
+        }
+        return date(from: raw) ?? date(from: raw + "Z")
+    }
+
+    private static let dayFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(secondsFromGMT: 0)
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter
+    }()
 }

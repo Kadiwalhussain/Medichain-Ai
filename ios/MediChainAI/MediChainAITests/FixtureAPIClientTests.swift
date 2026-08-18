@@ -161,6 +161,55 @@ final class FixtureAPIClientTests: XCTestCase {
         }
     }
 
+    func testFatimaHba1cGrantViewRevokeLifecycle() async throws {
+        let (client, box) = try await signedIn(email: "patient@demo.medichain")
+        let fatimaWallet = "0x2222222222222222222222222222222222222222"
+
+        let permissions = try await client.listPermissions()
+        XCTAssertFalse(permissions.contractsConfigured)
+        XCTAssertTrue(permissions.doctors.contains { $0.id == FixtureIDs.fatima })
+        XCTAssertTrue(permissions.records.contains { $0.id == FixtureIDs.hba1c })
+        let hba1cGrant = try XCTUnwrap(
+            permissions.grants.first {
+                $0.recordId == FixtureIDs.hba1c && $0.providerWallet == fatimaWallet
+            }
+        )
+        XCTAssertFalse(hba1cGrant.active, "Seed revoke must dim the Fatima HbA1c grant")
+        XCTAssertEqual(hba1cGrant.scope, .record)
+        let vault = try XCTUnwrap(permissions.grants.first { $0.recordId == PermissionScopeID.allRecords })
+        XCTAssertTrue(vault.active)
+        XCTAssertEqual(vault.scope, .vault)
+
+        let filtered = try await client.audit(
+            AuditFilter(eventType: nil, provider: fatimaWallet, from: nil, to: nil, q: FixtureIDs.hba1c)
+        )
+        let lifecycle = filtered
+            .filter { ["grant", "view", "revoke"].contains($0.eventType) && $0.recordId == FixtureIDs.hba1c }
+            .sorted { $0.timestamp < $1.timestamp }
+        XCTAssertEqual(lifecycle.map(\.eventType), ["grant", "view", "revoke"])
+        XCTAssertTrue(lifecycle[0].timestamp < lifecycle[1].timestamp)
+        XCTAssertTrue(lifecycle[1].timestamp < lifecycle[2].timestamp)
+        XCTAssertEqual(lifecycle.map(\.provider), [fatimaWallet, fatimaWallet, fatimaWallet])
+
+        let grantsOnly = try await client.audit(AuditFilter(eventType: "grant"))
+        XCTAssertFalse(grantsOnly.isEmpty)
+        XCTAssertTrue(grantsOnly.allSatisfy { $0.eventType == "grant" })
+
+        let day = MCFormat.yyyyMMdd(lifecycle[0].timestamp)
+        let onGrantDay = try await client.audit(AuditFilter(from: day, to: day))
+        XCTAssertTrue(onGrantDay.contains { $0.id == lifecycle[0].id })
+
+        try await switchUser(client, box, email: "doctor2@demo.medichain")
+        do {
+            _ = try await client.decryptKey(recordId: FixtureIDs.hba1c)
+            XCTFail("Fatima HbA1c grant is revoked")
+        } catch let error as APIError {
+            guard case .forbidden = error else {
+                return XCTFail("Expected forbidden, got \(error)")
+            }
+        }
+    }
+
     func testFatimaHba1cRevokedAndSaraThyroidGranted() async throws {
         let (fatima, _) = try await signedIn(email: "doctor2@demo.medichain")
         do {
@@ -278,6 +327,25 @@ final class FixtureAPIClientTests: XCTestCase {
         } catch let error as APIError {
             guard case .conflict = error else {
                 return XCTFail("Expected conflict, got \(error)")
+            }
+        }
+    }
+
+    func testCannotGrantToOwnWallet() async throws {
+        let (client, _) = try await signedIn(email: "patient@demo.medichain")
+        do {
+            _ = try await client.updatePermission(
+                PermissionActionRequest(
+                    action: "grant",
+                    providerWallet: "0x1111111111111111111111111111111111111111",
+                    recordId: PermissionScopeID.allRecords,
+                    meta: nil
+                )
+            )
+            XCTFail("Cannot grant to self")
+        } catch let error as APIError {
+            guard case .badRequest = error else {
+                return XCTFail("Expected badRequest, got \(error)")
             }
         }
     }
