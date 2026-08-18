@@ -90,7 +90,7 @@ struct LoginView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Back") { environment.openWelcome() }
+                    Button("Back") { environment.abandonAuth() }
                 }
             }
         }

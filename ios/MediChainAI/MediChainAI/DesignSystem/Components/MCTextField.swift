@@ -138,11 +138,11 @@ struct DebugBackendPicker: View {
     private var hint: String {
         switch environment.config.backend {
         case .fixture:
-            return "Fixture adapter ships in a later PR. Use Try demo, or switch to Next."
+            return "Fixture adapter is unimplemented and throws notImplemented. Use Try demo, or switch to Next."
         case .next:
             return "Calls \(environment.config.apiBaseURL.host ?? "Next.js") with Bearer + X-MediChain-Client."
         case .mongo:
-            return "Mongo client throws until a Mongo API URL is provided."
+            return "Mongo is a stub and always throws notConfigured."
         }
     }
     #endif

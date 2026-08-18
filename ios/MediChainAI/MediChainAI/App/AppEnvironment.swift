@@ -45,14 +45,30 @@ final class AppEnvironment {
         self.previewRole = previewRole
         self.session = session
         self.api = UnimplementedAPIClient()
-        unauthorizedRelay.handler = { [weak self] in
-            self?.handleUnauthorized()
+        unauthorizedRelay.handler = { [weak self] token in
+            self?.handleUnauthorized(forToken: token)
         }
         rebuildClient()
     }
 
     func openWelcome() {
         route = .welcome
+    }
+
+    func abandonAuth() {
+        if session.hasSession {
+            signOut()
+        } else {
+            openWelcome()
+        }
+    }
+
+    func abandonWallet() {
+        if let wallet = session.user?.walletAddress, !wallet.isEmpty {
+            routeAfterSession()
+        } else {
+            abandonAuth()
+        }
     }
 
     func openAuth(_ mode: AuthPlaceholderMode) {
@@ -64,7 +80,7 @@ final class AppEnvironment {
     }
 
     func enterDemo(role: Role) {
-        setBackend(.fixture)
+        applyBackend(.fixture, persist: false)
         previewRole = role
         route = .roleShell(role)
     }
@@ -76,10 +92,14 @@ final class AppEnvironment {
     func signOut() {
         session.clear()
         previewRole = .patient
+        restorePersistedBackend()
         route = .welcome
     }
 
-    func handleUnauthorized() {
+    func handleUnauthorized(forToken sentToken: String? = nil) {
+        if let sentToken, session.tokenBox.current() != sentToken {
+            return
+        }
         session.clear()
         if route != .welcome {
             route = .auth(.login)
@@ -105,11 +125,7 @@ final class AppEnvironment {
     }
 
     func setBackend(_ backend: APIBackend) {
-        config.backend = backend
-        #if DEBUG
-        UserDefaults.standard.set(backend.rawValue, forKey: Self.backendOverrideKey)
-        #endif
-        rebuildClient()
+        applyBackend(backend, persist: true)
     }
 
     func restoreSessionIfNeeded() async {
@@ -139,9 +155,36 @@ final class AppEnvironment {
             baseURL: config.apiBaseURL,
             clientHeader: config.clientVersionHeader,
             tokenProvider: { [tokenBox = session.tokenBox] in tokenBox.current() },
-            onUnauthorized: { [relay = unauthorizedRelay] in relay.fire() }
+            onUnauthorized: { [relay = unauthorizedRelay] token in relay.fire(forToken: token) }
         )
         api = APIClientFactory.make(backend: config.backend, http: http)
+    }
+
+    private func applyBackend(_ backend: APIBackend, persist: Bool) {
+        config.backend = backend
+        if persist {
+            #if DEBUG
+            UserDefaults.standard.set(backend.rawValue, forKey: Self.backendOverrideKey)
+            #endif
+        }
+        rebuildClient()
+    }
+
+    private func restorePersistedBackend() {
+        let restored: APIBackend
+        #if DEBUG
+        if let raw = UserDefaults.standard.string(forKey: Self.backendOverrideKey),
+           let override = APIBackend(rawValue: raw) {
+            restored = override
+        } else {
+            restored = AppConfig.fromBundle().backend
+        }
+        #else
+        restored = AppConfig.fromBundle().backend
+        #endif
+        guard restored != config.backend else { return }
+        config.backend = restored
+        rebuildClient()
     }
 
     #if DEBUG
@@ -150,11 +193,11 @@ final class AppEnvironment {
 }
 
 final class UnauthorizedRelay: @unchecked Sendable {
-    @MainActor var handler: (() -> Void)?
+    @MainActor var handler: ((String?) -> Void)?
 
-    func fire() {
+    func fire(forToken token: String?) {
         Task { @MainActor in
-            handler?()
+            handler?(token)
         }
     }
 }

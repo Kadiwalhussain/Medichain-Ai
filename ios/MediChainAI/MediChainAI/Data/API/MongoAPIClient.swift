@@ -1,6 +1,6 @@
 import Foundation
 
-/// Same contract as `NextAPIClient`. Throws until a Mongo base URL is provided.
+/// Stub. Always throws `APIError.notConfigured`.
 struct MongoAPIClient: MediChainAPI, Sendable {
     func login(email: String, password: String) async throws -> AuthSession { try fail() }
     func register(_ body: RegisterRequest) async throws -> RegisterResponse { try fail() }
@@ -45,7 +45,7 @@ struct MongoAPIClient: MediChainAPI, Sendable {
     }
 }
 
-/// Fixture adapter lives in PR2c. Auth screens surface this error if the DEBUG switch is still on fixture.
+/// Fixture adapter is unimplemented. Always throws `APIError.notImplemented`.
 struct UnimplementedAPIClient: MediChainAPI, Sendable {
     func login(email: String, password: String) async throws -> AuthSession { try fail() }
     func register(_ body: RegisterRequest) async throws -> RegisterResponse { try fail() }

@@ -34,12 +34,18 @@ final class WalletOnboardingViewModel {
         do {
             let response = try await environment.api.linkWallet(address: address)
             environment.session.applyLinkWallet(response)
-            if let refreshed = try? await environment.api.me() {
+            do {
+                let refreshed = try await environment.api.me()
                 environment.applyAuthenticated(refreshed)
-            } else {
+                linked = true
+            } catch {
+                if (error as? APIError)?.isUnauthorized == true {
+                    serverError = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+                    return
+                }
                 environment.routeAfterSession()
+                linked = true
             }
-            linked = true
         } catch {
             serverError = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
         }
@@ -89,7 +95,7 @@ struct WalletOnboardingView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Back") { environment.openWelcome() }
+                    Button("Back") { environment.abandonWallet() }
                 }
             }
         }

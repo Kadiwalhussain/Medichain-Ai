@@ -4,14 +4,14 @@ final class HTTPClient: Sendable {
     let baseURL: URL
     let clientHeader: String
     let tokenProvider: @Sendable () -> String?
-    let onUnauthorized: @Sendable () -> Void
+    let onUnauthorized: @Sendable (String?) -> Void
     private let session: URLSession
 
     init(
         baseURL: URL,
         clientHeader: String,
         tokenProvider: @escaping @Sendable () -> String?,
-        onUnauthorized: @escaping @Sendable () -> Void,
+        onUnauthorized: @escaping @Sendable (String?) -> Void,
         session: URLSession? = nil
     ) {
         self.baseURL = baseURL
@@ -33,7 +33,8 @@ final class HTTPClient: Sendable {
     func get<T: Decodable>(
         _ path: String,
         query: [String: String?] = [:],
-        timeout: TimeInterval = APITimeout.standard
+        timeout: TimeInterval = APITimeout.standard,
+        clearsSessionOnUnauthorized: Bool = true
     ) async throws -> T {
         let data = try await data(
             method: "GET",
@@ -41,7 +42,8 @@ final class HTTPClient: Sendable {
             query: query,
             body: nil,
             contentType: nil,
-            timeout: timeout
+            timeout: timeout,
+            clearsSessionOnUnauthorized: clearsSessionOnUnauthorized
         )
         return try MediChainJSON.decode(T.self, from: data)
     }
@@ -50,7 +52,8 @@ final class HTTPClient: Sendable {
         _ method: String,
         _ path: String,
         body: (any Encodable)? = nil,
-        timeout: TimeInterval = APITimeout.standard
+        timeout: TimeInterval = APITimeout.standard,
+        clearsSessionOnUnauthorized: Bool = true
     ) async throws -> T {
         let payload: Data?
         if let body {
@@ -68,7 +71,8 @@ final class HTTPClient: Sendable {
             query: [:],
             body: payload,
             contentType: payload == nil ? nil : "application/json",
-            timeout: timeout
+            timeout: timeout,
+            clearsSessionOnUnauthorized: clearsSessionOnUnauthorized
         )
         return try MediChainJSON.decode(T.self, from: data)
     }
@@ -76,7 +80,8 @@ final class HTTPClient: Sendable {
     func raw(
         method: String,
         path: String,
-        timeout: TimeInterval = APITimeout.standard
+        timeout: TimeInterval = APITimeout.standard,
+        clearsSessionOnUnauthorized: Bool = true
     ) async throws -> Data {
         try await data(
             method: method,
@@ -84,7 +89,8 @@ final class HTTPClient: Sendable {
             query: [:],
             body: nil,
             contentType: nil,
-            timeout: timeout
+            timeout: timeout,
+            clearsSessionOnUnauthorized: clearsSessionOnUnauthorized
         )
     }
 
@@ -110,7 +116,8 @@ final class HTTPClient: Sendable {
             query: [:],
             body: body,
             contentType: "multipart/form-data; boundary=\(boundary)",
-            timeout: timeout
+            timeout: timeout,
+            clearsSessionOnUnauthorized: true
         )
         return try MediChainJSON.decode(IPFSUploadResponse.self, from: data)
     }
@@ -138,11 +145,17 @@ final class HTTPClient: Sendable {
                         timeout: timeout
                     )
                     request.setValue("text/event-stream", forHTTPHeaderField: "Accept")
+                    let sentToken = tokenProvider()
                     let (bytes, response) = try await session.bytes(for: request)
-                    try throwIfNeeded(response: response, preview: nil)
-                    var buffer = ""
+                    try throwIfNeeded(
+                        response: response,
+                        preview: nil,
+                        sentToken: sentToken,
+                        clearsSessionOnUnauthorized: true
+                    )
+                    var buffer = Data()
                     for try await byte in bytes {
-                        buffer.append(Character(UnicodeScalar(byte)))
+                        buffer.append(byte)
                         while let event = SSEParser.popEvent(from: &buffer) {
                             continuation.yield(event)
                             if case .done = event { continuation.finish(); return }
@@ -167,8 +180,10 @@ final class HTTPClient: Sendable {
         query: [String: String?],
         body: Data?,
         contentType: String?,
-        timeout: TimeInterval
+        timeout: TimeInterval,
+        clearsSessionOnUnauthorized: Bool
     ) async throws -> Data {
+        let sentToken = tokenProvider()
         let request = try makeRequest(
             method: method,
             path: path,
@@ -183,7 +198,12 @@ final class HTTPClient: Sendable {
         } catch {
             throw mapTransport(error)
         }
-        try throwIfNeeded(response: result.1, preview: result.0)
+        try throwIfNeeded(
+            response: result.1,
+            preview: result.0,
+            sentToken: sentToken,
+            clearsSessionOnUnauthorized: clearsSessionOnUnauthorized
+        )
         return result.0
     }
 
@@ -228,15 +248,20 @@ final class HTTPClient: Sendable {
         return URL(string: base + trimmed) ?? baseURL.appendingPathComponent(trimmed)
     }
 
-    private func throwIfNeeded(response: URLResponse, preview: Data?) throws {
+    private func throwIfNeeded(
+        response: URLResponse,
+        preview: Data?,
+        sentToken: String?,
+        clearsSessionOnUnauthorized: Bool
+    ) throws {
         guard let http = response as? HTTPURLResponse else {
             throw APIError.transport("Invalid response")
         }
         guard !(200...299).contains(http.statusCode) else { return }
         let body = preview.flatMap { try? JSONDecoder().decode(APIErrorBody.self, from: $0) }
         let error = APIError.from(status: http.statusCode, body: body)
-        if error.isUnauthorized {
-            onUnauthorized()
+        if error.isUnauthorized, clearsSessionOnUnauthorized {
+            onUnauthorized(sentToken)
         }
         throw error
     }
@@ -261,25 +286,36 @@ private struct AnyEncodable: Encodable {
     }
 }
 
-private enum SSEParser {
-    static func popEvent(from buffer: inout String) -> ChatSSEEvent? {
-        if let range = buffer.range(of: "\n\n") {
-            let raw = String(buffer[..<range.lowerBound])
+enum SSEParser {
+    private static let eventDelimiter = Data([0x0A, 0x0A])
+
+    static func popEvent(from buffer: inout Data) -> ChatSSEEvent? {
+        if let range = buffer.range(of: eventDelimiter) {
+            let frame = buffer.subdata(in: buffer.startIndex..<range.lowerBound)
             buffer.removeSubrange(..<range.upperBound)
-            return parse(raw)
+            return decodeFrame(frame)
         }
-        if let range = buffer.range(of: "\n") {
-            let line = String(buffer[..<range.lowerBound])
+        if let newline = buffer.firstIndex(of: 0x0A) {
+            let lineData = buffer.subdata(in: buffer.startIndex..<newline)
+            guard let line = String(data: lineData, encoding: .utf8) else { return nil }
             if line.hasPrefix("data:") {
-                buffer.removeSubrange(..<range.upperBound)
+                buffer.removeSubrange(...newline)
                 return parse(line)
             }
         }
         return nil
     }
 
-    static func flush(_ buffer: String) -> ChatSSEEvent? {
-        let trimmed = buffer.trimmingCharacters(in: .whitespacesAndNewlines)
+    static func flush(_ buffer: Data) -> ChatSSEEvent? {
+        guard !buffer.isEmpty else { return nil }
+        return decodeFrame(buffer)
+    }
+
+    private static func decodeFrame(_ data: Data) -> ChatSSEEvent? {
+        guard let raw = String(data: data, encoding: .utf8) else {
+            return .error("Stream failed")
+        }
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return nil }
         return parse(trimmed)
     }

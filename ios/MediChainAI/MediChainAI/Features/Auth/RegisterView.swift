@@ -97,7 +97,7 @@ struct RegisterView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Back") { environment.openWelcome() }
+                    Button("Back") { environment.abandonAuth() }
                 }
             }
             .animation(.snappy(duration: 0.24), value: model.step)

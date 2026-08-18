@@ -159,11 +159,17 @@ struct WelcomeView: View {
                 .presentationDetents([.medium])
                 .presentationDragIndicator(.visible)
             }
+            .allowsHitTesting(!environment.isRestoringSession)
             .overlay {
                 if environment.isRestoringSession {
-                    ProgressView()
-                        .padding(20)
-                        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    Color.black.opacity(0.12)
+                        .ignoresSafeArea()
+                        .overlay {
+                            ProgressView()
+                                .padding(20)
+                                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        }
+                        .accessibilityLabel("Restoring session")
                 }
             }
         }

@@ -189,6 +189,48 @@ final class APIDecodingTests: XCTestCase {
         XCTAssertNil(store.tokenBox.current())
     }
 
+    func testSSEParserDecodesUTF8Frames() {
+        var buffer = Data()
+        buffer.append(#"data: {"text":"LDL — 142 µg/dL"}"#.data(using: .utf8)!)
+        buffer.append(contentsOf: [0x0A, 0x0A])
+        XCTAssertEqual(SSEParser.popEvent(from: &buffer), .text("LDL — 142 µg/dL"))
+        XCTAssertTrue(buffer.isEmpty)
+    }
+
+    func testSSEParserWaitsForCompleteUTF8ThenParses() {
+        var buffer = Data()
+        buffer.append(#"data: {"text":""#.data(using: .utf8)!)
+        buffer.append(contentsOf: [0xE2, 0x80])
+        XCTAssertNil(SSEParser.popEvent(from: &buffer))
+        buffer.append(0x94)
+        buffer.append(contentsOf: [0x22, 0x7D, 0x0A, 0x0A])
+        XCTAssertEqual(SSEParser.popEvent(from: &buffer), .text("—"))
+    }
+
+    @MainActor
+    func testUnauthorizedIgnoresStaleToken() {
+        let environment = AppEnvironment(
+            session: SessionStore(persisting: InMemorySessionStore())
+        )
+        let first = AuthSession(
+            token: "old",
+            expiresAt: Date(timeIntervalSinceNow: 3_600),
+            user: UserProfile(id: "u1", name: "A", email: "a@b.co", role: .patient, walletAddress: nil)
+        )
+        environment.applyAuthenticated(first)
+        environment.applyAuthenticated(
+            AuthSession(
+                token: "new",
+                expiresAt: Date(timeIntervalSinceNow: 3_600),
+                user: UserProfile(id: "u1", name: "A", email: "a@b.co", role: .patient, walletAddress: "0x1111111111111111111111111111111111111111")
+            )
+        )
+        environment.handleUnauthorized(forToken: "old")
+        XCTAssertEqual(environment.session.token, "new")
+        environment.handleUnauthorized(forToken: "new")
+        XCTAssertNil(environment.session.current)
+    }
+
     func testMongoAndFixtureStubsThrow() async {
         let mongo = MongoAPIClient()
         let fixture = UnimplementedAPIClient()

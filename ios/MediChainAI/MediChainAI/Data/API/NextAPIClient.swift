@@ -11,12 +11,18 @@ final class NextAPIClient: MediChainAPI, Sendable {
         try await http.send(
             "POST",
             "/api/auth/mobile/login",
-            body: LoginRequest(email: email, password: password)
+            body: LoginRequest(email: email, password: password),
+            clearsSessionOnUnauthorized: false
         )
     }
 
     func register(_ body: RegisterRequest) async throws -> RegisterResponse {
-        try await http.send("POST", "/api/auth/register", body: body)
+        try await http.send(
+            "POST",
+            "/api/auth/register",
+            body: body,
+            clearsSessionOnUnauthorized: false
+        )
     }
 
     func me() async throws -> AuthSession {
@@ -83,7 +89,10 @@ final class NextAPIClient: MediChainAPI, Sendable {
     }
 
     func getEmergencyTeaser(token: String) async throws -> EmergencyTeaser {
-        try await http.get("/api/emergency/token/\(Self.encode(token))")
+        try await http.get(
+            "/api/emergency/token/\(Self.encode(token))",
+            clearsSessionOnUnauthorized: false
+        )
     }
 
     func claimEmergency(_ body: EmergencyClaimRequest) async throws -> EmergencyClaimDTO {
