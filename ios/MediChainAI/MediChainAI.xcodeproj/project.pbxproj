@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		013B25ED4A406E46F5D6E041 /* WalletOnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDC86909A10E8ABB0325437E /* WalletOnboardingView.swift */; };
+		08804E4DB2B273F9F13655C7 /* HospitalAIOpsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FFC8C69D4796E579B1B9D7E /* HospitalAIOpsView.swift */; };
 		1608F451E3EF179F482564A9 /* keys.json in Resources */ = {isa = PBXBuildFile; fileRef = A7CDE226DFE4912095F87241 /* keys.json */; };
 		17184AEB0E7874C50A5E1706 /* FixtureAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC4CA1948B2D1B84C391BAF6 /* FixtureAPIClient.swift */; };
 		19E56C0F312EAAECC57822EF /* MediChainAIApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C10EC38528F84BEB247D3C /* MediChainAIApp.swift */; };
@@ -28,6 +29,7 @@
 		4A07F10ADD4F5816E67AC119 /* README.md in Resources */ = {isa = PBXBuildFile; fileRef = CC10A888B9A8CBA995E1D8FA /* README.md */; };
 		4E0D3B1B21D16DDD7A4EF8C7 /* MediChainAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1236D6112444B708E3398443 /* MediChainAPI.swift */; };
 		4F5434242324F2625060747B /* EmergencyLinkParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F2660E49DEEC77F560D1C6C /* EmergencyLinkParserTests.swift */; };
+		4FE0C0A0B6A6DD4C13F5741D /* HospitalCapacityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C4C849A1CBBF87254A3F135 /* HospitalCapacityView.swift */; };
 		5481A9549D2094575342FF17 /* RecordDTOs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03D6253E376191A649BAFF5D /* RecordDTOs.swift */; };
 		57872910A8FCE215460CC19C /* MetadataStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B055697420579E205B33155E /* MetadataStoreTests.swift */; };
 		5A599ED729DCE694D985333A /* CriticalCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74F96B7DC3F524C0A2A64198 /* CriticalCardView.swift */; };
@@ -45,12 +47,15 @@
 		7A8FBFB1D140D216BBB16B7D /* RecordsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC88F12AC15741EA5BA121C7 /* RecordsViewModel.swift */; };
 		82A977A4DD26EB33561EA0B9 /* Role.swift in Sources */ = {isa = PBXBuildFile; fileRef = 549F9E684826DFB5F41D4B18 /* Role.swift */; };
 		8306FA44AAC1E7D455C632CC /* MCEmptyState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88BE15687DDA64F2EBAF3816 /* MCEmptyState.swift */; };
+		8407828D1931AFAD974DCC65 /* HospitalWorkspaceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E2115FD4F38F74317090EA9 /* HospitalWorkspaceTests.swift */; };
+		842E656FB47F89ED8442754F /* HospitalProvidersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5FD2E55B288DAB6BBC0A454 /* HospitalProvidersView.swift */; };
 		8524BCCD3F9A7A7CA4A62F5B /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEB6547620749FF9DB514915 /* LoginView.swift */; };
 		885E267C08F32944616EA2ED /* AuthValidationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17A07DEAC1E7E5DBBD29D619 /* AuthValidationTests.swift */; };
 		8F21A2920361157D261A568C /* AppConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08C9F7E09E992BFDB2B01829 /* AppConfig.swift */; };
 		913464042D486E281C454566 /* AuditDTOs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54F03AA61904D2ACFD9D7953 /* AuditDTOs.swift */; };
 		936FC4409BC8DFE092B16A2D /* DoctorScanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF917D8E695F792FFD1E50A9 /* DoctorScanView.swift */; };
 		94410E686C4F7B67F711F3FA /* UploadRecordView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE06C5B7C087863EB10611C1 /* UploadRecordView.swift */; };
+		982E1FF4908FF5B06E38BD41 /* HospitalWorkspaceModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 849191B01509DBA3DE6963B7 /* HospitalWorkspaceModel.swift */; };
 		99A82ED2D8F6F861EFD8C7A5 /* MCMetrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE70D6A23D63EFA7CD7401B6 /* MCMetrics.swift */; };
 		9D10E44333FF900FDAE8F0BD /* PatientShellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A03AB039255A128417C30F5 /* PatientShellView.swift */; };
 		9E16BFFD77D2130ED77D9270 /* lipid.plain.txt in Resources */ = {isa = PBXBuildFile; fileRef = 366044E4011305BC879AA060 /* lipid.plain.txt */; };
@@ -67,7 +72,9 @@
 		BD9DE0AEBDC52FD6DB00410F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3EFB64E68E78EEE89E0922F3 /* Assets.xcassets */; };
 		BDC3C1AB5A939AB7309AA521 /* AppEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 698CF729FF2A43D56254508D /* AppEnvironment.swift */; };
 		BE7651A8940F0C1E2882D543 /* WelcomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3C2AC9837C0FE86B7C9B30A /* WelcomeView.swift */; };
+		C049F3D7AF7F9EE3853C6E72 /* HospitalNetworkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 124F46307A60FABE481ACB2C /* HospitalNetworkView.swift */; };
 		C149627BB20160EF7C31E248 /* MCBrandMark.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C78BF505415DFC629E21DE9 /* MCBrandMark.swift */; };
+		C1B23563B5C57D20A5CB921F /* HospitalPoliciesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B076CB67967B4ABF0A724816 /* HospitalPoliciesView.swift */; };
 		C3C489624F9647E0760D979F /* MetadataStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51C2B862BB55662159376D65 /* MetadataStore.swift */; };
 		C46B4454D808AB0DB1434D3B /* FixtureAPIClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B94B933005CAAC8D7EFFC889 /* FixtureAPIClientTests.swift */; };
 		C6A595D1E0D03346E298FB81 /* AuthValidation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CCC8BD38590E145E32EF9C7 /* AuthValidation.swift */; };
@@ -113,11 +120,13 @@
 		0E16E51FE8530E34DA185BCB /* SessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionStore.swift; sourceTree = "<group>"; };
 		10CE27F008E9F55E5B468FE9 /* MCCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCCard.swift; sourceTree = "<group>"; };
 		1236D6112444B708E3398443 /* MediChainAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediChainAPI.swift; sourceTree = "<group>"; };
+		124F46307A60FABE481ACB2C /* HospitalNetworkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HospitalNetworkView.swift; sourceTree = "<group>"; };
 		12A67E1083D9AE4451D4880F /* RegisterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegisterView.swift; sourceTree = "<group>"; };
 		17A07DEAC1E7E5DBBD29D619 /* AuthValidationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthValidationTests.swift; sourceTree = "<group>"; };
 		1807CC178A2E7C7522C20E1F /* RecordsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordsView.swift; sourceTree = "<group>"; };
 		1CCC8BD38590E145E32EF9C7 /* AuthValidation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthValidation.swift; sourceTree = "<group>"; };
 		1F84FB63B96E73D15155B07F /* MongoAPIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MongoAPIClient.swift; sourceTree = "<group>"; };
+		1FFC8C69D4796E579B1B9D7E /* HospitalAIOpsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HospitalAIOpsView.swift; sourceTree = "<group>"; };
 		2005ACA7140F822A675ACEDC /* WorkspaceDTOs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceDTOs.swift; sourceTree = "<group>"; };
 		2041E0E05B754DD0234201A6 /* PermissionDTOs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionDTOs.swift; sourceTree = "<group>"; };
 		21581D123A365440ABFFB063 /* QRScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRScannerView.swift; sourceTree = "<group>"; };
@@ -153,11 +162,14 @@
 		7C87FD3A554C5905EA212D0E /* KeychainSessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainSessionStore.swift; sourceTree = "<group>"; };
 		7F7B42E7E5B6A5C24FDE96FD /* OverviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverviewView.swift; sourceTree = "<group>"; };
 		80CD45197804E9EFF47B7CD3 /* EmergencyCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmergencyCardView.swift; sourceTree = "<group>"; };
+		849191B01509DBA3DE6963B7 /* HospitalWorkspaceModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HospitalWorkspaceModel.swift; sourceTree = "<group>"; };
 		88BE15687DDA64F2EBAF3816 /* MCEmptyState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCEmptyState.swift; sourceTree = "<group>"; };
 		8BE22642830B4BB821DCFD42 /* MCTypography.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCTypography.swift; sourceTree = "<group>"; };
 		8D513FE270C21EB4F451B3EC /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		8EB1CD9320DA192CC4EA794B /* FixtureUniverse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FixtureUniverse.swift; sourceTree = "<group>"; };
 		98A65812895D0FC01A8A5649 /* APIError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIError.swift; sourceTree = "<group>"; };
+		9C4C849A1CBBF87254A3F135 /* HospitalCapacityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HospitalCapacityView.swift; sourceTree = "<group>"; };
+		9E2115FD4F38F74317090EA9 /* HospitalWorkspaceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HospitalWorkspaceTests.swift; sourceTree = "<group>"; };
 		9E6E73F8699E295B2E3D9EF3 /* MCColor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCColor.swift; sourceTree = "<group>"; };
 		A172E29999AB1913F12D9659 /* APIDecodingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIDecodingTests.swift; sourceTree = "<group>"; };
 		A35264141DA26FF214D9EFC6 /* RecordDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordDetailView.swift; sourceTree = "<group>"; };
@@ -168,6 +180,7 @@
 		A8AD2EB0E06DAA8837780BCD /* Activity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Activity.swift; sourceTree = "<group>"; };
 		AC4CA1948B2D1B84C391BAF6 /* FixtureAPIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FixtureAPIClient.swift; sourceTree = "<group>"; };
 		B055697420579E205B33155E /* MetadataStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetadataStoreTests.swift; sourceTree = "<group>"; };
+		B076CB67967B4ABF0A724816 /* HospitalPoliciesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HospitalPoliciesView.swift; sourceTree = "<group>"; };
 		B0A318FF877F9C58707BFFEF /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Release.xcconfig; sourceTree = "<group>"; };
 		B10C64FF923915554793D98D /* MediChainAITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MediChainAITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B138E5F257C062CE12133475 /* MediChainAI.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = MediChainAI.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -189,6 +202,7 @@
 		E39991A263A30CD47FB85252 /* Keccak256.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keccak256.swift; sourceTree = "<group>"; };
 		E3C2AC9837C0FE86B7C9B30A /* WelcomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeView.swift; sourceTree = "<group>"; };
 		E3D2E51CCA4316E4EBA752B4 /* workspaces.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = workspaces.json; sourceTree = "<group>"; };
+		E5FD2E55B288DAB6BBC0A454 /* HospitalProvidersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HospitalProvidersView.swift; sourceTree = "<group>"; };
 		EE2AC821C185FEED1753410C /* Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
 		EE70D6A23D63EFA7CD7401B6 /* MCMetrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCMetrics.swift; sourceTree = "<group>"; };
 		EF5EB496E050F34A9B360765 /* AIInsight.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIInsight.swift; sourceTree = "<group>"; };
@@ -406,7 +420,13 @@
 		8EA4BF3CAE099DD098051D5E /* Hospital */ = {
 			isa = PBXGroup;
 			children = (
+				1FFC8C69D4796E579B1B9D7E /* HospitalAIOpsView.swift */,
+				9C4C849A1CBBF87254A3F135 /* HospitalCapacityView.swift */,
+				124F46307A60FABE481ACB2C /* HospitalNetworkView.swift */,
+				B076CB67967B4ABF0A724816 /* HospitalPoliciesView.swift */,
+				E5FD2E55B288DAB6BBC0A454 /* HospitalProvidersView.swift */,
 				01F716F84FFF2485501BC09D /* HospitalShellView.swift */,
+				849191B01509DBA3DE6963B7 /* HospitalWorkspaceModel.swift */,
 			);
 			path = Hospital;
 			sourceTree = "<group>";
@@ -508,6 +528,7 @@
 				4D38288C72D7ADD51860925C /* DomainTests.swift */,
 				2F2660E49DEEC77F560D1C6C /* EmergencyLinkParserTests.swift */,
 				B94B933005CAAC8D7EFFC889 /* FixtureAPIClientTests.swift */,
+				9E2115FD4F38F74317090EA9 /* HospitalWorkspaceTests.swift */,
 				B055697420579E205B33155E /* MetadataStoreTests.swift */,
 			);
 			path = MediChainAITests;
@@ -658,6 +679,7 @@
 				B82ED38A14A623FF99B66709 /* DomainTests.swift in Sources */,
 				4F5434242324F2625060747B /* EmergencyLinkParserTests.swift in Sources */,
 				C46B4454D808AB0DB1434D3B /* FixtureAPIClientTests.swift in Sources */,
+				8407828D1931AFAD974DCC65 /* HospitalWorkspaceTests.swift in Sources */,
 				57872910A8FCE215460CC19C /* MetadataStoreTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -692,7 +714,13 @@
 				FE2EBE319B45D80C443D20FD /* Formatters.swift in Sources */,
 				D98B40D7CA22D59C4D39C773 /* HTTPClient.swift in Sources */,
 				43E7FF11A53E8910EB696335 /* Health.swift in Sources */,
+				08804E4DB2B273F9F13655C7 /* HospitalAIOpsView.swift in Sources */,
+				4FE0C0A0B6A6DD4C13F5741D /* HospitalCapacityView.swift in Sources */,
+				C049F3D7AF7F9EE3853C6E72 /* HospitalNetworkView.swift in Sources */,
+				C1B23563B5C57D20A5CB921F /* HospitalPoliciesView.swift in Sources */,
+				842E656FB47F89ED8442754F /* HospitalProvidersView.swift in Sources */,
 				9F5B070ED6F2BE1CD73E6A1D /* HospitalShellView.swift in Sources */,
+				982E1FF4908FF5B06E38BD41 /* HospitalWorkspaceModel.swift in Sources */,
 				E70CBDF73FD849FF70720EEB /* Keccak256.swift in Sources */,
 				A30AF15B5B17FDE79EDE6478 /* KeychainSessionStore.swift in Sources */,
 				8524BCCD3F9A7A7CA4A62F5B /* LoginView.swift in Sources */,
