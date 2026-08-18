@@ -60,6 +60,7 @@ final class AppEnvironment {
         unauthorizedRelay.handler = { [weak self] token in
             self?.handleUnauthorized(forToken: token)
         }
+        DecryptScratch.sweep()
         rebuildClient()
     }
 
@@ -120,6 +121,7 @@ final class AppEnvironment {
         let ownerId = session.user?.id
         session.clear()
         cache.wipe(ownerUserId: ownerId)
+        DecryptScratch.sweep()
         previewRole = .patient
         restorePersistedBackend()
         route = .welcome
@@ -132,6 +134,7 @@ final class AppEnvironment {
         let ownerId = session.user?.id
         session.clear()
         cache.wipe(ownerUserId: ownerId)
+        DecryptScratch.sweep()
         if route != .welcome {
             route = .auth(.login)
         }

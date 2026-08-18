@@ -49,6 +49,43 @@ final class CryptoTests: XCTestCase {
         XCTAssertEqual(try crypto.decrypt(payload: parsed, keyRawBase64: result.keyRawBase64), plaintext)
     }
 
+    func testEmptyPlaintextRoundtrip() throws {
+        let result = try crypto.encrypt(plaintext: Data(), mimeType: "text/plain", fileName: "empty.txt")
+        let combined = try XCTUnwrap(Data(base64Encoded: result.payload.ciphertext))
+        XCTAssertEqual(combined.count, RecordCrypto.tagByteCount)
+        XCTAssertEqual(try crypto.decrypt(payload: result.payload, keyRawBase64: result.keyRawBase64), Data())
+    }
+
+    func testEnvelopeCapIs30MB() {
+        let huge = EncryptedPayload(
+            v: 1,
+            alg: "AES-GCM",
+            iv: "bGlwaWQtaXYtMTJi",
+            ciphertext: String(repeating: "A", count: RecordCrypto.maxEnvelopeBytes),
+            mimeType: "text/plain",
+            fileName: "huge.txt"
+        )
+        XCTAssertThrowsError(try crypto.encode(huge)) { error in
+            XCTAssertEqual(error as? RecordCryptoError, .envelopeTooLarge)
+        }
+    }
+
+    func testIPFSMultipartFilePartIsFirstAndStartsWithBrace() {
+        let envelope = Data("{\"v\":1}".utf8)
+        let body = IPFSMultipart.encode(file: envelope, fileName: "note.txt.enc.json", boundary: "Boundary-test")
+        let text = String(decoding: body, as: UTF8.self)
+        XCTAssertTrue(text.hasPrefix("--Boundary-test\r\n"))
+        XCTAssertTrue(text.contains("Content-Disposition: form-data; name=\"file\"; filename=\"note.txt.enc.json\""))
+        XCTAssertNotNil(text.range(of: "name=\"file\""))
+        XCTAssertNotNil(text.range(of: "name=\"fileName\""))
+        let fileRange = text.range(of: "name=\"file\"")!
+        let nameRange = text.range(of: "name=\"fileName\"")!
+        XCTAssertLessThan(fileRange.lowerBound, nameRange.lowerBound)
+        let headerEnd = "Content-Type: application/json\r\n\r\n"
+        let afterHeader = text.range(of: headerEnd)!
+        XCTAssertEqual(text[afterHeader.upperBound], "{")
+    }
+
     func testRejectsInvalidEnvelopeAndKey() {
         XCTAssertThrowsError(try crypto.parse(Data("not-json".utf8))) { error in
             XCTAssertEqual(error as? RecordCryptoError, .invalidEnvelope)

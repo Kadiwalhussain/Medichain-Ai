@@ -101,15 +101,7 @@ final class HTTPClient: Sendable {
         timeout: TimeInterval = APITimeout.standard
     ) async throws -> IPFSUploadResponse {
         let boundary = "Boundary-\(UUID().uuidString)"
-        var body = Data()
-        body.append(ascii: "--\(boundary)\r\n")
-        body.append(ascii: "Content-Disposition: form-data; name=\"file\"; filename=\"\(fileName)\"\r\n")
-        body.append(ascii: "Content-Type: application/json\r\n\r\n")
-        body.append(file)
-        body.append(ascii: "\r\n--\(boundary)\r\n")
-        body.append(ascii: "Content-Disposition: form-data; name=\"fileName\"\r\n\r\n")
-        body.append(ascii: fileName)
-        body.append(ascii: "\r\n--\(boundary)--\r\n")
+        let body = IPFSMultipart.encode(file: file, fileName: fileName, boundary: boundary)
         let data = try await data(
             method: "POST",
             path: path,
@@ -269,6 +261,21 @@ final class HTTPClient: Sendable {
     private func mapTransport(_ error: Error) -> Error {
         if let api = error as? APIError { return api }
         return APIError.transport(error.localizedDescription)
+    }
+}
+
+enum IPFSMultipart {
+    static func encode(file: Data, fileName: String, boundary: String) -> Data {
+        var body = Data()
+        body.append(ascii: "--\(boundary)\r\n")
+        body.append(ascii: "Content-Disposition: form-data; name=\"file\"; filename=\"\(fileName)\"\r\n")
+        body.append(ascii: "Content-Type: application/json\r\n\r\n")
+        body.append(file)
+        body.append(ascii: "\r\n--\(boundary)\r\n")
+        body.append(ascii: "Content-Disposition: form-data; name=\"fileName\"\r\n\r\n")
+        body.append(ascii: fileName)
+        body.append(ascii: "\r\n--\(boundary)--\r\n")
+        return body
     }
 }
 

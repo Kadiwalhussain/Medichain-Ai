@@ -31,11 +31,23 @@ final class MetadataStoreTests: XCTestCase {
             ownerUserId: "user-a"
         )
 
+        store.saveEmergency(published: true, ownerUserId: "user-a")
         store.wipe(ownerUserId: "user-a")
         XCTAssertNil(store.records(for: "user-a"))
         XCTAssertNil(store.permissions(for: "user-a"))
+        XCTAssertNil(store.emergency(for: "user-a"))
         XCTAssertNil(store.cid("bafy1"))
         XCTAssertEqual(store.records(for: "user-b")?.value.map(\.id), ["r2"])
+    }
+
+    func testEmergencyCardIsCachedAndCIDCanBeEvicted() {
+        let store = MetadataStore(inMemory: true)
+        store.saveEmergency(published: true, ownerUserId: "user-a")
+        XCTAssertEqual(store.emergency(for: "user-a")?.value, true)
+        store.saveCID("bafy-bad", data: Data("not-json".utf8))
+        XCTAssertNotNil(store.cid("bafy-bad"))
+        store.deleteCID("bafy-bad")
+        XCTAssertNil(store.cid("bafy-bad"))
     }
 
     func testAudit400IsMissingWallet() {
@@ -77,6 +89,14 @@ final class MetadataStoreTests: XCTestCase {
     func testCachePolicyMatchesDesign() {
         XCTAssertEqual(CachePolicy.records.maxAge, 15)
         XCTAssertEqual(CachePolicy.records.staleWhileRevalidate, 30)
+        XCTAssertEqual(CachePolicy.permissions.maxAge, 15)
+        XCTAssertEqual(CachePolicy.permissions.staleWhileRevalidate, 30)
+        XCTAssertEqual(CachePolicy.insights.maxAge, 15)
+        XCTAssertEqual(CachePolicy.insights.staleWhileRevalidate, 30)
+        XCTAssertEqual(CachePolicy.audit.maxAge, 15)
+        XCTAssertEqual(CachePolicy.audit.staleWhileRevalidate, 15)
+        XCTAssertEqual(CachePolicy.emergency.maxAge, 15)
+        XCTAssertEqual(CachePolicy.emergency.staleWhileRevalidate, 30)
         XCTAssertEqual(CachePolicy.workspace.maxAge, 10)
         XCTAssertEqual(CachePolicy.workspace.staleWhileRevalidate, 20)
         XCTAssertEqual(CachePolicy.cid.maxAge, 60)

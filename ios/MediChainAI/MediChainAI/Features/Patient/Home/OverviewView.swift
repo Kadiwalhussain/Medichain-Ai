@@ -7,11 +7,6 @@ struct OverviewView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                OfflineBanner(
-                    isOnline: environment.path.isSatisfied,
-                    cachedAt: model.cachedAt,
-                    now: environment.clock.now
-                )
                 header
                 cards
                 DemoTrendsChart()

@@ -1,7 +1,21 @@
 import PDFKit
-import QuickLook
 import SwiftUI
 import UIKit
+
+enum DecryptScratch {
+    static let prefix = "mc-"
+
+    static func sweep() {
+        let root = FileManager.default.temporaryDirectory
+        let files = (try? FileManager.default.contentsOfDirectory(
+            at: root,
+            includingPropertiesForKeys: nil
+        )) ?? []
+        for url in files where url.lastPathComponent.hasPrefix(prefix) {
+            try? FileManager.default.removeItem(at: url)
+        }
+    }
+}
 
 @MainActor
 @Observable
@@ -19,37 +33,34 @@ final class SecureViewerModel {
     var fileName = "document"
     var textPreview: String?
     var image: UIImage?
-    private var tempURL: URL?
+    var pdfData: Data?
 
     func open(record: MedicalRecordDTO, environment: AppEnvironment) async {
         close()
         state = .loading
+        var usedCID: String?
         do {
             let key = try await environment.api.decryptKey(recordId: record.id)
             let cid = key.ipfsCid.isEmpty ? record.ipfsCid : key.ipfsCid
             guard !cid.isEmpty else { throw APIError.notFound("MC-IPFS") }
-            let blob: Data
-            if let cached = environment.cache.cid(cid) {
-                blob = cached.value
-            } else {
-                blob = try await environment.api.fetchEncryptedBlob(cid: cid)
-                environment.cache.saveCID(cid, data: blob)
-            }
+            usedCID = cid
+            let blob = try await blob(cid: cid, environment: environment)
             let payload = try environment.crypto.parse(blob)
             let plain = try environment.crypto.decrypt(payload: payload, keyRawBase64: key.aesKeyRawBase64)
-            mimeType = payload.mimeType.isEmpty ? (record.mimeType) : payload.mimeType
+            mimeType = payload.mimeType.isEmpty ? record.mimeType : payload.mimeType
             fileName = payload.fileName.isEmpty ? record.fileName : payload.fileName
-            let url = try writeTemp(plain, fileName: fileName)
-            tempURL = url
             if mimeType.hasPrefix("text/") || mimeType == "application/json" {
                 textPreview = String(data: plain, encoding: .utf8)
             } else if mimeType.hasPrefix("image/"), let image = UIImage(data: plain) {
                 self.image = image
+            } else if mimeType == "application/pdf" {
+                pdfData = plain
             }
             state = .ready
         } catch let error as APIError where error.isAccessDenied {
             state = .denied(error.errorDescription ?? "Access Denied")
         } catch let error as RecordCryptoError {
+            if let usedCID { environment.cache.deleteCID(usedCID) }
             state = .error(error.errorDescription ?? "Decrypt failed")
         } catch {
             let message = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
@@ -62,26 +73,31 @@ final class SecureViewerModel {
     }
 
     func close() {
-        if let tempURL {
-            try? FileManager.default.removeItem(at: tempURL)
-        }
-        tempURL = nil
         textPreview = nil
         image = nil
+        pdfData = nil
         mimeType = "application/octet-stream"
         fileName = "document"
         state = .idle
     }
 
-    var previewURL: URL? { tempURL }
-
-    private func writeTemp(_ data: Data, fileName: String) throws -> URL {
-        let ext = (fileName as NSString).pathExtension
-        let safeExt = ext.isEmpty ? "bin" : ext
-        let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("mc-\(UUID().uuidString).\(safeExt)")
-        try data.write(to: url, options: .completeFileProtection)
-        return url
+    private func blob(cid: String, environment: AppEnvironment) async throws -> Data {
+        let cached = environment.cache.cid(cid)
+        if let cached, cached.freshness == .fresh || !environment.path.isSatisfied {
+            return cached.value
+        }
+        if environment.path.isSatisfied {
+            do {
+                let fresh = try await environment.api.fetchEncryptedBlob(cid: cid)
+                environment.cache.saveCID(cid, data: fresh)
+                return fresh
+            } catch {
+                if let cached { return cached.value }
+                throw error
+            }
+        }
+        if let cached { return cached.value }
+        throw APIError.notFound("MC-IPFS")
     }
 }
 
@@ -219,62 +235,44 @@ struct SecureViewer: View {
                     .frame(maxHeight: 420)
                     .clipShape(RoundedRectangle(cornerRadius: MCMetrics.radius, style: .continuous))
                     .accessibilityLabel(model.fileName)
-            } else if model.mimeType == "application/pdf", let url = model.previewURL {
-                PDFKitView(url: url)
+            } else if model.mimeType == "application/pdf", let pdfData = model.pdfData {
+                PDFKitView(data: pdfData)
                     .frame(minHeight: 280, maxHeight: 480)
                     .clipShape(RoundedRectangle(cornerRadius: MCMetrics.radius, style: .continuous))
-            } else if let url = model.previewURL {
-                QuickLookPreview(url: url)
-                    .frame(minHeight: 220, maxHeight: 420)
+            } else {
+                VStack(spacing: 8) {
+                    Image(systemName: "doc")
+                        .foregroundStyle(.secondary)
+                    Text("Preview not available for \(model.mimeType).")
+                        .font(MCTypography.footnote)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                    Text("Plaintext stays in memory for this session and is not written to disk.")
+                        .font(MCTypography.caption)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(24)
             }
         }
     }
 }
 
 struct PDFKitView: UIViewRepresentable {
-    var url: URL
+    var data: Data
 
     func makeUIView(context: Context) -> PDFView {
         let view = PDFView()
         view.autoScales = true
         view.displayMode = .singlePageContinuous
         view.displayDirection = .vertical
-        view.document = PDFDocument(url: url)
+        view.document = PDFDocument(data: data)
         view.accessibilityLabel = "PDF document"
         return view
     }
 
     func updateUIView(_ uiView: PDFView, context: Context) {
-        if uiView.document?.documentURL != url {
-            uiView.document = PDFDocument(url: url)
-        }
-    }
-}
-
-struct QuickLookPreview: UIViewControllerRepresentable {
-    var url: URL
-
-    func makeUIViewController(context: Context) -> QLPreviewController {
-        let controller = QLPreviewController()
-        controller.dataSource = context.coordinator
-        return controller
-    }
-
-    func updateUIViewController(_ controller: QLPreviewController, context: Context) {
-        context.coordinator.url = url
-        controller.reloadData()
-    }
-
-    func makeCoordinator() -> Coordinator {
-        Coordinator(url: url)
-    }
-
-    final class Coordinator: NSObject, QLPreviewControllerDataSource {
-        var url: URL
-        init(url: URL) { self.url = url }
-        func numberOfPreviewItems(in controller: QLPreviewController) -> Int { 1 }
-        func previewController(_ controller: QLPreviewController, previewItemAt index: Int) -> any QLPreviewItem {
-            url as NSURL
-        }
+        uiView.document = PDFDocument(data: data)
     }
 }

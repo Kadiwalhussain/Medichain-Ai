@@ -20,12 +20,13 @@ enum CachePolicy: String, Sendable {
     case permissions
     case audit
     case insights
+    case emergency
     case cid
 
     /// Honor server Cache-Control from design §12.
     var maxAge: TimeInterval {
         switch self {
-        case .records, .permissions, .audit, .insights: return 15
+        case .records, .permissions, .audit, .insights, .emergency: return 15
         case .workspace: return 10
         case .cid: return 60
         }
@@ -33,9 +34,9 @@ enum CachePolicy: String, Sendable {
 
     var staleWhileRevalidate: TimeInterval {
         switch self {
-        case .records, .insights: return 30
+        case .records, .permissions, .insights, .emergency: return 30
         case .workspace: return 20
-        case .permissions, .audit: return 15
+        case .audit: return 15
         case .cid: return 0
         }
     }
@@ -116,6 +117,19 @@ final class CachedInsightList {
 }
 
 @Model
+final class CachedEmergency {
+    @Attribute(.unique) var ownerUserId: String
+    var payload: Data
+    var fetchedAt: Date
+
+    init(ownerUserId: String, payload: Data, fetchedAt: Date) {
+        self.ownerUserId = ownerUserId
+        self.payload = payload
+        self.fetchedAt = fetchedAt
+    }
+}
+
+@Model
 final class CachedCID {
     @Attribute(.unique) var cid: String
     var payload: Data
@@ -140,6 +154,10 @@ private struct AuditCacheBox: Codable {
     var events: [AuditEventDTO]
 }
 
+private struct EmergencyCacheBox: Codable {
+    var published: Bool
+}
+
 @MainActor
 @Observable
 final class MetadataStore {
@@ -153,6 +171,7 @@ final class MetadataStore {
             CachedPermissions.self,
             CachedAudit.self,
             CachedInsightList.self,
+            CachedEmergency.self,
             CachedCID.self
         ])
         let name = inMemory ? "MediChainMetadata-\(UUID().uuidString)" : "MediChainMetadata"
@@ -234,6 +253,22 @@ final class MetadataStore {
         }
     }
 
+    func emergency(for ownerUserId: String) -> CacheHit<Bool>? {
+        hit(CachedEmergency.self, ownerUserId: ownerUserId, policy: .emergency) { row in
+            try MediChainJSON.decode(EmergencyCacheBox.self, from: row.payload).published
+        }
+    }
+
+    func saveEmergency(published: Bool, ownerUserId: String) {
+        upsert(
+            CachedEmergency.self,
+            ownerUserId: ownerUserId,
+            payload: encode(EmergencyCacheBox(published: published))
+        ) { existing in
+            existing ?? CachedEmergency(ownerUserId: ownerUserId, payload: Data(), fetchedAt: clock.now)
+        }
+    }
+
     func saveAudit(_ events: [AuditEventDTO], ownerUserId: String) {
         upsert(
             CachedAudit.self,
@@ -294,6 +329,16 @@ final class MetadataStore {
         try? context.save()
     }
 
+    func deleteCID(_ cid: String) {
+        let descriptor = FetchDescriptor<CachedCID>(
+            predicate: #Predicate { $0.cid == cid }
+        )
+        for row in (try? context.fetch(descriptor)) ?? [] {
+            context.delete(row)
+        }
+        try? context.save()
+    }
+
     /// Sign-out wipe: owner-scoped rows plus every CID blob (CID is not user-keyed).
     func wipe(ownerUserId: String?) {
         if let ownerUserId {
@@ -301,6 +346,7 @@ final class MetadataStore {
             deleteAll(CachedPermissions.self) { $0.ownerUserId == ownerUserId }
             deleteAll(CachedAudit.self) { $0.ownerUserId == ownerUserId }
             deleteAll(CachedInsightList.self) { $0.ownerUserId == ownerUserId }
+            deleteAll(CachedEmergency.self) { $0.ownerUserId == ownerUserId }
             deleteAll(CachedWorkspace.self) { $0.ownerUserId == ownerUserId }
         }
         deleteAll(CachedCID.self) { _ in true }
@@ -360,6 +406,7 @@ final class MetadataStore {
         case let row as CachedPermissions: return row.ownerUserId
         case let row as CachedAudit: return row.ownerUserId
         case let row as CachedInsightList: return row.ownerUserId
+        case let row as CachedEmergency: return row.ownerUserId
         case let row as CachedWorkspace: return row.ownerUserId
         default: return nil
         }
@@ -371,6 +418,7 @@ final class MetadataStore {
         case let row as CachedPermissions: return row.fetchedAt
         case let row as CachedAudit: return row.fetchedAt
         case let row as CachedInsightList: return row.fetchedAt
+        case let row as CachedEmergency: return row.fetchedAt
         case let row as CachedWorkspace: return row.fetchedAt
         case let row as CachedCID: return row.fetchedAt
         default: return nil
@@ -383,6 +431,7 @@ final class MetadataStore {
         case let row as CachedPermissions: row.payload = payload
         case let row as CachedAudit: row.payload = payload
         case let row as CachedInsightList: row.payload = payload
+        case let row as CachedEmergency: row.payload = payload
         case let row as CachedWorkspace: row.payload = payload
         case let row as CachedCID: row.payload = payload
         default: break
@@ -395,6 +444,7 @@ final class MetadataStore {
         case let row as CachedPermissions: row.fetchedAt = date
         case let row as CachedAudit: row.fetchedAt = date
         case let row as CachedInsightList: row.fetchedAt = date
+        case let row as CachedEmergency: row.fetchedAt = date
         case let row as CachedWorkspace: row.fetchedAt = date
         case let row as CachedCID: row.fetchedAt = date
         default: break

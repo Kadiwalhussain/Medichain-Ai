@@ -57,6 +57,7 @@ final class OverviewViewModel {
 
         if let response = try? await environment.api.getCriticalInfo() {
             emergencyActive = response.info?.published == true
+            if let ownerId { environment.cache.saveEmergency(published: emergencyActive, ownerUserId: ownerId) }
             latest = environment.clock.now
         }
 
@@ -95,6 +96,11 @@ final class OverviewViewModel {
         }
         if let hit = environment.cache.insights(for: ownerId) {
             lastInsight = hit.value.first.map { MCFormat.truncate($0.summary) }
+            stamp = minDate(stamp, hit.fetchedAt)
+            stale = stale || hit.freshness != .fresh
+        }
+        if let hit = environment.cache.emergency(for: ownerId) {
+            emergencyActive = hit.value
             stamp = minDate(stamp, hit.fetchedAt)
             stale = stale || hit.freshness != .fresh
         }

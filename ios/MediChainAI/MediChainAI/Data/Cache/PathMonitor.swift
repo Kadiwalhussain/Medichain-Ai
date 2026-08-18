@@ -5,12 +5,13 @@ import Observation
 @MainActor
 @Observable
 final class PathMonitor {
-    var isSatisfied = true
+    var isSatisfied = false
     var isCellular = false
 
     private let monitor: NWPathMonitor?
 
-    init(live: Bool = true) {
+    init(live: Bool = true, isSatisfied: Bool = false) {
+        self.isSatisfied = isSatisfied
         guard live else {
             monitor = nil
             return

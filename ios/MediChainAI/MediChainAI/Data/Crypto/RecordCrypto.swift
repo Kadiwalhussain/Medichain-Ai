@@ -18,6 +18,7 @@ enum RecordCryptoError: Error, Equatable, LocalizedError {
     case invalidEnvelope
     case invalidKey
     case invalidIV
+    case encryptFailed
     case decryptFailed
     case plaintextTooLarge
     case envelopeTooLarge
@@ -27,6 +28,7 @@ enum RecordCryptoError: Error, Equatable, LocalizedError {
         case .invalidEnvelope: return "Invalid encrypted payload"
         case .invalidKey: return "Invalid AES key"
         case .invalidIV: return "Invalid AES-GCM IV"
+        case .encryptFailed: return "Could not encrypt this file."
         case .decryptFailed: return "Could not decrypt this file."
         case .plaintextTooLarge: return "File must be 20 MB or smaller."
         case .envelopeTooLarge: return "Encrypted envelope exceeds 30 MB."
@@ -77,7 +79,7 @@ struct RecordCrypto: Sendable {
             sealed = try AES.GCM.seal(plaintext, using: key, nonce: AES.GCM.Nonce(data: iv))
         } catch {
             Self.log.error("AES-GCM seal failed")
-            throw RecordCryptoError.decryptFailed
+            throw RecordCryptoError.encryptFailed
         }
         // WebCrypto returns ciphertext||tag as one buffer; CryptoKit splits them.
         let combined = sealed.ciphertext + sealed.tag
@@ -102,7 +104,7 @@ struct RecordCrypto: Sendable {
             throw RecordCryptoError.invalidIV
         }
         guard let combined = Data(base64Encoded: payload.ciphertext),
-              combined.count > Self.tagByteCount
+              combined.count >= Self.tagByteCount
         else {
             throw RecordCryptoError.invalidEnvelope
         }

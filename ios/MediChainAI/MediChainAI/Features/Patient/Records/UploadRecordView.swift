@@ -180,7 +180,7 @@ struct UploadRecordView: View {
                     if !environment.path.isSatisfied {
                         OfflineBanner(isOnline: false, cachedAt: nil)
                     }
-                    Text("Files are encrypted on this iPhone (AES-GCM) before IPFS. Only the CID hash is written.")
+                    Text("Files are encrypted on your iPhone before upload. The service stores ciphertext and a wrapped key. Only you and people you grant can unlock.")
                         .font(MCTypography.footnote)
                         .foregroundStyle(.secondary)
 
