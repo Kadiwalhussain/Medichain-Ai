@@ -335,6 +335,77 @@ final class FixtureAPIClientTests: XCTestCase {
         XCTAssertEqual(lipid.access, .offline_grant, "Vault grant still decrypts after ER expires")
     }
 
+    func testDoctorClaimRevealIsCriticalCardOnly() async throws {
+        let box = TokenBox()
+        let client = FixtureAPIClient(tokenProvider: { box.current() })
+        try await switchUser(client, box, email: "doctor2@demo.medichain")
+        let claimed = try await client.claimEmergency(
+            EmergencyClaimRequest(
+                token: FixtureIDs.ayeshaToken,
+                providerWallet: "0x2222222222222222222222222222222222222222",
+                durationSeconds: 300,
+                txHash: nil,
+                chainId: nil
+            )
+        )
+        XCTAssertEqual(claimed.durationSeconds, 300)
+        let reveal = try await client.revealEmergency(
+            token: FixtureIDs.ayeshaToken,
+            providerWallet: "0x2222222222222222222222222222222222222222"
+        )
+        XCTAssertEqual(reveal.critical.bloodGroup, "B+")
+        XCTAssertEqual(reveal.critical.allergies, "Penicillin, Peanuts")
+        XCTAssertNotNil(reveal.claim)
+    }
+
+    func testEmergencyTeaserIsPublicAndRevealRequiresBearer() async throws {
+        let anonymous = FixtureAPIClient()
+        let teaser = try await anonymous.getEmergencyTeaser(token: FixtureIDs.ayeshaToken)
+        XCTAssertEqual(teaser.token, FixtureIDs.ayeshaToken)
+        XCTAssertEqual(teaser.patientName, "Ayesha")
+        XCTAssertTrue(teaser.criticalPublished)
+
+        do {
+            _ = try await anonymous.revealEmergency(
+                token: FixtureIDs.ayeshaToken,
+                providerWallet: "0x2222222222222222222222222222222222222221"
+            )
+            XCTFail("Reveal must require a signed-in provider")
+        } catch let error as APIError {
+            XCTAssertTrue(error.isUnauthorized)
+        }
+    }
+
+    func testCriticalInfoDraftSetsPublishedFalse() async throws {
+        let (client, _) = try await signedIn(email: "patient@demo.medichain")
+        let saved = try await client.putCriticalInfo(
+            CriticalInfoRequest(
+                bloodGroup: "B+",
+                allergies: "Penicillin, Peanuts",
+                chronicConditions: "Type 2 diabetes, Mild hypertension",
+                currentMedications: "Metformin 500mg BID; Lisinopril 10mg daily",
+                emergencyContact: "Imran Khan · +92 300 1234567",
+                notes: "Prefers Urdu/English.",
+                published: false
+            )
+        )
+        XCTAssertEqual(saved.info?.published, false)
+        XCTAssertEqual(saved.token?.token, FixtureIDs.ayeshaToken)
+        let teaser = try await client.getEmergencyTeaser(token: FixtureIDs.ayeshaToken)
+        XCTAssertFalse(teaser.criticalPublished)
+    }
+
+    @MainActor
+    func testEmergencyCardViewModelAlwaysSendsPublished() {
+        let model = EmergencyCardViewModel()
+        model.bloodGroup = "B+"
+        model.allergies = "Penicillin"
+        model.chronicConditions = "Type 2 diabetes"
+        model.currentMedications = "Metformin"
+        XCTAssertFalse(model.request(published: false).published)
+        XCTAssertTrue(model.request(published: true).published)
+    }
+
     @MainActor
     func testTryDemoLogsInAgainstFixture() async throws {
         let environment = AppEnvironment(

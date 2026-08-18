@@ -35,6 +35,8 @@
 	</array>
 	<key>UIStatusBarStyle</key>
 	<string>UIStatusBarStyleDefault</string>
+	<key>NSCameraUsageDescription</key>
+	<string>MediChain AI uses the camera to scan emergency QR codes so a doctor can claim a time-limited critical-info card. Claims never unlock vault files.</string>
 	<key>MEDICHAIN_API_BASE_URL</key>
 	<string>$(MEDICHAIN_API_BASE_URL)</string>
 	<key>MEDICHAIN_PUBLIC_ORIGIN</key>

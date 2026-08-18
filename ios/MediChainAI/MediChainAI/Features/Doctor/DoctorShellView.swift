@@ -14,7 +14,7 @@ struct DoctorShellView: View {
             .tabItem { Label("Patients", systemImage: "person.2") }
 
             NavigationStack {
-                ScanPlaceholderView()
+                DoctorScanView()
             }
             .tabItem { Label("Scan", systemImage: "qrcode.viewfinder") }
 
