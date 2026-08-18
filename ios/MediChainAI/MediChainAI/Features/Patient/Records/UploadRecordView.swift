@@ -177,8 +177,8 @@ struct UploadRecordView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    if !environment.path.isSatisfied {
-                        OfflineBanner(isOnline: false, cachedAt: nil)
+                    if environment.path.isOffline {
+                        OfflineBanner(isOffline: true, cachedAt: nil)
                     }
                     Text("Files are encrypted on your iPhone before upload. The service stores ciphertext and a wrapped key. Only you and people you grant can unlock.")
                         .font(MCTypography.footnote)

@@ -1,12 +1,13 @@
 import SwiftUI
 
 struct OfflineBanner: View {
-    var isOnline: Bool
+    /// Only true after the path monitor has resolved and the path is unsatisfied.
+    var isOffline: Bool
     var cachedAt: Date?
     var now: Date = Date()
 
     var body: some View {
-        if !isOnline {
+        if isOffline {
             HStack(alignment: .center, spacing: 10) {
                 Image(systemName: "wifi.slash")
                     .font(.body.weight(.semibold))

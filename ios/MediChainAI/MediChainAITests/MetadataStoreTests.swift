@@ -86,6 +86,17 @@ final class MetadataStoreTests: XCTestCase {
         XCTAssertEqual(DemoHealth.trends.last?.glucose, 92)
     }
 
+    func testPathMonitorDistinguishesUnknownFromOffline() {
+        let offline = PathMonitor(live: false, isSatisfied: false)
+        XCTAssertTrue(offline.hasResolved)
+        XCTAssertTrue(offline.isOffline)
+
+        let online = PathMonitor(live: false, isSatisfied: true)
+        XCTAssertTrue(online.hasResolved)
+        XCTAssertTrue(online.isSatisfied)
+        XCTAssertFalse(online.isOffline)
+    }
+
     func testCachePolicyMatchesDesign() {
         XCTAssertEqual(CachePolicy.records.maxAge, 15)
         XCTAssertEqual(CachePolicy.records.staleWhileRevalidate, 30)

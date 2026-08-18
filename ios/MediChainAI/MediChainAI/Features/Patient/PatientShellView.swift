@@ -31,7 +31,7 @@ struct PatientShellView: View {
             .tabItem { Label("More", systemImage: "ellipsis.circle") }
         }
         .safeAreaInset(edge: .top, spacing: 0) {
-            OfflineBanner(isOnline: environment.path.isSatisfied, cachedAt: nil)
+            OfflineBanner(isOffline: environment.path.isOffline, cachedAt: nil)
         }
     }
 }

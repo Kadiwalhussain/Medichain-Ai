@@ -19,7 +19,9 @@ struct OverviewView: View {
         .navigationBarTitleDisplayMode(.large)
         .toolbar { AppearanceMenu() }
         .refreshable { await model.load(environment) }
-        .task { await model.load(environment) }
+        .task(id: environment.path.isSatisfied) {
+            await model.load(environment)
+        }
     }
 
     private var header: some View {
