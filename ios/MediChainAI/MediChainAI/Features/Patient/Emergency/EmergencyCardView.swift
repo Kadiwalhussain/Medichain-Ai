@@ -91,8 +91,8 @@ final class EmergencyCardViewModel {
             allergies: trimmed(allergies),
             chronicConditions: trimmed(chronicConditions),
             currentMedications: trimmed(currentMedications),
-            emergencyContact: optional(emergencyContact),
-            notes: optional(notes),
+            emergencyContact: trimmed(emergencyContact),
+            notes: trimmed(notes),
             published: published
         )
     }
@@ -108,11 +108,6 @@ final class EmergencyCardViewModel {
 
     private func trimmed(_ value: String) -> String {
         value.trimmingCharacters(in: .whitespacesAndNewlines)
-    }
-
-    private func optional(_ value: String) -> String? {
-        let trimmed = trimmed(value)
-        return trimmed.isEmpty ? nil : trimmed
     }
 }
 

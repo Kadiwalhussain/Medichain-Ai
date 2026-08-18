@@ -72,6 +72,39 @@ final class EmergencyLinkParserTests: XCTestCase {
         XCTAssertNil(model.reveal)
         XCTAssertEqual(model.error, EmergencyCopy.hospitalNoClaim)
     }
+
+    @MainActor
+    func testClaimRefusesMismatchedTeaserToken() async {
+        let environment = AppEnvironment(
+            config: .debugDefaults,
+            session: SessionStore(persisting: InMemorySessionStore())
+        )
+        let model = DoctorScanViewModel()
+        model.decision = EmergencyLinkParser.decide(token: token, role: .doctor, ownToken: nil)
+        model.teaser = EmergencyTeaser(
+            token: "demo-emergency-token-bilal",
+            patientWallet: "0x1111111111111111111111111111111111111112",
+            patientName: "Bilal",
+            criticalPublished: true
+        )
+        await model.claimAndReveal(using: environment)
+        XCTAssertNil(model.claim)
+        XCTAssertNil(model.reveal)
+        XCTAssertEqual(model.error, "Token lookup is out of date. Scan or paste again.")
+    }
+
+    @MainActor
+    func testClaimUsesDecisionMessageForPatient() async {
+        let environment = AppEnvironment(
+            config: .debugDefaults,
+            session: SessionStore(persisting: InMemorySessionStore())
+        )
+        let model = DoctorScanViewModel()
+        await model.applyRaw(token, role: .patient, ownToken: "demo-emergency-token-bilal", using: environment)
+        await model.claimAndReveal(using: environment)
+        XCTAssertNil(model.reveal)
+        XCTAssertEqual(model.error, EmergencyCopy.signInAsDoctor)
+    }
 }
 
 final class EmergencyQRTests: XCTestCase {
@@ -150,5 +183,9 @@ final class CriticalInfoRequestTests: XCTestCase {
         ) as? [String: Any]
         XCTAssertEqual(liveJSON?["published"] as? Bool, true)
         XCTAssertNotNil(liveJSON?["published"])
+        XCTAssertEqual(liveJSON?["emergencyContact"] as? String, "")
+        XCTAssertEqual(liveJSON?["notes"] as? String, "")
+        XCTAssertTrue(liveJSON?.keys.contains("emergencyContact") == true)
+        XCTAssertTrue(liveJSON?.keys.contains("notes") == true)
     }
 }

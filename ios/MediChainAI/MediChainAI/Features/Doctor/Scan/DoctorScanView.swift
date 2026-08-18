@@ -16,6 +16,8 @@ final class DoctorScanViewModel {
     var cameraAuthorized = false
     var cameraUnavailable = false
 
+    private var lookupGeneration = 0
+
     var showsClaimControls: Bool {
         decision?.allowsClaim == true && reveal == nil
     }
@@ -44,6 +46,8 @@ final class DoctorScanViewModel {
         claim = nil
         teaser = nil
         decision = nil
+        lookupGeneration += 1
+        let generation = lookupGeneration
         guard let token = EmergencyLinkParser.token(from: raw) else {
             error = "Enter a valid emergency token or /emergency/{token} URL."
             return
@@ -51,15 +55,22 @@ final class DoctorScanViewModel {
         pasteText = token
         let next = EmergencyLinkParser.decide(token: token, role: role, ownToken: ownToken)
         decision = next
-        await loadTeaser(token: token, using: environment)
+        await loadTeaser(token: token, generation: generation, using: environment)
     }
 
-    func loadTeaser(token: String, using environment: AppEnvironment) async {
+    func loadTeaser(token: String, generation: Int, using environment: AppEnvironment) async {
         isLoadingTeaser = true
-        defer { isLoadingTeaser = false }
+        defer {
+            if generation == lookupGeneration {
+                isLoadingTeaser = false
+            }
+        }
         do {
-            teaser = try await environment.api.getEmergencyTeaser(token: token)
+            let result = try await environment.api.getEmergencyTeaser(token: token)
+            guard generation == lookupGeneration, decision?.token == token else { return }
+            teaser = result
         } catch {
+            guard generation == lookupGeneration, decision?.token == token else { return }
             teaser = nil
             self.error = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
         }
@@ -67,15 +78,19 @@ final class DoctorScanViewModel {
 
     func claimAndReveal(using environment: AppEnvironment) async {
         guard let decision, decision.allowsClaim else {
-            error = EmergencyCopy.hospitalNoClaim
+            error = decision?.message ?? EmergencyCopy.hospitalNoClaim
             return
         }
         let token = decision.token
+        guard let teaser, teaser.token == token else {
+            error = "Token lookup is out of date. Scan or paste again."
+            return
+        }
         guard let wallet = environment.session.user?.walletAddress, !wallet.isEmpty else {
             error = "Link a provider wallet before claiming emergency access."
             return
         }
-        guard teaser?.criticalPublished == true else {
+        guard teaser.criticalPublished else {
             error = EmergencyCopy.unpublished
             return
         }
@@ -107,8 +122,14 @@ final class DoctorScanViewModel {
 }
 
 struct DoctorScanView: View {
+    var isTabVisible: Bool = true
     @Environment(AppEnvironment.self) private var environment
+    @Environment(\.scenePhase) private var scenePhase
     @State private var model = DoctorScanViewModel()
+
+    private var scannerActive: Bool {
+        isTabVisible && model.cameraAuthorized && scenePhase == .active
+    }
 
     var body: some View {
         ScrollView {
@@ -126,7 +147,7 @@ struct DoctorScanView: View {
                 if model.isLoadingTeaser {
                     MCSkeleton(height: 96, cornerRadius: 16)
                 }
-                if let teaser = model.teaser, let decision = model.decision {
+                if let teaser = model.teaser, let decision = model.decision, teaser.token == decision.token {
                     result(teaser: teaser, decision: decision)
                 }
             }
@@ -144,7 +165,7 @@ struct DoctorScanView: View {
                 .font(MCTypography.headline)
             ZStack {
                 if model.cameraAuthorized {
-                    QRScannerView { code in
+                    QRScannerView(isActive: scannerActive) { code in
                         Task {
                             await model.applyRaw(
                                 code,
@@ -261,7 +282,7 @@ struct DoctorScanView: View {
                 ) {
                     Task { await model.claimAndReveal(using: environment) }
                 }
-                .disabled(model.teaser?.criticalPublished != true)
+                .disabled(model.teaser?.criticalPublished != true || model.teaser?.token != model.decision?.token)
             }
         }
     }

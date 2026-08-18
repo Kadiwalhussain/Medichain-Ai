@@ -356,6 +356,29 @@ final class FixtureAPIClientTests: XCTestCase {
         XCTAssertEqual(reveal.critical.bloodGroup, "B+")
         XCTAssertEqual(reveal.critical.allergies, "Penicillin, Peanuts")
         XCTAssertNotNil(reveal.claim)
+
+        do {
+            _ = try await client.decryptKey(recordId: FixtureIDs.lipid)
+            XCTFail("Emergency must not unlock lipid")
+        } catch let error as APIError {
+            guard case .forbidden = error else {
+                return XCTFail("Expected forbidden for lipid, got \(error)")
+            }
+        }
+        do {
+            _ = try await client.decryptKey(recordId: FixtureIDs.hba1c)
+            XCTFail("Emergency must not unlock HbA1c")
+        } catch let error as APIError {
+            guard case .forbidden = error else {
+                return XCTFail("Expected forbidden for HbA1c, got \(error)")
+            }
+        }
+
+        let workspace = try await client.doctorWorkspace()
+        let ayesha = try XCTUnwrap(workspace.patients.first { $0.id == FixtureIDs.ayesha })
+        XCTAssertEqual(ayesha.emergencyClaim?.active, true)
+        XCTAssertFalse(ayesha.records.contains { $0.id == FixtureIDs.lipid })
+        XCTAssertFalse(ayesha.records.contains { $0.id == FixtureIDs.hba1c })
     }
 
     func testEmergencyTeaserIsPublicAndRevealRequiresBearer() async throws {
@@ -404,6 +427,8 @@ final class FixtureAPIClientTests: XCTestCase {
         model.currentMedications = "Metformin"
         XCTAssertFalse(model.request(published: false).published)
         XCTAssertTrue(model.request(published: true).published)
+        XCTAssertEqual(model.request(published: true).emergencyContact, "")
+        XCTAssertEqual(model.request(published: true).notes, "")
     }
 
     @MainActor

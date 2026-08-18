@@ -43,6 +43,24 @@ struct CriticalInfoRequest: Encodable, Equatable, Sendable {
     var emergencyContact: String?
     var notes: String?
     var published: Bool
+
+    /// Next `PUT` treats omitted optionals as "leave previous". Always send keys
+    /// so a cleared contact/notes actually clears (`""`).
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(bloodGroup, forKey: .bloodGroup)
+        try container.encode(allergies, forKey: .allergies)
+        try container.encode(chronicConditions, forKey: .chronicConditions)
+        try container.encode(currentMedications, forKey: .currentMedications)
+        try container.encode(emergencyContact ?? "", forKey: .emergencyContact)
+        try container.encode(notes ?? "", forKey: .notes)
+        try container.encode(published, forKey: .published)
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case bloodGroup, allergies, chronicConditions, currentMedications
+        case emergencyContact, notes, published
+    }
 }
 
 struct EmergencyTeaser: Decodable, Equatable, Sendable {

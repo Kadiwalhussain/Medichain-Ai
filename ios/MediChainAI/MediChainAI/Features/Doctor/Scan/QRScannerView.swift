@@ -2,6 +2,7 @@ import AVFoundation
 import SwiftUI
 
 struct QRScannerView: UIViewRepresentable {
+    var isActive: Bool
     var onCode: (String) -> Void
 
     func makeCoordinator() -> Coordinator {
@@ -11,22 +12,27 @@ struct QRScannerView: UIViewRepresentable {
     func makeUIView(context: Context) -> ScannerPreviewView {
         let view = ScannerPreviewView()
         context.coordinator.attach(to: view)
+        context.coordinator.setActive(isActive)
         return view
     }
 
     func updateUIView(_ uiView: ScannerPreviewView, context: Context) {
         context.coordinator.onCode = onCode
+        context.coordinator.setActive(isActive)
     }
 
     static func dismantleUIView(_ uiView: ScannerPreviewView, coordinator: Coordinator) {
-        coordinator.stop()
+        coordinator.setActive(false)
     }
 
     final class Coordinator: NSObject, AVCaptureMetadataOutputObjectsDelegate {
         var onCode: (String) -> Void
         private let session = AVCaptureSession()
         private let sessionQueue = DispatchQueue(label: "ai.medichain.qr-scanner")
+        private let stateLock = NSLock()
         private var lastValue: String?
+        private var configured = false
+        private var wantsRunning = false
 
         init(onCode: @escaping (String) -> Void) {
             self.onCode = onCode
@@ -34,16 +40,27 @@ struct QRScannerView: UIViewRepresentable {
 
         func attach(to view: ScannerPreviewView) {
             view.previewLayer.session = session
+        }
+
+        func setActive(_ active: Bool) {
             sessionQueue.async { [weak self] in
-                self?.configure()
+                self?.applyActive(active)
             }
         }
 
-        func stop() {
-            sessionQueue.async { [session] in
-                if session.isRunning {
-                    session.stopRunning()
+        private func applyActive(_ active: Bool) {
+            stateLock.lock()
+            wantsRunning = active
+            stateLock.unlock()
+            if active {
+                if !configured {
+                    configure()
                 }
+                if configured, !session.isRunning {
+                    session.startRunning()
+                }
+            } else if session.isRunning {
+                session.stopRunning()
             }
         }
 
@@ -72,9 +89,7 @@ struct QRScannerView: UIViewRepresentable {
                 output.metadataObjectTypes = [.qr]
             }
             session.commitConfiguration()
-            if !session.isRunning {
-                session.startRunning()
-            }
+            configured = true
         }
 
         func metadataOutput(
@@ -82,7 +97,11 @@ struct QRScannerView: UIViewRepresentable {
             didOutput metadataObjects: [AVMetadataObject],
             from connection: AVCaptureConnection
         ) {
+            stateLock.lock()
+            let running = wantsRunning
+            stateLock.unlock()
             guard
+                running,
                 let object = metadataObjects.first as? AVMetadataMachineReadableCodeObject,
                 object.type == .qr,
                 let value = object.stringValue,
