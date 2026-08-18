@@ -25,7 +25,10 @@ struct HospitalPoliciesView: View {
                                 Text(policy.title)
                                     .font(MCTypography.headline)
                                 Spacer(minLength: 8)
-                                MCBadge(title: policy.status.capitalized, tone: .success)
+                                MCBadge(
+                                    title: policy.status.capitalized,
+                                    tone: HospitalPolicyChrome.badgeTone(for: policy.status)
+                                )
                             }
                             Text(policy.detail)
                                 .font(MCTypography.footnote)

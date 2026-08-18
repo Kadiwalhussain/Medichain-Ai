@@ -1,7 +1,6 @@
 import SwiftUI
 
 struct HospitalCapacityView: View {
-    @Environment(AppEnvironment.self) private var environment
     var model: HospitalWorkspaceModel
     var openAIOps: () -> Void
 

@@ -55,6 +55,16 @@ enum HospitalPublishedPHI {
     }
 }
 
+enum HospitalPolicyChrome {
+    static func badgeTone(for status: String) -> MCBadge.Tone {
+        switch status.lowercased() {
+        case "enforced": return .success
+        case "warning", "review", "pending": return .warning
+        default: return .neutral
+        }
+    }
+}
+
 enum HospitalTime {
     static func relative(_ date: Date, now: Date = .now) -> String {
         let delta = now.timeIntervalSince(date)
