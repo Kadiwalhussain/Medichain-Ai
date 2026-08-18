@@ -1,0 +1,212 @@
+import XCTest
+@testable import MediChainAI
+
+final class APIDecodingTests: XCTestCase {
+    func testFractionalAndBasicISODates() throws {
+        XCTAssertNotNil(DateCodec.date(from: "2026-09-17T12:00:00.000Z"))
+        XCTAssertNotNil(DateCodec.date(from: "2026-09-17T12:00:00Z"))
+        XCTAssertNil(DateCodec.date(from: "not-a-date"))
+    }
+
+    func testAuthSessionMatchesAppendixA() throws {
+        let json = """
+        {
+          "token": "compact.jwt",
+          "expiresAt": "2026-09-17T12:00:00.000Z",
+          "user": {
+            "id": "clxuser0001",
+            "name": "Ayesha Khan",
+            "email": "patient@demo.medichain",
+            "role": "PATIENT",
+            "walletAddress": "0x1111111111111111111111111111111111111111"
+          }
+        }
+        """.data(using: .utf8)!
+        let session = try MediChainJSON.decode(AuthSession.self, from: json)
+        XCTAssertEqual(session.user.role, .patient)
+        XCTAssertEqual(session.user.walletAddress, "0x1111111111111111111111111111111111111111")
+    }
+
+    func testLinkWalletOptionalToken() throws {
+        let json = """
+        {
+          "message": "Wallet linked successfully",
+          "user": { "id": "clxuser0001", "walletAddress": "0x742d35cc6634c0532925a3b844bc9e7595f0beb0", "role": "PATIENT" },
+          "token": "reissued",
+          "expiresAt": "2026-09-17T12:00:00.000Z"
+        }
+        """.data(using: .utf8)!
+        let response = try MediChainJSON.decode(LinkWalletResponse.self, from: json)
+        XCTAssertEqual(response.token, "reissued")
+        XCTAssertEqual(response.user.role, .patient)
+    }
+
+    func testUnwrapRecordsEnvelope() throws {
+        let json = """
+        {
+          "records": [
+            {
+              "id": "seed_rec_ayesha_lipid",
+              "title": "Lipid panel — Mar 2026",
+              "type": "lab",
+              "facility": "City Diagnostics",
+              "provider": "Lab Corp Network",
+              "summary": "LDL and triglycerides elevated vs target; HDL adequate.",
+              "mimeType": "text/plain",
+              "fileName": "lipid-panel-2026-03-10.txt",
+              "fileSize": 412,
+              "ipfsCid": "bafydevaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "ipfsCidHash": "0xabc",
+              "onChainRecordId": "0xdef",
+              "patientWallet": "0x1111111111111111111111111111111111111111",
+              "status": "confirmed",
+              "txHash": "0x1111",
+              "chainId": 80002,
+              "createdAt": "2026-08-14T10:00:00.000Z"
+            }
+          ]
+        }
+        """.data(using: .utf8)!
+        let envelope = try MediChainJSON.decode(EnvelopeDecoding.Records.self, from: json)
+        XCTAssertEqual(envelope.records.count, 1)
+        XCTAssertEqual(envelope.records[0].type, .lab)
+        XCTAssertEqual(envelope.records[0].status, .confirmed)
+    }
+
+    func testRecordDetailAccessIsStringReason() throws {
+        let json = """
+        {
+          "record": {
+            "id": "seed_rec_ayesha_lipid",
+            "userId": "clxuser0001",
+            "title": "Lipid panel — Mar 2026",
+            "type": "lab",
+            "facility": "City Diagnostics",
+            "provider": "Lab Corp Network",
+            "summary": "LDL",
+            "mimeType": "text/plain",
+            "fileName": "lipid.txt",
+            "fileSize": 412,
+            "ipfsCid": "bafydev",
+            "ipfsCidHash": "0xabc",
+            "onChainRecordId": "0xdef",
+            "patientWallet": "0x1111111111111111111111111111111111111111",
+            "status": "confirmed",
+            "txHash": "0x1111",
+            "chainId": 80002,
+            "createdAt": "2026-08-14T10:00:00.000Z"
+          },
+          "access": "owner"
+        }
+        """.data(using: .utf8)!
+        let detail = try MediChainJSON.decode(RecordDetailResponse.self, from: json)
+        XCTAssertEqual(detail.access, .owner)
+        XCTAssertEqual(detail.record.userId, "clxuser0001")
+    }
+
+    func testEmergencyTokenIsObject() throws {
+        let json = """
+        {
+          "info": null,
+          "token": {
+            "token": "demo-emergency-token-ayesha",
+            "active": true,
+            "patientWallet": "0x1111111111111111111111111111111111111111"
+          },
+          "hashes": null
+        }
+        """.data(using: .utf8)!
+        let response = try MediChainJSON.decode(CriticalInfoResponse.self, from: json)
+        XCTAssertEqual(response.token?.token, "demo-emergency-token-ayesha")
+    }
+
+    func testAuditUsesTimestamp() throws {
+        let json = """
+        {
+          "events": [
+            {
+              "id": "clxaud1",
+              "source": "db",
+              "eventType": "grant",
+              "actorWallet": "0x1111111111111111111111111111111111111111",
+              "provider": "0x2222222222222222222222222222222222222221",
+              "recordId": "ALL_RECORDS",
+              "txHash": null,
+              "chainId": null,
+              "timestamp": "2026-08-10T10:00:00.000Z",
+              "explorerUrl": null,
+              "meta": "Granted vault-wide"
+            }
+          ]
+        }
+        """.data(using: .utf8)!
+        let envelope = try MediChainJSON.decode(EnvelopeDecoding.Events.self, from: json)
+        XCTAssertEqual(envelope.events[0].source, .db)
+        XCTAssertEqual(envelope.events[0].eventType, "grant")
+    }
+
+    func testAPIErrorMapping() {
+        XCTAssertTrue(APIError.from(status: 401, body: APIErrorBody(error: "Unauthorized", message: nil, code: nil, reason: nil)).isUnauthorized)
+        if case .conflict(let message) = APIError.from(status: 409, body: APIErrorBody(error: "An account with this email already exists.", message: nil, code: nil, reason: nil)) {
+            XCTAssertEqual(message, "An account with this email already exists.")
+        } else {
+            XCTFail("Expected conflict")
+        }
+        XCTAssertEqual(APIError.notConfigured.errorDescription, "Mongo API is not configured.")
+        XCTAssertTrue(APIError.notImplemented.errorDescription?.contains("Fixture") == true)
+    }
+
+    @MainActor
+    func testSessionPersistAndLinkWalletRefresh() {
+        let memory = InMemorySessionStore()
+        let store = SessionStore(persisting: memory)
+        let session = AuthSession(
+            token: "old-token",
+            expiresAt: Date(timeIntervalSince1970: 1_800_000_000),
+            user: UserProfile(
+                id: "u1",
+                name: "Ayesha",
+                email: "patient@demo.medichain",
+                role: .patient,
+                walletAddress: nil
+            )
+        )
+        store.persist(session)
+        XCTAssertEqual(store.tokenBox.current(), "old-token")
+
+        store.applyLinkWallet(
+            LinkWalletResponse(
+                message: "ok",
+                user: LinkWalletUser(id: "u1", walletAddress: "0x1111111111111111111111111111111111111111", role: .patient),
+                token: "new-token",
+                expiresAt: Date(timeIntervalSince1970: 1_800_000_100)
+            )
+        )
+        XCTAssertEqual(store.current?.token, "new-token")
+        XCTAssertEqual(store.current?.user.walletAddress, "0x1111111111111111111111111111111111111111")
+        store.clear()
+        XCTAssertNil(store.current)
+        XCTAssertNil(store.tokenBox.current())
+    }
+
+    func testMongoAndFixtureStubsThrow() async {
+        let mongo = MongoAPIClient()
+        let fixture = UnimplementedAPIClient()
+        do {
+            _ = try await mongo.login(email: "a@b.co", password: "x")
+            XCTFail("Mongo should throw")
+        } catch let error as APIError {
+            XCTAssertEqual(error, .notConfigured)
+        } catch {
+            XCTFail("Unexpected \(error)")
+        }
+        do {
+            _ = try await fixture.me()
+            XCTFail("Fixture should throw")
+        } catch let error as APIError {
+            XCTAssertEqual(error, .notImplemented)
+        } catch {
+            XCTFail("Unexpected \(error)")
+        }
+    }
+}

@@ -10,9 +10,14 @@ struct RootView: View {
             case .welcome:
                 WelcomeView()
             case .auth(let mode):
-                AuthPlaceholderView(mode: mode)
+                switch mode {
+                case .login:
+                    LoginView()
+                case .register:
+                    RegisterView()
+                }
             case .wallet:
-                WalletPlaceholderView()
+                WalletOnboardingView()
             case .roleShell(let role):
                 roleShell(role)
             case .previewGallery:
@@ -21,6 +26,9 @@ struct RootView: View {
         }
         .tint(MCPalette.navTint(for: colorScheme))
         .animation(.snappy(duration: 0.28), value: environment.route)
+        .task {
+            await environment.restoreSessionIfNeeded()
+        }
     }
 
     @ViewBuilder
@@ -38,10 +46,10 @@ struct RootView: View {
 
 #Preview("Welcome") {
     RootView()
-        .environment(AppEnvironment())
+        .environment(AppEnvironment(session: SessionStore(persisting: InMemorySessionStore())))
 }
 
 #Preview("Patient shell") {
     RootView()
-        .environment(AppEnvironment(route: .roleShell(.patient)))
+        .environment(AppEnvironment(route: .roleShell(.patient), session: SessionStore(persisting: InMemorySessionStore())))
 }

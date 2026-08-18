@@ -13,6 +13,7 @@ struct MCButton: View {
     var systemImage: String?
     var kind: MCButtonKind = .primary
     var isFullWidth: Bool = true
+    var isLoading: Bool = false
     var action: () -> Void
 
     @Environment(\.colorScheme) private var colorScheme
@@ -21,11 +22,14 @@ struct MCButton: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 8) {
-                if let systemImage {
+                if isLoading {
+                    ProgressView()
+                        .tint(foreground)
+                } else if let systemImage {
                     Image(systemName: systemImage)
                         .font(.body.weight(.semibold))
                 }
-                Text(title)
+                Text(isLoading ? "Please wait…" : title)
                     .font(MCTypography.body(16, weight: .semibold))
             }
             .frame(maxWidth: isFullWidth ? .infinity : nil)
@@ -43,7 +47,8 @@ struct MCButton: View {
             .shadow(color: glow, radius: kind == .primary || kind == .accent ? 12 : 0, y: 4)
         }
         .buttonStyle(.plain)
-        .opacity(isEnabled ? 1 : 0.45)
+        .disabled(isLoading)
+        .opacity(isEnabled && !isLoading ? 1 : 0.45)
         .accessibilityAddTraits(.isButton)
     }
 

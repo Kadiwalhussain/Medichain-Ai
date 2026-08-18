@@ -16,16 +16,32 @@ struct SettingsView: View {
                 .pickerStyle(.inline)
             }
             Section("Wallet") {
+                if let wallet = environment.session.user?.walletAddress, !wallet.isEmpty {
+                    LabeledContent("Linked") {
+                        AddressMono(address: wallet)
+                    }
+                }
                 Button {
                     environment.openWallet()
                 } label: {
-                    Label("Wallet onboarding", systemImage: "wallet.pass")
+                    Label(
+                        environment.session.user?.walletAddress == nil ? "Link a wallet" : "Change wallet",
+                        systemImage: "wallet.pass"
+                    )
                 }
             }
+            #if DEBUG
+            Section("DEBUG backend") {
+                DebugBackendPicker()
+            }
+            #endif
             Section("App") {
                 LabeledContent("Version", value: Bundle.main.shortVersion)
                 LabeledContent("Backend", value: environment.config.backend.rawValue)
                 LabeledContent("Chain ID", value: "\(environment.config.targetChainId)")
+                if let email = environment.session.user?.email {
+                    LabeledContent("Signed in", value: email)
+                }
             }
             Section {
                 Button(role: .destructive) {

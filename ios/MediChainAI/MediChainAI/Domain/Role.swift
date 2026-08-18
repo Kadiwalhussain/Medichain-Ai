@@ -1,6 +1,6 @@
 import Foundation
 
-enum Role: String, CaseIterable, Identifiable, Sendable, Equatable, Hashable {
+enum Role: String, CaseIterable, Identifiable, Sendable, Equatable, Hashable, Codable {
     case patient = "PATIENT"
     case doctor = "DOCTOR"
     case hospitalAdmin = "HOSPITAL_ADMIN"

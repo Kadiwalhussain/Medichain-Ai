@@ -4,6 +4,7 @@ import XCTest
 final class DomainTests: XCTestCase {
     func testRoleCasesMatchWeb() {
         XCTAssertEqual(Role.allCases.map(\.rawValue), ["PATIENT", "DOCTOR", "HOSPITAL_ADMIN"])
+        XCTAssertEqual(try JSONDecoder().decode(Role.self, from: Data("\"PATIENT\"".utf8)), .patient)
         XCTAssertEqual(Role.patient.title, "Patient")
         XCTAssertEqual(Role.doctor.title, "Doctor")
         XCTAssertEqual(Role.hospitalAdmin.title, "Hospital admin")

@@ -1,6 +1,6 @@
 import Foundation
 
-enum FlaggedSeverity: String, CaseIterable, Identifiable, Sendable, Equatable, Hashable {
+enum FlaggedSeverity: String, CaseIterable, Identifiable, Sendable, Equatable, Hashable, Codable {
     case low
     case moderate
     case high
@@ -18,7 +18,7 @@ enum FlaggedSeverity: String, CaseIterable, Identifiable, Sendable, Equatable, H
     }
 }
 
-struct FlaggedValue: Equatable, Hashable, Identifiable, Sendable {
+struct FlaggedValue: Equatable, Hashable, Identifiable, Sendable, Codable {
     var name: String
     var value: String
     var referenceRange: String?
@@ -28,7 +28,7 @@ struct FlaggedValue: Equatable, Hashable, Identifiable, Sendable {
     var id: String { name }
 }
 
-struct ReportAnalysis: Equatable, Hashable, Sendable {
+struct ReportAnalysis: Equatable, Hashable, Sendable, Codable {
     var summary: String
     var flaggedValues: [FlaggedValue]
     var questionsForDoctor: [String]
@@ -36,7 +36,7 @@ struct ReportAnalysis: Equatable, Hashable, Sendable {
     var analyzedAt: Date
 }
 
-struct AiInsightListItem: Identifiable, Equatable, Hashable, Sendable {
+struct AiInsightListItem: Identifiable, Equatable, Hashable, Sendable, Codable {
     var id: String
     var recordId: String
     var recordTitle: String
@@ -47,7 +47,7 @@ struct AiInsightListItem: Identifiable, Equatable, Hashable, Sendable {
     var createdAt: Date
 }
 
-struct AiInsightDetail: Identifiable, Equatable, Hashable, Sendable {
+struct AiInsightDetail: Identifiable, Equatable, Hashable, Sendable, Codable {
     var id: String
     var recordId: String
     var recordTitle: String

@@ -1,6 +1,6 @@
 import Foundation
 
-enum RecordType: String, CaseIterable, Identifiable, Sendable, Equatable, Hashable {
+enum RecordType: String, CaseIterable, Identifiable, Sendable, Equatable, Hashable, Codable {
     case prescription
     case lab
     case imaging
@@ -30,7 +30,7 @@ enum RecordType: String, CaseIterable, Identifiable, Sendable, Equatable, Hashab
     }
 }
 
-enum RecordStatus: String, CaseIterable, Identifiable, Sendable, Equatable, Hashable {
+enum RecordStatus: String, CaseIterable, Identifiable, Sendable, Equatable, Hashable, Codable {
     case ready
     case pending
     case processing
