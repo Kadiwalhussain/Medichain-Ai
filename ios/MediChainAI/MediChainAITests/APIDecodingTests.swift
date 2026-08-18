@@ -153,7 +153,7 @@ final class APIDecodingTests: XCTestCase {
             XCTFail("Expected conflict")
         }
         XCTAssertEqual(APIError.notConfigured.errorDescription, "Mongo API is not configured.")
-        XCTAssertTrue(APIError.notImplemented.errorDescription?.contains("Fixture") == true)
+        XCTAssertEqual(APIError.notImplemented.errorDescription, "This action is not implemented.")
     }
 
     @MainActor

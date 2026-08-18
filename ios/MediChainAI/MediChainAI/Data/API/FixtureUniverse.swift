@@ -120,7 +120,9 @@ enum FixtureAccess {
     static func checkRecordAccess(
         sessionUserId: String,
         sessionWallet: String?,
-        record: FixtureRecord
+        record: FixtureRecord,
+        grants: [FixtureAudit],
+        revokes: [FixtureAudit]
     ) -> AccessCheckResult {
         if record.userId == sessionUserId {
             return AccessCheckResult(allowed: true, reason: .owner)
@@ -133,8 +135,8 @@ enum FixtureAccess {
             patientWallet: record.patientWallet,
             recordId: record.id,
             onChainRecordId: record.onChainRecordId,
-            grants: [],
-            revokes: []
+            grants: grants,
+            revokes: revokes
         )
     }
 
@@ -257,19 +259,13 @@ struct FixtureStore {
     }
 
     func access(session: FixtureUser, record: FixtureRecord) -> AccessCheckResult {
-        if record.userId == session.id {
-            return AccessCheckResult(allowed: true, reason: .owner)
-        }
-        guard let wallet = session.walletAddress, !wallet.isEmpty else {
-            return AccessCheckResult(allowed: false, reason: .no_wallet)
-        }
-        return FixtureAccess.checkOfflineGrant(
-            requesterWallet: wallet,
-            patientWallet: record.patientWallet,
-            recordId: record.id,
-            onChainRecordId: record.onChainRecordId,
-            grants: grants(patientWallet: record.patientWallet, requesterWallet: wallet),
-            revokes: revokes(patientWallet: record.patientWallet, requesterWallet: wallet)
+        let wallet = session.walletAddress
+        return FixtureAccess.checkRecordAccess(
+            sessionUserId: session.id,
+            sessionWallet: wallet,
+            record: record,
+            grants: wallet.map { grants(patientWallet: record.patientWallet, requesterWallet: $0) } ?? [],
+            revokes: wallet.map { revokes(patientWallet: record.patientWallet, requesterWallet: $0) } ?? []
         )
     }
 
@@ -282,7 +278,8 @@ struct FixtureStore {
         recordId: String? = nil,
         txHash: String? = nil,
         chainId: Int? = 80_002,
-        meta: String?
+        meta: String?,
+        createdAt: Date
     ) {
         audits.append(
             FixtureAudit(
@@ -296,7 +293,7 @@ struct FixtureStore {
                 txHash: txHash,
                 chainId: chainId,
                 meta: meta,
-                createdAt: now
+                createdAt: createdAt
             )
         )
     }

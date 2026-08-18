@@ -138,7 +138,7 @@ struct DebugBackendPicker: View {
     private var hint: String {
         switch environment.config.backend {
         case .fixture:
-            return "Fixture adapter is unimplemented and throws notImplemented. Use Try demo, or switch to Next."
+            return "Bundled demo accounts. Try demo or sign in with patient@ / doctor@ / hospital@demo.medichain."
         case .next:
             return "Calls \(environment.config.apiBaseURL.host ?? "Next.js") with Bearer + X-MediChain-Client."
         case .mongo:

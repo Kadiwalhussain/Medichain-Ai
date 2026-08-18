@@ -33,7 +33,7 @@ enum APIError: Error, Equatable, Sendable, LocalizedError {
         case .notConfigured:
             return "Mongo API is not configured."
         case .notImplemented:
-            return "Fixture backend is not connected. Switch to Next in Settings, or use Try demo."
+            return "This action is not implemented."
         }
     }
 

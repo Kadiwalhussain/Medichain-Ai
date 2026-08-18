@@ -259,6 +259,82 @@ final class FixtureAPIClientTests: XCTestCase {
         XCTAssertEqual(key.aesKeyRawBase64, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=")
     }
 
+    func testLinkWalletRejectsTakenDemoAddress() async throws {
+        let box = TokenBox()
+        let client = FixtureAPIClient(tokenProvider: { box.current() })
+        _ = try await client.register(
+            RegisterRequest(
+                name: "Dr Copycat",
+                email: "copycat@demo.medichain",
+                password: password,
+                confirmPassword: password,
+                role: .doctor
+            )
+        )
+        try await switchUser(client, box, email: "copycat@demo.medichain")
+        do {
+            _ = try await client.linkWallet(address: "0x2222222222222222222222222222222222222221")
+            XCTFail("Hassan's wallet must stay unique")
+        } catch let error as APIError {
+            guard case .conflict = error else {
+                return XCTFail("Expected conflict, got \(error)")
+            }
+        }
+    }
+
+    func testEmptyRecordIdIsValidationError() async throws {
+        let (client, _) = try await signedIn(email: "patient@demo.medichain")
+        do {
+            _ = try await client.updatePermission(
+                PermissionActionRequest(
+                    action: "grant",
+                    providerWallet: "0x2222222222222222222222222222222222222221",
+                    recordId: "",
+                    meta: nil
+                )
+            )
+            XCTFail("Empty recordId must not become ALL_RECORDS")
+        } catch let error as APIError {
+            guard case .badRequest = error else {
+                return XCTFail("Expected badRequest, got \(error)")
+            }
+        }
+    }
+
+    func testRegrantAfterRevokeShowsInWorkspace() async throws {
+        let (client, box) = try await signedIn(email: "patient@demo.medichain")
+        _ = try await client.updatePermission(
+            PermissionActionRequest(
+                action: "grant",
+                providerWallet: "0x2222222222222222222222222222222222222222",
+                recordId: FixtureIDs.hba1c,
+                meta: "re-grant after seed revoke"
+            )
+        )
+        try await switchUser(client, box, email: "doctor2@demo.medichain")
+        let key = try await client.decryptKey(recordId: FixtureIDs.hba1c)
+        XCTAssertEqual(key.access, .offline_grant)
+        let workspace = try await client.doctorWorkspace()
+        let ayesha = try XCTUnwrap(workspace.patients.first { $0.id == FixtureIDs.ayesha })
+        XCTAssertTrue(ayesha.records.contains { $0.id == FixtureIDs.hba1c })
+        XCTAssertTrue(ayesha.grants.contains { $0.recordId == FixtureIDs.hba1c && $0.active })
+    }
+
+    func testEmergencyClaimExpiresWithClock() async throws {
+        let box = TokenBox()
+        let clock = TestClock()
+        let client = FixtureAPIClient(tokenProvider: { box.current() }, clock: { clock.now })
+        try await switchUser(client, box, email: "doctor@demo.medichain")
+        let live = try await client.doctorWorkspace()
+        XCTAssertEqual(live.patients.first { $0.id == FixtureIDs.ayesha }?.emergencyClaim?.active, true)
+
+        clock.advance(4_000)
+        let expired = try await client.doctorWorkspace()
+        XCTAssertEqual(expired.patients.first { $0.id == FixtureIDs.ayesha }?.emergencyClaim?.active, false)
+        let lipid = try await client.decryptKey(recordId: FixtureIDs.lipid)
+        XCTAssertEqual(lipid.access, .offline_grant, "Vault grant still decrypts after ER expires")
+    }
+
     @MainActor
     func testTryDemoLogsInAgainstFixture() async throws {
         let environment = AppEnvironment(
@@ -301,5 +377,26 @@ final class FixtureAPIClientTests: XCTestCase {
             return "TWVkaUNoYWluQUktbGlwaWQtZml4dHVyZS1rZXkzMiE="
         }
         return key
+    }
+}
+
+private final class TestClock: @unchecked Sendable {
+    private let lock = NSLock()
+    private var date: Date
+
+    init(_ date: Date = Date()) {
+        self.date = date
+    }
+
+    var now: Date {
+        lock.lock()
+        defer { lock.unlock() }
+        return date
+    }
+
+    func advance(_ seconds: TimeInterval) {
+        lock.lock()
+        date.addTimeInterval(seconds)
+        lock.unlock()
     }
 }

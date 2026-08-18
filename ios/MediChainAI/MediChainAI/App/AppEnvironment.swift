@@ -44,7 +44,7 @@ final class AppEnvironment {
         self.route = route
         self.previewRole = previewRole
         self.session = session
-        self.api = UnimplementedAPIClient()
+        self.api = FixtureAPIClient()
         unauthorizedRelay.handler = { [weak self] token in
             self?.handleUnauthorized(forToken: token)
         }
@@ -96,7 +96,7 @@ final class AppEnvironment {
             let session = try await api.login(email: email, password: AuthValidation.demoPassword)
             applyAuthenticated(session)
         } catch {
-            route = .roleShell(role)
+            route = .welcome
         }
     }
 

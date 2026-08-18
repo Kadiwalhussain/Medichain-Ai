@@ -3,16 +3,20 @@ import Foundation
 /// In-memory DEMO_ACCOUNTS graph. Mutations stay on this actor.
 actor FixtureAPIClient: MediChainAPI {
     private let tokenProvider: @Sendable () -> String?
+    private let clock: @Sendable () -> Date
     private var store: FixtureStore
     private var issueCounter = 0
 
     init(
         tokenProvider: @escaping @Sendable () -> String? = { nil },
-        now: Date = Date()
+        now: Date? = nil,
+        clock: @escaping @Sendable () -> Date = { Date() }
     ) {
         self.tokenProvider = tokenProvider
+        self.clock = clock
+        let seedNow = now ?? clock()
         do {
-            self.store = try FixtureLoader.seeded(now: now)
+            self.store = try FixtureLoader.seeded(now: seedNow)
         } catch {
             self.store = FixtureStore(
                 users: [:],
@@ -26,15 +30,18 @@ actor FixtureAPIClient: MediChainAPI {
                 keys: [:],
                 workspaces: .fallback,
                 issuedAt: [:],
-                now: now
+                now: seedNow
             )
         }
     }
 
-    func reset(now: Date = Date()) {
-        store = (try? FixtureLoader.seeded(now: now)) ?? store
+    func reset(now: Date? = nil) {
+        let seedNow = now ?? clock()
+        store = (try? FixtureLoader.seeded(now: seedNow)) ?? store
         issueCounter = 0
     }
+
+    private func now() -> Date { clock() }
 
     // MARK: Auth
 
@@ -86,6 +93,9 @@ actor FixtureAPIClient: MediChainAPI {
         var user = try requireUser()
         guard let wallet = WalletAddress.normalize(address) else {
             throw APIError.badRequest("Enter a valid 0x wallet address")
+        }
+        if let existing = store.user(wallet: wallet), existing.id != user.id {
+            throw APIError.conflict("This wallet is already linked to another account.")
         }
         user.walletAddress = wallet
         store.users[user.id] = user
@@ -149,7 +159,7 @@ actor FixtureAPIClient: MediChainAPI {
             status: .pendingChain,
             txHash: nil,
             chainId: nil,
-            createdAt: store.now,
+            createdAt: now(),
             iv: body.iv
         )
         store.records[id] = record
@@ -160,7 +170,8 @@ actor FixtureAPIClient: MediChainAPI {
             actorWallet: wallet,
             eventType: "upload",
             recordId: id,
-            meta: "Uploaded \(body.title)"
+            meta: "Uploaded \(body.title)",
+            createdAt: now()
         )
         return dto(record)
     }
@@ -211,7 +222,8 @@ actor FixtureAPIClient: MediChainAPI {
                 eventType: "view",
                 provider: wallet,
                 recordId: record.id,
-                meta: "decrypt-key · \(access.reason.rawValue)"
+                meta: "decrypt-key · \(access.reason.rawValue)",
+                createdAt: now()
             )
         }
         return DecryptKeyResponse(
@@ -330,7 +342,10 @@ actor FixtureAPIClient: MediChainAPI {
         if provider == patientWallet.lowercased() {
             throw APIError.badRequest("Cannot grant access to your own wallet")
         }
-        let recordId = body.recordId.isEmpty ? "ALL_RECORDS" : body.recordId
+        if body.recordId.isEmpty {
+            throw APIError.badRequest("Validation failed")
+        }
+        let recordId = body.recordId
         if recordId != "ALL_RECORDS" {
             let owned = store.records(forUser: user.id).contains {
                 $0.id == recordId || $0.onChainRecordId.lowercased() == recordId.lowercased()
@@ -354,7 +369,8 @@ actor FixtureAPIClient: MediChainAPI {
             eventType: body.action,
             provider: provider,
             recordId: recordId,
-            meta: body.meta ?? defaultMeta
+            meta: body.meta ?? defaultMeta,
+            createdAt: now()
         )
         return PermissionActionResponse(
             ok: true,
@@ -427,7 +443,8 @@ actor FixtureAPIClient: MediChainAPI {
             patientWallet: wallet,
             actorWallet: wallet,
             eventType: "critical_update",
-            meta: "Updated emergency critical info"
+            meta: "Updated emergency critical info",
+            createdAt: now()
         )
         return criticalResponse(for: user.id)
     }
@@ -475,10 +492,10 @@ actor FixtureAPIClient: MediChainAPI {
             providerWallet: sessionWallet,
             providerUserId: user.id,
             durationSeconds: body.durationSeconds,
-            expiresAt: store.now.addingTimeInterval(TimeInterval(body.durationSeconds)),
+            expiresAt: now().addingTimeInterval(TimeInterval(body.durationSeconds)),
             txHash: body.txHash,
             chainId: body.chainId,
-            createdAt: store.now
+            createdAt: now()
         )
         store.claims.append(claim)
         store.appendAudit(
@@ -489,7 +506,8 @@ actor FixtureAPIClient: MediChainAPI {
             provider: sessionWallet,
             txHash: body.txHash,
             chainId: body.chainId,
-            meta: "duration=\(body.durationSeconds)"
+            meta: "duration=\(body.durationSeconds)",
+            createdAt: now()
         )
         return claimDTO(claim)
     }
@@ -509,7 +527,7 @@ actor FixtureAPIClient: MediChainAPI {
             .filter {
                 $0.patientWallet == row.patientWallet
                     && $0.providerWallet == sessionWallet
-                    && $0.expiresAt > store.now
+                    && $0.expiresAt > now()
                     && ($0.providerUserId == user.id || $0.providerUserId == nil)
             }
             .sorted { $0.createdAt > $1.createdAt }
@@ -935,9 +953,6 @@ actor FixtureAPIClient: MediChainAPI {
         let grantEvents = store.audits
             .filter { $0.eventType == "grant" && (($0.provider?.lowercased() == wallet) || $0.actorWallet.lowercased() == wallet) }
             .sorted { $0.createdAt > $1.createdAt }
-        let revokeEvents = store.audits
-            .filter { $0.eventType == "revoke" && $0.provider?.lowercased() == wallet }
-            .sorted { $0.createdAt > $1.createdAt }
         let claims = store.claims
             .filter { $0.providerUserId == doctor.id || $0.providerWallet == wallet }
             .sorted { $0.createdAt > $1.createdAt }
@@ -945,24 +960,34 @@ actor FixtureAPIClient: MediChainAPI {
             .filter { $0.eventType == "view" && (($0.provider?.lowercased() == wallet) || $0.actorWallet.lowercased() == wallet) }
             .sorted { $0.createdAt > $1.createdAt }
 
-        let revokedKeys = Set(
-            revokeEvents.map { "\($0.patientWallet.lowercased())::\(($0.recordId ?? "").uppercased())" }
-        )
-
         var grantMap: [String: [ProviderGrantDTO]] = [:]
         for grant in grantEvents {
             let pw = grant.patientWallet.lowercased()
             let rid = grant.recordId ?? "ALL_RECORDS"
-            let key = "\(pw)::\(rid.uppercased())"
-            let vault = rid == "ALL_RECORDS"
-            let active = !revokedKeys.contains(key) && !revokedKeys.contains("\(pw)::ALL_RECORDS")
+            let vault = rid.uppercased() == "ALL_RECORDS"
+            let slices = (
+                store.grants(patientWallet: pw, requesterWallet: wallet),
+                store.revokes(patientWallet: pw, requesterWallet: wallet)
+            )
+            let onChain = store.records.values.first {
+                $0.patientWallet.lowercased() == pw
+                    && ($0.id == rid || $0.onChainRecordId.lowercased() == rid.lowercased())
+            }?.onChainRecordId ?? rid
+            let active = FixtureAccess.checkOfflineGrant(
+                requesterWallet: wallet,
+                patientWallet: pw,
+                recordId: vault ? "ALL_RECORDS" : rid,
+                onChainRecordId: onChain,
+                grants: slices.0,
+                revokes: slices.1
+            ).allowed
             var list = grantMap[pw] ?? []
             list.append(
                 ProviderGrantDTO(
                     recordId: grant.recordId,
                     meta: grant.meta,
                     createdAt: grant.createdAt,
-                    active: vault ? !revokedKeys.contains("\(pw)::ALL_RECORDS") : active,
+                    active: active,
                     scope: vault ? .vault : .record
                 )
             )
@@ -976,7 +1001,7 @@ actor FixtureAPIClient: MediChainAPI {
                     recordId: nil,
                     meta: "Emergency access · \(Int((Double(claim.durationSeconds) / 60.0).rounded())) min window",
                     createdAt: claim.createdAt,
-                    active: claim.expiresAt > store.now,
+                    active: claim.expiresAt > now(),
                     scope: .emergency
                 )
             )
@@ -987,24 +1012,11 @@ actor FixtureAPIClient: MediChainAPI {
         for (pw, grants) in grantMap {
             guard let patient = store.user(wallet: pw), patient.role == .patient else { continue }
             let hasVault = grants.contains { $0.scope == .vault && $0.active }
-            var activeRecordKeys = Set<String>()
-            for grant in grants where grant.active && grant.scope == .record {
-                if let rid = grant.recordId {
-                    activeRecordKeys.insert(rid)
-                    activeRecordKeys.insert(rid.lowercased())
-                    activeRecordKeys.insert(rid.uppercased())
-                }
-            }
-            let emergency = claims.first { $0.patientWallet == pw && $0.expiresAt > store.now }
+            let emergency = claims.first { $0.patientWallet == pw && $0.expiresAt > now() }
             let emergencyAny = claims.first { $0.patientWallet == pw }
             let allRecords = store.records(forUser: patient.id)
-            let visible = allRecords.filter { record in
-                if hasVault { return true }
-                if activeRecordKeys.contains(record.id) { return true }
-                if activeRecordKeys.contains(record.onChainRecordId) { return true }
-                if activeRecordKeys.contains(record.onChainRecordId.lowercased()) { return true }
-                return false
-            }
+            // Same engine as decryptKey — ER grants never add files.
+            let visible = allRecords.filter { store.access(session: doctor, record: $0).allowed }
             let insights = store.insights.values
                 .filter { $0.userId == patient.id }
                 .filter { insight in
@@ -1058,7 +1070,7 @@ actor FixtureAPIClient: MediChainAPI {
                             id: $0.id,
                             expiresAt: $0.expiresAt,
                             durationSeconds: $0.durationSeconds,
-                            active: $0.expiresAt > store.now
+                            active: $0.expiresAt > now()
                         )
                     },
                     lastActivityAt: grants.first?.createdAt ?? visible.first?.createdAt
@@ -1176,7 +1188,7 @@ actor FixtureAPIClient: MediChainAPI {
                 providers: doctors.count,
                 records: records.count,
                 activeGrants: grants.count,
-                emergencyClaims: claims.filter { $0.expiresAt > store.now }.count,
+                emergencyClaims: claims.filter { $0.expiresAt > now() }.count,
                 aiInsights: insights.count,
                 avgOccupancy: seed.departments.isEmpty
                     ? 0
@@ -1193,7 +1205,7 @@ actor FixtureAPIClient: MediChainAPI {
                     providerName: store.user(wallet: claim.providerWallet)?.name ?? claim.providerWallet,
                     expiresAt: claim.expiresAt,
                     createdAt: claim.createdAt,
-                    active: claim.expiresAt > store.now,
+                    active: claim.expiresAt > now(),
                     durationSeconds: claim.durationSeconds
                 )
             },
