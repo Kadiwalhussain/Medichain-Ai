@@ -30,6 +30,15 @@ struct PermissionGrantDTO: Codable, Equatable, Sendable, Identifiable {
     var meta: String?
     var txHash: String?
     var createdAt: Date
+
+    /// Wire `recordId` for revoke. Nil/empty scoped rows must not become vault-wide.
+    var revokeRecordId: String? {
+        if scope == .vault || recordId == PermissionScopeID.allRecords {
+            return PermissionScopeID.allRecords
+        }
+        guard let recordId, !recordId.isEmpty else { return nil }
+        return recordId
+    }
 }
 
 struct PermissionDoctorDTO: Codable, Equatable, Sendable, Identifiable {

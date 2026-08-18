@@ -48,15 +48,16 @@ struct AuditFilter: Encodable, Equatable, Sendable {
         provider: String = "",
         from: Date? = nil,
         to: Date? = nil,
-        q: String = ""
+        q: String = "",
+        calendar: Calendar = .current
     ) -> AuditFilter {
         let trimmedProvider = provider.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         let trimmedQuery = q.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         return AuditFilter(
             eventType: eventType.queryValue,
             provider: trimmedProvider.isEmpty ? nil : trimmedProvider,
-            from: from.map { MCFormat.yyyyMMdd($0) },
-            to: to.map { MCFormat.yyyyMMdd($0) },
+            from: from.map { MCFormat.yyyyMMdd($0, calendar: calendar) },
+            to: to.map { MCFormat.yyyyMMdd($0, calendar: calendar) },
             q: trimmedQuery.isEmpty ? nil : trimmedQuery
         )
     }

@@ -8,7 +8,7 @@ struct PermissionsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 header
-                if !model.contractsConfigured, !model.needsWallet, model.errorMessage == nil {
+                if model.didLoad, !model.contractsConfigured, !model.needsWallet, model.errorMessage == nil {
                     hybridBanner
                 }
                 if let statusMessage = model.statusMessage {

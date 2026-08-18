@@ -15,6 +15,8 @@ final class AuditViewModel {
     var needsWallet = false
     var cachedAt: Date?
 
+    private var loadGeneration = 0
+
     var filter: AuditFilter {
         AuditFilter.make(
             eventType: eventType,
@@ -36,37 +38,52 @@ final class AuditViewModel {
     }
 
     func load(_ environment: AppEnvironment) async {
+        loadGeneration += 1
+        let generation = loadGeneration
+        let requested = filter
         let ownerId = environment.session.user?.id
-        if filter.isUnfiltered, let ownerId, let hit = environment.cache.audit(for: ownerId) {
+
+        if requested.isUnfiltered, let ownerId, let hit = environment.cache.audit(for: ownerId) {
             events = hit.value
             cachedAt = hit.fetchedAt
             needsWallet = false
+        } else if !requested.isUnfiltered {
+            events = []
         }
+
         guard environment.path.isSatisfied else {
             isLoading = false
             return
         }
-        isLoading = events.isEmpty
+
+        isLoading = true
         errorMessage = nil
-        defer { isLoading = false }
+        defer {
+            if generation == loadGeneration {
+                isLoading = false
+            }
+        }
+
         do {
-            let list = try await environment.api.audit(filter)
+            let list = try await environment.api.audit(requested)
+            guard generation == loadGeneration else { return }
             events = list
             cachedAt = environment.clock.now
             needsWallet = false
-            if filter.isUnfiltered, let ownerId {
+            if requested.isUnfiltered, let ownerId {
                 environment.cache.saveAudit(list, ownerUserId: ownerId)
             }
+        } catch is CancellationError {
+            return
         } catch {
+            guard generation == loadGeneration else { return }
             if (error as? APIError)?.isMissingWallet == true {
                 events = []
                 needsWallet = true
                 errorMessage = nil
                 return
             }
-            if events.isEmpty {
-                errorMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
-            }
+            errorMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
         }
     }
 }

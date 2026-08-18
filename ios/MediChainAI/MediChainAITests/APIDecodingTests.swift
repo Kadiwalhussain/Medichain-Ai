@@ -9,8 +9,10 @@ final class APIDecodingTests: XCTestCase {
         XCTAssertNil(DateCodec.date(from: "2026-09-17"))
         let start = try XCTUnwrap(DateCodec.dayStart(from: "2026-09-17"))
         let end = try XCTUnwrap(DateCodec.dayEnd(from: "2026-09-17"))
-        XCTAssertEqual(MCFormat.yyyyMMdd(start), "2026-09-17")
-        XCTAssertEqual(MCFormat.yyyyMMdd(end), "2026-09-17")
+        var utc = Calendar(identifier: .gregorian)
+        utc.timeZone = TimeZone(secondsFromGMT: 0)!
+        XCTAssertEqual(MCFormat.yyyyMMdd(start, calendar: utc), "2026-09-17")
+        XCTAssertEqual(MCFormat.yyyyMMdd(end, calendar: utc), "2026-09-17")
         XCTAssertGreaterThan(end, start)
         XCTAssertEqual(end.timeIntervalSince(start), 86_400 - 1, accuracy: 0.5)
     }
@@ -150,6 +152,41 @@ final class APIDecodingTests: XCTestCase {
         let envelope = try MediChainJSON.decode(EnvelopeDecoding.Events.self, from: json)
         XCTAssertEqual(envelope.events[0].source, .db)
         XCTAssertEqual(envelope.events[0].eventType, "grant")
+        XCTAssertEqual(envelope.events[0].actorWallet, "0x1111111111111111111111111111111111111111")
+        XCTAssertEqual(envelope.events[0].recordId, "ALL_RECORDS")
+        XCTAssertEqual(envelope.events[0].timestamp, DateCodec.date(from: "2026-08-10T10:00:00.000Z"))
+    }
+
+    func testAuditRejectsCreatedAtInsteadOfTimestamp() {
+        let json = """
+        {
+          "events": [
+            {
+              "id": "clxaud1",
+              "source": "db",
+              "eventType": "grant",
+              "actorWallet": "0x1111111111111111111111111111111111111111",
+              "provider": "0x2222222222222222222222222222222222222221",
+              "recordId": "ALL_RECORDS",
+              "txHash": null,
+              "chainId": null,
+              "createdAt": "2026-08-10T10:00:00.000Z",
+              "explorerUrl": null,
+              "meta": "Granted vault-wide"
+            }
+          ]
+        }
+        """.data(using: .utf8)!
+        do {
+            _ = try MediChainJSON.decode(EnvelopeDecoding.Events.self, from: json)
+            XCTFail("createdAt-only event must not decode")
+        } catch let error as APIError {
+            guard case .decoding = error else {
+                return XCTFail("Expected decoding, got \(error)")
+            }
+        } catch {
+            XCTFail("Unexpected \(error)")
+        }
     }
 
     func testAPIErrorMapping() {

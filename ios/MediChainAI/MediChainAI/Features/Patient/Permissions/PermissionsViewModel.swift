@@ -14,6 +14,7 @@ final class PermissionsViewModel {
     var statusMessage: String?
     var needsWallet = false
     var cachedAt: Date?
+    var didLoad = false
     var showGrant = false
     var pendingRevoke: PermissionGrantDTO?
 
@@ -70,7 +71,10 @@ final class PermissionsViewModel {
     func revokePending(_ environment: AppEnvironment) async {
         guard let grant = pendingRevoke else { return }
         pendingRevoke = nil
-        let recordId = grant.recordId ?? PermissionScopeID.allRecords
+        guard let recordId = grant.revokeRecordId else {
+            errorMessage = "This grant has no record id, so revoke was not sent."
+            return
+        }
         let error = await submit(
             PermissionActionRequest(
                 action: "revoke",
@@ -91,5 +95,6 @@ final class PermissionsViewModel {
         records = response.records
         contractsConfigured = response.contractsConfigured
         needsWallet = false
+        didLoad = true
     }
 }

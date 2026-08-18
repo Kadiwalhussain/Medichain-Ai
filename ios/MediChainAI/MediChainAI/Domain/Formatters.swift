@@ -27,10 +27,9 @@ enum MCFormat {
         date.formatted(date: .complete, time: .omitted)
     }
 
-    /// Audit `from`/`to` query values. UTC calendar so it matches `DateCodec.dayStart`.
-    static func yyyyMMdd(_ date: Date, timeZone: TimeZone = TimeZone(secondsFromGMT: 0)!) -> String {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = timeZone
+    /// Audit `from`/`to` query values. Uses the picker's calendar (local by default);
+    /// the server / fixture still parse the resulting `YYYY-MM-DD` as UTC.
+    static func yyyyMMdd(_ date: Date, calendar: Calendar = .current) -> String {
         let parts = calendar.dateComponents([.year, .month, .day], from: date)
         return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
     }

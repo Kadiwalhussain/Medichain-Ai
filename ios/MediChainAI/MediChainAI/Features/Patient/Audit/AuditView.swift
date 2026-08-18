@@ -62,47 +62,16 @@ struct AuditView: View {
                 keyboard: .asciiCapable
             )
 
-            HStack(spacing: 12) {
-                DatePicker(
-                    "From",
-                    selection: Binding(
-                        get: { model.dateFrom ?? Date() },
-                        set: { model.dateFrom = $0 }
-                    ),
-                    displayedComponents: .date
-                )
-                .labelsHidden()
-                .opacity(model.dateFrom == nil ? 0.45 : 1)
-                .overlay(alignment: .leading) {
-                    if model.dateFrom == nil {
-                        Text("From")
-                            .font(MCTypography.caption)
-                            .padding(.leading, 6)
-                            .allowsHitTesting(false)
-                    }
-                }
-                .onTapGesture {
-                    if model.dateFrom == nil { model.dateFrom = Date() }
-                }
-                DatePicker(
-                    "To",
-                    selection: Binding(
-                        get: { model.dateTo ?? Date() },
-                        set: { model.dateTo = $0 }
-                    ),
-                    displayedComponents: .date
-                )
-                .labelsHidden()
-                .opacity(model.dateTo == nil ? 0.45 : 1)
-                .onTapGesture {
-                    if model.dateTo == nil { model.dateTo = Date() }
-                }
+            HStack(alignment: .top, spacing: 12) {
+                auditDateField(title: "From", date: $model.dateFrom)
+                auditDateField(title: "To", date: $model.dateTo)
                 if model.dateFrom != nil || model.dateTo != nil {
                     Button("Clear dates") {
                         model.dateFrom = nil
                         model.dateTo = nil
                     }
                     .font(MCTypography.caption)
+                    .padding(.top, 22)
                 }
             }
         }
@@ -110,6 +79,33 @@ struct AuditView: View {
         .background {
             RoundedRectangle(cornerRadius: MCMetrics.radiusLg, style: .continuous)
                 .fill(.ultraThinMaterial)
+        }
+    }
+
+    private func auditDateField(title: String, date: Binding<Date?>) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title)
+                .font(MCTypography.caption)
+                .fontWeight(.semibold)
+                .foregroundStyle(.secondary)
+            if date.wrappedValue != nil {
+                DatePicker(
+                    title,
+                    selection: Binding(
+                        get: { date.wrappedValue ?? Calendar.current.startOfDay(for: Date()) },
+                        set: { date.wrappedValue = $0 }
+                    ),
+                    displayedComponents: .date
+                )
+                .labelsHidden()
+                .accessibilityLabel(title)
+            } else {
+                Button("Add date") {
+                    date.wrappedValue = Calendar.current.startOfDay(for: Date())
+                }
+                .font(MCTypography.caption)
+                .accessibilityLabel("Add \(title.lowercased()) date")
+            }
         }
     }
 
@@ -133,7 +129,10 @@ struct AuditView: View {
 
     @ViewBuilder
     private var content: some View {
-        if model.isLoading {
+        if let errorMessage = model.errorMessage {
+            MCErrorBanner(message: errorMessage)
+        }
+        if model.isLoading, model.events.isEmpty {
             VStack(spacing: 10) {
                 ForEach(0..<5, id: \.self) { _ in
                     MCSkeleton(height: 88, cornerRadius: 12)
@@ -145,8 +144,6 @@ struct AuditView: View {
                 message: "A linked wallet is required to load the audit log.",
                 systemImage: "wallet.pass"
             )
-        } else if let errorMessage = model.errorMessage, model.events.isEmpty {
-            MCErrorBanner(message: errorMessage)
         } else if model.events.isEmpty {
             MCEmptyState(
                 title: "No audit events yet",
@@ -185,12 +182,12 @@ struct AuditEventRow: View {
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                labeledAddress("actor", event.actorWallet)
+                labeledWallet("actor", event.actorWallet)
                 if let provider = event.provider, !provider.isEmpty {
-                    labeledAddress("provider", provider)
+                    labeledWallet("provider", provider)
                 }
                 if let recordId = event.recordId, !recordId.isEmpty {
-                    labeledAddress("record", recordId)
+                    labeledRecord(recordId)
                 }
                 if let url = event.explorerUrl, let link = URL(string: url) {
                     Link(destination: link) {
@@ -199,7 +196,7 @@ struct AuditEventRow: View {
                     }
                     .accessibilityLabel("View transaction on explorer")
                 } else if let txHash = event.txHash, !txHash.isEmpty {
-                    labeledAddress("tx", txHash)
+                    labeledWallet("tx", txHash)
                 }
             }
         }
@@ -217,13 +214,27 @@ struct AuditEventRow: View {
         }
     }
 
-    private func labeledAddress(_ label: String, _ value: String) -> some View {
+    private func labeledWallet(_ label: String, _ value: String) -> some View {
         HStack(spacing: 6) {
             Text(label)
                 .font(MCTypography.caption)
                 .foregroundStyle(.secondary)
             AddressMono(address: value)
         }
+    }
+
+    private func labeledRecord(_ value: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Text("record")
+                .font(MCTypography.caption)
+                .foregroundStyle(.secondary)
+            Text(value)
+                .font(MCTypography.addressMono)
+                .foregroundStyle(.secondary)
+                .textSelection(.enabled)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("record \(value)")
     }
 }
 

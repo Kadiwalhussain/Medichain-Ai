@@ -133,4 +133,66 @@ final class DomainTests: XCTestCase {
         XCTAssertEqual(GrantScope.vault.title, "Vault")
         XCTAssertEqual(PermissionScopeID.allRecords, "ALL_RECORDS")
     }
+
+    func testAuditFromToUsesLocalCalendarDay() {
+        var plusFive = Calendar(identifier: .gregorian)
+        plusFive.timeZone = TimeZone(secondsFromGMT: 5 * 3600)!
+        let localMidnight = plusFive.date(from: DateComponents(year: 2026, month: 8, day: 18))!
+        XCTAssertEqual(MCFormat.yyyyMMdd(localMidnight, calendar: plusFive), "2026-08-18")
+        let filter = AuditFilter.make(from: localMidnight, to: localMidnight, calendar: plusFive)
+        XCTAssertEqual(filter.from, "2026-08-18")
+        XCTAssertEqual(filter.to, "2026-08-18")
+
+        var utc = Calendar(identifier: .gregorian)
+        utc.timeZone = TimeZone(secondsFromGMT: 0)!
+        XCTAssertEqual(MCFormat.yyyyMMdd(localMidnight, calendar: utc), "2026-08-17")
+    }
+
+    func testRevokeRecordIdDoesNotWidenScopedGrant() {
+        let now = Date()
+        let vault = PermissionGrantDTO(
+            id: "g1",
+            providerWallet: "0x2222222222222222222222222222222222222221",
+            providerName: "Hassan",
+            providerEmail: nil,
+            recordId: PermissionScopeID.allRecords,
+            recordTitle: "All records (vault-wide)",
+            scope: .vault,
+            active: true,
+            meta: nil,
+            txHash: nil,
+            createdAt: now
+        )
+        XCTAssertEqual(vault.revokeRecordId, PermissionScopeID.allRecords)
+
+        let scoped = PermissionGrantDTO(
+            id: "g2",
+            providerWallet: "0x2222222222222222222222222222222222222222",
+            providerName: "Fatima",
+            providerEmail: nil,
+            recordId: FixtureIDs.hba1c,
+            recordTitle: "HbA1c",
+            scope: .record,
+            active: true,
+            meta: nil,
+            txHash: nil,
+            createdAt: now
+        )
+        XCTAssertEqual(scoped.revokeRecordId, FixtureIDs.hba1c)
+
+        let missing = PermissionGrantDTO(
+            id: "g3",
+            providerWallet: "0x2222222222222222222222222222222222222222",
+            providerName: "Fatima",
+            providerEmail: nil,
+            recordId: nil,
+            recordTitle: nil,
+            scope: .record,
+            active: true,
+            meta: nil,
+            txHash: nil,
+            createdAt: now
+        )
+        XCTAssertNil(missing.revokeRecordId)
+    }
 }
