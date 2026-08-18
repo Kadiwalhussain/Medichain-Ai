@@ -43,6 +43,8 @@
 	<string>$(MEDICHAIN_ALLOW_LOCALHOST)</string>
 	<key>MEDICHAIN_API_BACKEND</key>
 	<string>$(MEDICHAIN_API_BACKEND)</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>MediChain AI lets you pick a medical photo to encrypt on this iPhone before upload. The original never leaves the device unencrypted.</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsLocalNetworking</key>

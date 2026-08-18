@@ -1,15 +1,17 @@
 import SwiftUI
 
 struct PatientShellView: View {
+    @Environment(AppEnvironment.self) private var environment
+
     var body: some View {
         TabView {
             NavigationStack {
-                PatientOverviewPlaceholderView()
+                OverviewView()
             }
             .tabItem { Label("Overview", systemImage: "square.grid.2x2") }
 
             NavigationStack {
-                PatientRecordsPlaceholderView()
+                RecordsView()
             }
             .tabItem { Label("Records", systemImage: "doc.on.doc") }
 
@@ -28,70 +30,9 @@ struct PatientShellView: View {
             }
             .tabItem { Label("More", systemImage: "ellipsis.circle") }
         }
-    }
-}
-
-struct PatientOverviewPlaceholderView: View {
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                MCSectionHeader(
-                    eyebrow: "Patient",
-                    title: "Overview",
-                    subtitle: "Summary cards fill in after you sign in. Health sparkline stays bundled and labeled Demo trends."
-                )
-                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
-                    summaryCard("Records", "—", "square.stack.3d.up")
-                    summaryCard("Permissions", "—", "key")
-                    summaryCard("AI insight", "—", "brain.head.profile")
-                    summaryCard("Emergency", "Off", "light.beacon.max")
-                }
-                MCCard {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Demo trends")
-                            .font(MCTypography.headline)
-                        Text("Bundled mockHealthTrends. Not clinical device data.")
-                            .font(MCTypography.footnote)
-                            .foregroundStyle(.secondary)
-                        MCSkeleton(height: 96, cornerRadius: 12)
-                    }
-                }
-                MCEmptyState(
-                    title: "No activity yet",
-                    message: "Audit events appear here after you link a wallet. Without a wallet this feed stays empty.",
-                    systemImage: "clock.arrow.circlepath"
-                )
-            }
-            .padding(20)
+        .safeAreaInset(edge: .top, spacing: 0) {
+            OfflineBanner(isOnline: environment.path.isSatisfied, cachedAt: nil)
         }
-        .background(MCScreenBackground())
-        .navigationTitle("Overview")
-        .navigationBarTitleDisplayMode(.large)
-        .toolbar { AppearanceMenu() }
-    }
-
-    private func summaryCard(_ title: String, _ value: String, _ icon: String) -> some View {
-        MCCard {
-            VStack(alignment: .leading, spacing: 8) {
-                Image(systemName: icon)
-                    .foregroundStyle(MCPalette.primaryLight)
-                Text(value)
-                    .font(MCTypography.title2)
-                Text(title)
-                    .font(MCTypography.caption)
-                    .foregroundStyle(.secondary)
-            }
-        }
-    }
-}
-
-struct PatientRecordsPlaceholderView: View {
-    var body: some View {
-        MCPlaceholderScreen(
-            title: "My Records",
-            message: "Upload, decrypt, and the secure viewer will live here. Files are encrypted on this iPhone before upload.",
-            systemImage: "lock.doc"
-        )
     }
 }
 

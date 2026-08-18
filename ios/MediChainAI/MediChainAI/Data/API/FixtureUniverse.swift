@@ -537,14 +537,7 @@ struct SeedRecord: Decodable {
     }
 }
 
-struct EncryptedEnvelope: Codable {
-    var v: Int
-    var alg: String
-    var iv: String
-    var ciphertext: String
-    var mimeType: String
-    var fileName: String
-}
+typealias EncryptedEnvelope = EncryptedPayload
 
 struct SeedInsight: Decodable {
     var id: String

@@ -42,6 +42,18 @@ enum APIError: Error, Equatable, Sendable, LocalizedError {
         return false
     }
 
+    var isAccessDenied: Bool {
+        if case .forbidden = self { return true }
+        return false
+    }
+
+    /// GET /api/audit (and some other routes) return 400 `{ error: "No wallet linked" }`.
+    var isMissingWallet: Bool {
+        guard case .badRequest(let message) = self else { return false }
+        let text = (message ?? "").lowercased()
+        return text.contains("wallet")
+    }
+
     static func from(status: Int, body: APIErrorBody?) -> APIError {
         let message = body?.userMessage
         switch status {

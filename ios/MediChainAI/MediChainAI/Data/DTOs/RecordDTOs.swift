@@ -101,3 +101,28 @@ struct IPFSUploadResponse: Decodable, Equatable, Sendable {
     var provider: String
     var pinataConfigured: Bool
 }
+
+extension MedicalRecordDTO {
+    var asDomain: MedicalRecord {
+        MedicalRecord(
+            id: id,
+            title: title,
+            type: type,
+            date: createdAt,
+            facility: facility ?? "Patient vault",
+            provider: provider,
+            summary: summary,
+            status: status,
+            fileName: fileName,
+            fileSize: fileSize,
+            mimeType: mimeType,
+            ipfsCid: ipfsCid,
+            ipfsCidHash: ipfsCidHash,
+            onChainRecordId: onChainRecordId,
+            patientWallet: patientWallet,
+            txHash: txHash,
+            chainId: chainId,
+            gatewayUrl: "/api/ipfs/\(ipfsCid)"
+        )
+    }
+}

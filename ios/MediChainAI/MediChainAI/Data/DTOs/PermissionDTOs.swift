@@ -6,7 +6,7 @@ enum GrantScope: String, Codable, Sendable, Equatable {
     case emergency
 }
 
-struct PermissionGrantDTO: Decodable, Equatable, Sendable, Identifiable {
+struct PermissionGrantDTO: Codable, Equatable, Sendable, Identifiable {
     var id: String
     var providerWallet: String
     var providerName: String?
@@ -20,21 +20,21 @@ struct PermissionGrantDTO: Decodable, Equatable, Sendable, Identifiable {
     var createdAt: Date
 }
 
-struct PermissionDoctorDTO: Decodable, Equatable, Sendable, Identifiable {
+struct PermissionDoctorDTO: Codable, Equatable, Sendable, Identifiable {
     var id: String
     var name: String
     var email: String
     var walletAddress: String?
 }
 
-struct PermissionRecordDTO: Decodable, Equatable, Sendable, Identifiable {
+struct PermissionRecordDTO: Codable, Equatable, Sendable, Identifiable {
     var id: String
     var title: String
     var type: String
     var onChainRecordId: String
 }
 
-struct PermissionsResponse: Decodable, Equatable, Sendable {
+struct PermissionsResponse: Codable, Equatable, Sendable {
     var grants: [PermissionGrantDTO]
     var doctors: [PermissionDoctorDTO]
     var records: [PermissionRecordDTO]

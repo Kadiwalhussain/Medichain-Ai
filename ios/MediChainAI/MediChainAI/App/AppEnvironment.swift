@@ -22,6 +22,10 @@ final class AppEnvironment {
     var previewRole: Role
     var session: SessionStore
     var api: any MediChainAPI
+    var crypto: RecordCrypto
+    var cache: MetadataStore
+    var clock: any Clock
+    var path: PathMonitor
     var isRestoringSession = false
 
     private var didRestore = false
@@ -31,7 +35,11 @@ final class AppEnvironment {
         config: AppConfig = .fromBundle(),
         route: AppRoute = .welcome,
         previewRole: Role = .patient,
-        session: SessionStore = SessionStore()
+        session: SessionStore = SessionStore(),
+        crypto: RecordCrypto = RecordCrypto(),
+        cache: MetadataStore? = nil,
+        clock: any Clock = SystemClock(),
+        path: PathMonitor? = nil
     ) {
         var resolved = config
         #if DEBUG
@@ -44,6 +52,10 @@ final class AppEnvironment {
         self.route = route
         self.previewRole = previewRole
         self.session = session
+        self.crypto = crypto
+        self.clock = clock
+        self.cache = cache ?? MetadataStore(clock: clock)
+        self.path = path ?? PathMonitor()
         self.api = FixtureAPIClient()
         unauthorizedRelay.handler = { [weak self] token in
             self?.handleUnauthorized(forToken: token)
@@ -105,7 +117,9 @@ final class AppEnvironment {
     }
 
     func signOut() {
+        let ownerId = session.user?.id
         session.clear()
+        cache.wipe(ownerUserId: ownerId)
         previewRole = .patient
         restorePersistedBackend()
         route = .welcome
@@ -115,7 +129,9 @@ final class AppEnvironment {
         if let sentToken, session.tokenBox.current() != sentToken {
             return
         }
+        let ownerId = session.user?.id
         session.clear()
+        cache.wipe(ownerUserId: ownerId)
         if route != .welcome {
             route = .auth(.login)
         }
