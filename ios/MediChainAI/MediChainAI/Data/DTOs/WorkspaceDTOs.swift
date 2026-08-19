@@ -1,13 +1,13 @@
 import Foundation
 
-struct DoctorWorkspaceDTO: Decodable, Equatable, Sendable {
+struct DoctorWorkspaceDTO: Codable, Equatable, Sendable {
     var doctor: DoctorInfo
     var patients: [ProviderPatientDTO]
     var stats: DoctorStats
     var recentActivity: [WorkspaceActivity]
 }
 
-struct DoctorInfo: Decodable, Equatable, Sendable {
+struct DoctorInfo: Codable, Equatable, Sendable {
     var id: String
     var name: String?
     var email: String?
@@ -15,7 +15,7 @@ struct DoctorInfo: Decodable, Equatable, Sendable {
     var specialty: String
 }
 
-struct DoctorStats: Decodable, Equatable, Sendable {
+struct DoctorStats: Codable, Equatable, Sendable {
     var sharedPatients: Int
     var activeGrants: Int
     var emergencyClaims: Int
@@ -23,7 +23,7 @@ struct DoctorStats: Decodable, Equatable, Sendable {
     var pendingReviews: Int
 }
 
-struct ProviderPatientDTO: Decodable, Equatable, Sendable, Identifiable {
+struct ProviderPatientDTO: Codable, Equatable, Sendable, Identifiable {
     var id: String
     var name: String
     var email: String
@@ -36,7 +36,7 @@ struct ProviderPatientDTO: Decodable, Equatable, Sendable, Identifiable {
     var lastActivityAt: Date?
 }
 
-struct ProviderGrantDTO: Decodable, Equatable, Sendable {
+struct ProviderGrantDTO: Codable, Equatable, Sendable {
     var recordId: String?
     var meta: String?
     var createdAt: Date
@@ -44,7 +44,7 @@ struct ProviderGrantDTO: Decodable, Equatable, Sendable {
     var scope: GrantScope
 }
 
-struct ProviderRecordDTO: Decodable, Equatable, Sendable, Identifiable {
+struct ProviderRecordDTO: Codable, Equatable, Sendable, Identifiable {
     var id: String
     var title: String
     var type: String
@@ -54,7 +54,7 @@ struct ProviderRecordDTO: Decodable, Equatable, Sendable, Identifiable {
     var status: String
 }
 
-struct ProviderInsightDTO: Decodable, Equatable, Sendable, Identifiable {
+struct ProviderInsightDTO: Codable, Equatable, Sendable, Identifiable {
     var id: String
     var recordTitle: String
     var summary: String
@@ -63,14 +63,14 @@ struct ProviderInsightDTO: Decodable, Equatable, Sendable, Identifiable {
     var createdAt: Date
 }
 
-struct ProviderEmergencyClaim: Decodable, Equatable, Sendable {
+struct ProviderEmergencyClaim: Codable, Equatable, Sendable {
     var id: String
     var expiresAt: Date
     var durationSeconds: Int
     var active: Bool
 }
 
-struct WorkspaceActivity: Decodable, Equatable, Sendable, Identifiable {
+struct WorkspaceActivity: Codable, Equatable, Sendable, Identifiable {
     var id: String
     var title: String
     var type: String
