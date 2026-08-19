@@ -42,6 +42,14 @@ struct AppConfig: Equatable, Sendable {
         #endif
     }
 
+    /// Client-side HTTP gate. ATS exceptions still live in Info-Debug.plist
+    /// (`NSAllowsLocalNetworking` + localhost / 127.0.0.1). Release has no ATS exceptions.
+    static func cleartextRejection(for url: URL, allowLocalhost: Bool) -> String? {
+        guard url.scheme?.lowercased() == "http" else { return nil }
+        guard !allowLocalhost else { return nil }
+        return "Cleartext HTTP is not allowed. Use HTTPS, or set MEDICHAIN_ALLOW_LOCALHOST=YES in Debug."
+    }
+
     static func fromBundle(_ bundle: Bundle = .main) -> AppConfig {
         let fallback = bundleFallback
         let info = bundle.infoDictionary ?? [:]

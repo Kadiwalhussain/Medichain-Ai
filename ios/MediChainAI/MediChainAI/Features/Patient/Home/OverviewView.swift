@@ -8,6 +8,13 @@ struct OverviewView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 header
+                if let errorMessage = model.errorMessage {
+                    MCErrorBanner(
+                        message: errorMessage,
+                        retryTitle: "Try again",
+                        retry: { Task { await model.load(environment) } }
+                    )
+                }
                 if model.isLoading && model.recordCount == 0 && model.events.isEmpty {
                     skeletons
                 } else {
@@ -53,7 +60,7 @@ struct OverviewView: View {
             MCSkeleton(height: 180, cornerRadius: 16)
             MCSkeleton(height: 160, cornerRadius: 16)
         }
-        .accessibilityLabel("Loading overview")
+        .loadingAccessibility("Loading overview")
     }
 
     private var cards: some View {
@@ -139,13 +146,7 @@ struct OverviewView: View {
                     }
                     .accessibilityLabel("See all activity")
                 }
-                if let errorMessage = model.errorMessage, model.events.isEmpty, !model.auditNeedsWallet {
-                    MCErrorBanner(
-                        message: errorMessage,
-                        retryTitle: "Try again",
-                        retry: { Task { await model.load(environment) } }
-                    )
-                } else if model.auditNeedsWallet {
+                if model.auditNeedsWallet {
                     MCEmptyState(
                         title: "No activity yet",
                         message: "Link a wallet to see audit activity",

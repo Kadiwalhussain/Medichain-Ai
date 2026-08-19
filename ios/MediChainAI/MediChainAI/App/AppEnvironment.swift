@@ -27,6 +27,7 @@ final class AppEnvironment {
     var clock: any Clock
     var path: PathMonitor
     var isRestoringSession = false
+    var demoError: String?
 
     private var didRestore = false
     private let unauthorizedRelay = UnauthorizedRelay()
@@ -93,12 +94,13 @@ final class AppEnvironment {
     }
 
     func enterDemo(role: Role) {
-        applyBackend(.fixture, persist: false)
-        previewRole = role
-        Task { await signInDemo(role: role) }
+        Task { await enterDemoAndWait(role: role) }
     }
 
-    private func signInDemo(role: Role) async {
+    func enterDemoAndWait(role: Role) async {
+        demoError = nil
+        applyBackend(.fixture, persist: false)
+        previewRole = role
         let email: String
         switch role {
         case .patient: email = "patient@demo.medichain"
@@ -109,6 +111,7 @@ final class AppEnvironment {
             let session = try await api.login(email: email, password: AuthValidation.demoPassword)
             applyAuthenticated(session)
         } catch {
+            demoError = error.medichainDisplay
             route = .welcome
         }
     }
@@ -195,6 +198,7 @@ final class AppEnvironment {
         let http = HTTPClient(
             baseURL: config.apiBaseURL,
             clientHeader: config.clientVersionHeader,
+            allowLocalhost: config.allowLocalhost,
             tokenProvider: { [tokenBox = session.tokenBox] in tokenBox.current() },
             onUnauthorized: { [relay = unauthorizedRelay] token in relay.fire(forToken: token) }
         )

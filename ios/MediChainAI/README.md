@@ -28,7 +28,7 @@ xcodegen generate
 xcodebuild -scheme MediChainAI -destination 'platform=iOS Simulator,name=iPhone 16,OS=18.5' test
 ```
 
-Physical-device dogfood cannot use Simulator `localhost`. Point `MEDICHAIN_API_BASE_URL` at the Mac LAN IP (`http://192.168.x.x:3000`) with `MEDICHAIN_ALLOW_LOCALHOST=YES`, or a staging HTTPS origin.
+Physical-device dogfood cannot use Simulator `localhost`. Point `MEDICHAIN_API_BASE_URL` at the Mac LAN IP (`http://192.168.x.x:3000`) or a staging HTTPS origin. LAN HTTP is allowed only in **Debug** because `Info-Debug.plist` sets `NSAllowsLocalNetworking`.
 
 ## Try demo (no Node)
 
@@ -64,15 +64,17 @@ Defined in `MediChainAI/App/Config/Debug.xcconfig` and `Release.xcconfig`, copie
 | --- | --- | --- | --- |
 | `MEDICHAIN_API_BASE_URL` | `http://127.0.0.1:3000` | `https://medichain.ai` | Next/Mongo origin |
 | `MEDICHAIN_PUBLIC_ORIGIN` | `http://127.0.0.1:3000` | `https://medichain.ai` | Emergency QR `{origin}/emergency/{token}` |
-| `MEDICHAIN_ALLOW_LOCALHOST` | `YES` | `NO` | ATS exception for `127.0.0.1` / `localhost` only |
+| `MEDICHAIN_ALLOW_LOCALHOST` | `YES` | `NO` | Client-side HTTP gate (see below) |
 | `MEDICHAIN_API_BACKEND` | `fixture` | `next` | Default adapter |
+
+ATS is **plist**, not the xcconfig key: Debug `Info-Debug.plist` sets `NSAllowsLocalNetworking` plus exception domains for `localhost` / `127.0.0.1`. Release `Info.plist` has no ATS exceptions (HTTPS only). `MEDICHAIN_ALLOW_LOCALHOST` is the **client** switch: `HTTPClient` rejects `http://` unless the flag is `YES`. Flipping the key to `NO` in Debug blocks cleartext even though the Debug ATS exceptions remain.
 
 Release forbids cleartext. Fixture QR display origin is `https://demo.medichain.local`. Hybrid `chainId` is Polygon Amoy `80002`.
 
 ## Accessibility & states
 
 - Dynamic Type through **extra-extra-extra-large** (capped at `.xxxLarge`).
-- Reduce Motion skips mesh orbit, landing count-up, and route snappy animation.
+- Reduce Motion skips mesh orbit, landing count-up, chain ticker, hero ACTIVE pulse, and route snappy animation.
 - VoiceOver labels on decrypt, emergency QR, AI disclaimer, Try demo, sign out.
 - Empty / error / loading pass with `MCSkeleton`, empty illustrations, and codes `MC-401`, `MC-403-ACCESS`, `MC-IPFS` (plus `MC-SSE` on chat).
 

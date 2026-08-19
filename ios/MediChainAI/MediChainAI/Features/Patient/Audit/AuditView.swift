@@ -142,7 +142,7 @@ struct AuditView: View {
                     MCSkeleton(height: 88, cornerRadius: 12)
                 }
             }
-            .accessibilityLabel("Loading audit log")
+            .loadingAccessibility("Loading audit log")
         } else if model.needsWallet {
             MCEmptyState(
                 title: "Link a wallet",

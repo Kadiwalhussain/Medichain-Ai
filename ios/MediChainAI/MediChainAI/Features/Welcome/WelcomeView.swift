@@ -130,6 +130,9 @@ struct WelcomeView: View {
                     hero
                     WelcomeHeroArt()
                     trust
+                    if let demoError = environment.demoError {
+                        MCErrorBanner(message: demoError)
+                    }
                     actions
                     WelcomeHonestyCard()
                     demoHint

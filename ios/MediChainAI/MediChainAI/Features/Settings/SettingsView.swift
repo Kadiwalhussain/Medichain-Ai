@@ -21,7 +21,7 @@ struct SettingsView: View {
             } header: {
                 Text("Appearance")
             } footer: {
-                Text("Type sizes follow Dynamic Type through extra-extra-extra-large. Reduce Motion skips mesh and count-up.")
+                Text("Type sizes follow Dynamic Type through extra-extra-extra-large. Reduce Motion skips mesh orbit, landing count-up, chain ticker, hero pulse, and route animation.")
             }
 
             Section("Wallet") {

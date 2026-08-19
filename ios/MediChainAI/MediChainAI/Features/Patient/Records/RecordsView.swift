@@ -143,13 +143,13 @@ struct RecordsView: View {
 
     @ViewBuilder
     private var content: some View {
-        if model.isLoading {
+        if model.isLoading, model.records.isEmpty {
             VStack(spacing: 10) {
                 ForEach(0..<5, id: \.self) { _ in
                     MCSkeleton(height: 88, cornerRadius: 12)
                 }
             }
-            .accessibilityLabel("Loading records")
+            .loadingAccessibility("Loading records")
         } else if let errorMessage = model.errorMessage, model.records.isEmpty {
             MCErrorBanner(
                 message: errorMessage,

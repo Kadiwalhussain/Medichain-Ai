@@ -33,9 +33,7 @@ final class OverviewViewModel {
             if let ownerId { environment.cache.saveRecords(list, ownerUserId: ownerId) }
             latest = environment.clock.now
         } catch {
-            if recordCount == 0 {
-                errorMessage = error.medichainDisplay
-            }
+            note(error)
         }
 
         do {
@@ -46,19 +44,27 @@ final class OverviewViewModel {
         } catch {
             if (error as? APIError)?.isMissingWallet == true {
                 activeGrants = 0
+            } else {
+                note(error)
             }
         }
 
-        if let list = try? await environment.api.listInsights() {
+        do {
+            let list = try await environment.api.listInsights()
             lastInsight = list.first.map { MCFormat.truncate($0.summary) }
             if let ownerId { environment.cache.saveInsights(list, ownerUserId: ownerId) }
             latest = environment.clock.now
+        } catch {
+            note(error)
         }
 
-        if let response = try? await environment.api.getCriticalInfo() {
+        do {
+            let response = try await environment.api.getCriticalInfo()
             emergencyActive = response.info?.published == true
             if let ownerId { environment.cache.saveEmergency(published: emergencyActive, ownerUserId: ownerId) }
             latest = environment.clock.now
+        } catch {
+            note(error)
         }
 
         do {
@@ -71,6 +77,8 @@ final class OverviewViewModel {
             if (error as? APIError)?.isMissingWallet == true {
                 events = []
                 auditNeedsWallet = true
+            } else {
+                note(error)
             }
         }
 
@@ -111,6 +119,12 @@ final class OverviewViewModel {
         }
         cachedAt = stamp
         isStale = stale
+    }
+
+    private func note(_ error: Error) {
+        if errorMessage == nil {
+            errorMessage = error.medichainDisplay
+        }
     }
 
     private func minDate(_ lhs: Date?, _ rhs: Date) -> Date {

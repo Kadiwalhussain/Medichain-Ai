@@ -43,10 +43,14 @@ final class AccessibilityTests: XCTestCase {
             .appendingPathComponent("MediChainAI/Features/Hospital")
         XCTAssertTrue(FileManager.default.fileExists(atPath: hospitalDir.path), hospitalDir.path)
 
-        let files = try FileManager.default.contentsOfDirectory(
+        guard let enumerator = FileManager.default.enumerator(
             at: hospitalDir,
-            includingPropertiesForKeys: nil
-        ).filter { $0.pathExtension == "swift" }
+            includingPropertiesForKeys: nil,
+            options: [.skipsHiddenFiles]
+        ) else {
+            return XCTFail("Could not enumerate \(hospitalDir.path)")
+        }
+        let files = enumerator.compactMap { $0 as? URL }.filter { $0.pathExtension == "swift" }
         XCTAssertFalse(files.isEmpty)
 
         let forbidden = [

@@ -58,13 +58,13 @@ struct InsightsView: View {
 
     @ViewBuilder
     private var content: some View {
-        if model.isLoading {
+        if model.isLoading, model.insights.isEmpty {
             VStack(spacing: 10) {
                 ForEach(0..<4, id: \.self) { _ in
                     MCSkeleton(height: 92, cornerRadius: 12)
                 }
             }
-            .accessibilityLabel("Loading insights")
+            .loadingAccessibility("Loading insights")
         } else if let errorMessage = model.errorMessage, model.insights.isEmpty {
             MCErrorBanner(
                 message: errorMessage,

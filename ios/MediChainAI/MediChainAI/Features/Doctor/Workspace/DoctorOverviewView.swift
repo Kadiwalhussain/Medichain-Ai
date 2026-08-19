@@ -128,6 +128,7 @@ struct DoctorOverviewView: View {
                 MCSkeleton(height: 88, cornerRadius: 12)
             }
         }
+        .loadingAccessibility("Loading workspace")
     }
 
     @ViewBuilder

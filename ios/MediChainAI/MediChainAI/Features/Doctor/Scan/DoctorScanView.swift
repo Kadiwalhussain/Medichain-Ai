@@ -74,7 +74,7 @@ final class DoctorScanViewModel {
         } catch {
             guard generation == lookupGeneration, decision?.token == token else { return }
             teaser = nil
-            self.error = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+            self.error = error.medichainDisplay
         }
     }
 
@@ -112,7 +112,7 @@ final class DoctorScanViewModel {
             )
             reveal = try await environment.api.revealEmergency(token: token, providerWallet: wallet)
         } catch {
-            self.error = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+            self.error = error.medichainDisplay
         }
     }
 

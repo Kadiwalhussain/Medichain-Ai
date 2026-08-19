@@ -21,6 +21,7 @@ struct MCEmptyState: View {
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            .accessibilityElement(children: .combine)
             if let actionTitle, let action {
                 MCButton(title: actionTitle, kind: .outline, isFullWidth: false, action: action)
             }
@@ -36,7 +37,7 @@ struct MCEmptyState: View {
             RoundedRectangle(cornerRadius: MCMetrics.radiusLg, style: .continuous)
                 .fill(accent.opacity(0.04))
         )
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .contain)
     }
 
     private var illustration: some View {
@@ -76,7 +77,7 @@ struct MCSkeleton: View {
                     pulse = true
                 }
             }
-            .accessibilityLabel("Loading")
+            .accessibilityHidden(true)
     }
 }
 

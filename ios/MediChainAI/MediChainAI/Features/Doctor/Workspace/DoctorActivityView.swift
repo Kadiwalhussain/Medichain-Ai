@@ -29,12 +29,13 @@ struct DoctorActivityView: View {
 
     @ViewBuilder
     private var content: some View {
-        if model.isLoading {
+        if model.isLoading, model.activity.isEmpty {
             VStack(spacing: 10) {
                 ForEach(0..<6, id: \.self) { _ in
                     MCSkeleton(height: 64, cornerRadius: 12)
                 }
             }
+            .loadingAccessibility("Loading activity")
         } else if let errorMessage = model.errorMessage, model.activity.isEmpty {
             MCErrorBanner(
                 message: errorMessage,

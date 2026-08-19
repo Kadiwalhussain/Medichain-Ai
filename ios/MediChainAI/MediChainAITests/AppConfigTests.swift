@@ -40,6 +40,21 @@ final class AppConfigTests: XCTestCase {
         XCTAssertEqual(config.backend, .next)
     }
 
+    func testCleartextRejectedUnlessAllowLocalhost() {
+        let httpLocal = URL(static: "http://127.0.0.1:3000")
+        let https = URL(static: "https://medichain.ai")
+        XCTAssertNil(AppConfig.cleartextRejection(for: https, allowLocalhost: false))
+        XCTAssertNil(AppConfig.cleartextRejection(for: httpLocal, allowLocalhost: true))
+        XCTAssertNotNil(AppConfig.cleartextRejection(for: httpLocal, allowLocalhost: false))
+        XCTAssertFalse(AppConfig.releaseDefaults.allowLocalhost)
+        XCTAssertNil(
+            AppConfig.cleartextRejection(
+                for: AppConfig.releaseDefaults.apiBaseURL,
+                allowLocalhost: AppConfig.releaseDefaults.allowLocalhost
+            )
+        )
+    }
+
     func testBundleFallbackMatchesCompilation() {
         let fallback = AppConfig.bundleFallback
         #if DEBUG

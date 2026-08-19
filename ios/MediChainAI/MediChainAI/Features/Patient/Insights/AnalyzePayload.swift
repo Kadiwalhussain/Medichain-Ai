@@ -213,18 +213,7 @@ enum InsightChatRules {
     }
 
     static func banner(thrown error: Error) -> String {
-        guard let api = error as? APIError else {
-            return (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
-        }
-        let message = api.errorDescription ?? "Something went wrong. Please try again."
-        switch api {
-        case .unauthorized:
-            return "MC-401 · \(message)"
-        case .forbidden:
-            return "MC-403-ACCESS · \(message)"
-        case .notFound, .badRequest, .conflict, .server, .decoding, .transport, .notConfigured, .notImplemented:
-            return message
-        }
+        error.medichainDisplay
     }
 }
 

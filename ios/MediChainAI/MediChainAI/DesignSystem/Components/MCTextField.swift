@@ -76,8 +76,7 @@ struct MCErrorBanner: View {
             RoundedRectangle(cornerRadius: MCMetrics.radius, style: .continuous)
                 .strokeBorder(Color(hex: 0xF43F5E).opacity(colorScheme == .dark ? 0.45 : 0.28), lineWidth: 1)
         }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(message)
+        .accessibilityElement(children: .contain)
     }
 
     private var foreground: Color {

@@ -104,12 +104,13 @@ struct PermissionsView: View {
 
     @ViewBuilder
     private var content: some View {
-        if model.isLoading {
+        if model.isLoading, model.grants.isEmpty {
             VStack(spacing: 10) {
                 ForEach(0..<4, id: \.self) { _ in
                     MCSkeleton(height: 88, cornerRadius: 12)
                 }
             }
+            .loadingAccessibility("Loading permissions")
         } else if model.needsWallet {
             MCEmptyState(
                 title: "Link a wallet",

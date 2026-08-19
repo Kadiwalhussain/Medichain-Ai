@@ -604,16 +604,19 @@ final class FixtureAPIClientTests: XCTestCase {
     }
 
     @MainActor
-    func testEnterDemoForcesFixtureBackendWithoutNode() {
+    func testEnterDemoForcesFixtureBackendWithoutNode() async {
         var config = AppConfig.debugDefaults
         config.backend = .next
         let environment = AppEnvironment(
             config: config,
             session: SessionStore(persisting: InMemorySessionStore())
         )
-        environment.enterDemo(role: .patient)
+        await environment.enterDemoAndWait(role: .patient)
         XCTAssertEqual(environment.config.backend, .fixture)
         XCTAssertTrue(environment.api is FixtureAPIClient)
+        XCTAssertEqual(environment.session.user?.email, "patient@demo.medichain")
+        XCTAssertEqual(environment.route, .roleShell(.patient))
+        XCTAssertNil(environment.demoError)
     }
 
     @MainActor
@@ -622,14 +625,10 @@ final class FixtureAPIClientTests: XCTestCase {
             config: .debugDefaults,
             session: SessionStore(persisting: InMemorySessionStore())
         )
-        environment.setBackend(.fixture)
-        let session = try await environment.api.login(
-            email: "patient@demo.medichain",
-            password: password
-        )
-        environment.applyAuthenticated(session)
+        await environment.enterDemoAndWait(role: .patient)
         XCTAssertEqual(environment.session.user?.email, "patient@demo.medichain")
         XCTAssertEqual(environment.route, .roleShell(.patient))
+        XCTAssertNil(environment.demoError)
     }
 
     private func signedIn(email: String) async throws -> (FixtureAPIClient, TokenBox) {

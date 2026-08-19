@@ -167,6 +167,7 @@ final class UploadRecordModel {
 struct UploadRecordView: View {
     var onUploaded: (MedicalRecordDTO) -> Void
     @Environment(AppEnvironment.self) private var environment
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dismiss) private var dismiss
     @State private var model = UploadRecordModel()
     @State private var showImporter = false
@@ -376,8 +377,8 @@ struct UploadRecordView: View {
 
     private var hybridNote: some View {
         Text("Offline chain mode: PatientRecords contract is unset — upload still encrypts and pins, then confirms hybrid with chainId \(environment.config.targetChainId).")
-            .font(.system(size: 11))
-            .foregroundStyle(Color(hex: 0x92400E))
+            .font(MCTypography.caption2)
+            .foregroundStyle(colorScheme == .dark ? Color(hex: 0xFCD34D) : Color(hex: 0x92400E))
             .padding(10)
             .background(Color(hex: 0xF59E0B).opacity(0.12), in: RoundedRectangle(cornerRadius: MCMetrics.radius, style: .continuous))
     }

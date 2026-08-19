@@ -32,7 +32,11 @@ struct HospitalAIOpsView: View {
             }
 
             if let briefError = model.briefError {
-                MCErrorBanner(message: briefError)
+                MCErrorBanner(
+                    message: briefError,
+                    retryTitle: "Try again",
+                    retry: { Task { await model.generateBrief(using: environment) } }
+                )
             }
 
             if model.isGeneratingBrief && model.brief == nil {

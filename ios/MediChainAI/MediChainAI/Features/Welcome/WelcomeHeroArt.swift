@@ -4,6 +4,8 @@ import SwiftUI
 struct WelcomeHeroArt: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ScaledMetric(relativeTo: .body) private var nodeDiameter: CGFloat = 36
+    @ScaledMetric(relativeTo: .caption) private var artHeight: CGFloat = 168
     @State private var pulse = false
 
     var body: some View {
@@ -59,7 +61,7 @@ struct WelcomeHeroArt: View {
                 connections
                 nodes
             }
-            .frame(height: 168)
+            .frame(height: artHeight)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 8)
             .background(
@@ -140,7 +142,7 @@ struct WelcomeHeroArt: View {
             Image(systemName: systemImage)
                 .font(.body.weight(.semibold))
                 .foregroundStyle(.white)
-                .frame(width: 36, height: 36)
+                .frame(width: nodeDiameter, height: nodeDiameter)
                 .background(
                     LinearGradient(
                         colors: [tint, tint.opacity(0.75)],
@@ -172,6 +174,7 @@ struct WelcomeHeroArt: View {
 struct WelcomeChainTicker: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ScaledMetric(relativeTo: .caption) private var rowHeight: CGFloat = 28
 
     private static let rows = [
         [
@@ -237,7 +240,7 @@ struct WelcomeChainTicker: View {
             .offset(x: -offset * 280)
             .padding(.vertical, 6)
         }
-        .frame(height: 28)
+        .frame(minHeight: rowHeight)
         .clipped()
     }
 

@@ -103,7 +103,7 @@ struct HospitalWorkspaceSkeleton: View {
             }
             .padding(20)
         }
-        .accessibilityLabel("Loading facility workspace")
+        .loadingAccessibility("Loading facility workspace")
     }
 }
 

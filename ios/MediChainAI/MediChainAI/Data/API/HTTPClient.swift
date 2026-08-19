@@ -3,6 +3,7 @@ import Foundation
 final class HTTPClient: Sendable {
     let baseURL: URL
     let clientHeader: String
+    let allowLocalhost: Bool
     let tokenProvider: @Sendable () -> String?
     let onUnauthorized: @Sendable (String?) -> Void
     private let session: URLSession
@@ -10,12 +11,14 @@ final class HTTPClient: Sendable {
     init(
         baseURL: URL,
         clientHeader: String,
+        allowLocalhost: Bool = false,
         tokenProvider: @escaping @Sendable () -> String?,
         onUnauthorized: @escaping @Sendable (String?) -> Void,
         session: URLSession? = nil
     ) {
         self.baseURL = baseURL
         self.clientHeader = clientHeader
+        self.allowLocalhost = allowLocalhost
         self.tokenProvider = tokenProvider
         self.onUnauthorized = onUnauthorized
         if let session {
@@ -219,6 +222,9 @@ final class HTTPClient: Sendable {
         }
         guard let url = components.url else {
             throw APIError.transport("Invalid URL")
+        }
+        if let blocked = AppConfig.cleartextRejection(for: url, allowLocalhost: allowLocalhost) {
+            throw APIError.transport(blocked)
         }
         var request = URLRequest(url: url, timeoutInterval: timeout)
         request.httpMethod = method

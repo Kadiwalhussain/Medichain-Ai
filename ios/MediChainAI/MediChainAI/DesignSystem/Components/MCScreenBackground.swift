@@ -158,12 +158,17 @@ struct MCCountUpText: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var shown: String?
+    @State private var animation: Task<Void, Never>?
 
     var body: some View {
         Text(shown ?? (reduceMotion ? value : seed))
             .onAppear { animateIfNeeded() }
+            .onDisappear { animation?.cancel() }
             .onChange(of: value) { _, _ in
                 shown = nil
+                animateIfNeeded()
+            }
+            .onChange(of: reduceMotion) { _, _ in
                 animateIfNeeded()
             }
     }
@@ -179,6 +184,7 @@ struct MCCountUpText: View {
     }
 
     private func animateIfNeeded() {
+        animation?.cancel()
         let (target, suffix) = parsed
         if reduceMotion || target == 0 {
             shown = value
@@ -186,13 +192,22 @@ struct MCCountUpText: View {
         }
         shown = seed
         let steps = min(max(target, 8), 24)
-        Task { @MainActor in
+        animation = Task { @MainActor in
             for step in 1...steps {
                 try? await Task.sleep(nanoseconds: UInt64((duration / Double(steps)) * 1_000_000_000))
+                guard !Task.isCancelled else { return }
                 let next = Int((Double(target) * Double(step) / Double(steps)).rounded())
                 shown = "\(next)\(suffix)"
             }
+            guard !Task.isCancelled else { return }
             shown = value
         }
+    }
+}
+
+extension View {
+    func loadingAccessibility(_ label: String) -> some View {
+        accessibilityElement(children: .ignore)
+            .accessibilityLabel(label)
     }
 }
