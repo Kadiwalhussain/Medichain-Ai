@@ -66,7 +66,7 @@ final class AppEnvironment {
     }
 
     func openWelcome() {
-        route = .welcome
+        setRoute(.welcome)
     }
 
     func abandonAuth() {
@@ -86,11 +86,11 @@ final class AppEnvironment {
     }
 
     func openAuth(_ mode: AuthPlaceholderMode) {
-        route = .auth(mode)
+        setRoute(.auth(mode))
     }
 
     func openWallet() {
-        route = .wallet
+        setRoute(.wallet)
     }
 
     func enterDemo(role: Role) {
@@ -117,7 +117,7 @@ final class AppEnvironment {
     }
 
     func openPreviewGallery() {
-        route = .previewGallery
+        setRoute(.previewGallery)
     }
 
     func signOut() {
@@ -127,7 +127,8 @@ final class AppEnvironment {
         DecryptScratch.sweep()
         previewRole = .patient
         restorePersistedBackend()
-        route = .welcome
+        demoError = nil
+        setRoute(.welcome)
     }
 
     func resetFixtureGraph() async {
@@ -146,25 +147,26 @@ final class AppEnvironment {
         cache.wipe(ownerUserId: ownerId)
         DecryptScratch.sweep()
         if route != .welcome {
-            route = .auth(.login)
+            setRoute(.auth(.login))
         }
     }
 
     func applyAuthenticated(_ auth: AuthSession) {
+        demoError = nil
         session.persist(auth)
         routeAfterSession()
     }
 
     func routeAfterSession() {
         guard let user = session.current?.user else {
-            route = .welcome
+            setRoute(.welcome)
             return
         }
         previewRole = user.role
         if let wallet = user.walletAddress, !wallet.isEmpty {
-            route = .roleShell(user.role)
+            setRoute(.roleShell(user.role))
         } else {
-            route = .wallet
+            setRoute(.wallet)
         }
     }
 
@@ -192,6 +194,14 @@ final class AppEnvironment {
             }
             applyAuthenticated(cached)
         }
+    }
+
+    /// Stale Try-demo banners must not survive Sign in / Sign out / a later Welcome return.
+    private func setRoute(_ next: AppRoute) {
+        if next != .welcome || route != .welcome {
+            demoError = nil
+        }
+        route = next
     }
 
     private func rebuildClient() {

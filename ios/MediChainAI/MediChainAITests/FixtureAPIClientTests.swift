@@ -631,6 +631,35 @@ final class FixtureAPIClientTests: XCTestCase {
         XCTAssertNil(environment.demoError)
     }
 
+    @MainActor
+    func testDemoErrorClearsWhenLeavingWelcome() async throws {
+        let environment = AppEnvironment(
+            config: .debugDefaults,
+            session: SessionStore(persisting: InMemorySessionStore())
+        )
+        environment.demoError = "MC-401 · Please sign in again."
+        environment.openAuth(.login)
+        XCTAssertNil(environment.demoError)
+
+        environment.demoError = "stale"
+        environment.openWelcome()
+        XCTAssertNil(environment.demoError)
+
+        environment.demoError = "stale"
+        environment.signOut()
+        XCTAssertNil(environment.demoError)
+        XCTAssertEqual(environment.route, .welcome)
+
+        environment.demoError = "stale"
+        let session = try await environment.api.login(
+            email: "patient@demo.medichain",
+            password: password
+        )
+        environment.applyAuthenticated(session)
+        XCTAssertNil(environment.demoError)
+        XCTAssertEqual(environment.route, .roleShell(.patient))
+    }
+
     private func signedIn(email: String) async throws -> (FixtureAPIClient, TokenBox) {
         let box = TokenBox()
         let client = FixtureAPIClient(tokenProvider: { box.current() })
