@@ -11,26 +11,19 @@ final class InsightDetailViewModel {
     var messages: [InsightChatMessage] = []
     var isStreaming = false
     var streamError: String?
+    var hasResolvedAnalysis: Bool
 
     let insightID: String
     private var streamTask: Task<Void, Never>?
 
-    init(insightID: String, preview: AiInsightListItem? = nil) {
-        self.insightID = insightID
-        if let preview {
-            insight = AiInsightDetail(
-                id: preview.id,
-                recordId: preview.recordId,
-                recordTitle: preview.recordTitle,
-                recordType: preview.recordType,
-                summary: preview.summary,
-                flaggedCount: preview.flaggedCount,
-                model: preview.model,
-                createdAt: preview.createdAt,
-                flaggedValues: [],
-                questionsForDoctor: [],
-                sourceExcerpt: nil
-            )
+    init(destination: InsightDestination) {
+        insightID = destination.item.id
+        if let analysis = destination.analysis {
+            insight = Self.detail(from: destination.item, analysis: analysis)
+            hasResolvedAnalysis = true
+        } else {
+            insight = Self.summaryOnly(destination.item)
+            hasResolvedAnalysis = false
         }
     }
 
@@ -50,24 +43,32 @@ final class InsightDetailViewModel {
     }
 
     func load(_ environment: AppEnvironment) async {
-        isLoading = insight == nil || insight?.flaggedValues.isEmpty == true
+        guard environment.path.isSatisfied else {
+            isLoading = false
+            if !hasResolvedAnalysis {
+                errorMessage = "Connect to load flagged values and questions."
+            }
+            return
+        }
+        isLoading = !hasResolvedAnalysis
         errorMessage = nil
         defer { isLoading = false }
         do {
             insight = try await environment.api.getInsight(id: insightID)
+            hasResolvedAnalysis = true
         } catch {
-            if insight == nil {
+            if !hasResolvedAnalysis {
                 errorMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
             }
         }
     }
 
     func send(_ environment: AppEnvironment) async {
-        let trimmed = question.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard InsightChatRules.isValidQuestion(trimmed) else {
-            streamError = "Ask at least \(InsightChatRules.minimumQuestionCount) characters."
+        if let message = InsightChatRules.validationMessage(question) {
+            streamError = message
             return
         }
+        let trimmed = InsightChatRules.trimmedQuestion(question)
         guard !isStreaming else { return }
         guard environment.session.user?.role == .patient else {
             streamError = "Follow-up chat is only available on insights you own."
@@ -94,7 +95,11 @@ final class InsightDetailViewModel {
         streamTask?.cancel()
         streamTask = nil
         isStreaming = false
-        if let index = messages.lastIndex(where: { $0.role == .assistant }) {
+        if let index = messages.lastIndex(where: { $0.role == .assistant && $0.isStreaming }) {
+            if messages[index].content.isEmpty {
+                messages[index].content = "Cancelled"
+            }
+            messages[index].isFailed = true
             messages[index].isStreaming = false
         }
     }
@@ -115,7 +120,7 @@ final class InsightDetailViewModel {
                 case .done:
                     return
                 case .failed(let message):
-                    streamError = InsightChatRules.banner(for: message)
+                    streamError = InsightChatRules.banner(sse: message)
                     return
                 }
             }
@@ -123,22 +128,52 @@ final class InsightDetailViewModel {
             if Task.isCancelled { return }
             let text = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
             _ = InsightChatSession.apply(.error(text), to: &messages, assistantID: assistantID)
-            streamError = InsightChatRules.banner(for: text)
+            streamError = InsightChatRules.banner(thrown: error)
         }
+    }
+
+    private static func summaryOnly(_ preview: AiInsightListItem) -> AiInsightDetail {
+        AiInsightDetail(
+            id: preview.id,
+            recordId: preview.recordId,
+            recordTitle: preview.recordTitle,
+            recordType: preview.recordType,
+            summary: preview.summary,
+            flaggedCount: preview.flaggedCount,
+            model: preview.model,
+            createdAt: preview.createdAt,
+            flaggedValues: [],
+            questionsForDoctor: [],
+            sourceExcerpt: nil
+        )
+    }
+
+    private static func detail(from preview: AiInsightListItem, analysis: ReportAnalysis) -> AiInsightDetail {
+        AiInsightDetail(
+            id: preview.id,
+            recordId: preview.recordId,
+            recordTitle: preview.recordTitle,
+            recordType: preview.recordType,
+            summary: analysis.summary,
+            flaggedCount: analysis.flaggedValues.count,
+            model: analysis.model,
+            createdAt: analysis.analyzedAt,
+            flaggedValues: analysis.flaggedValues,
+            questionsForDoctor: analysis.questionsForDoctor,
+            sourceExcerpt: nil
+        )
     }
 }
 
 struct InsightDetailView: View {
-    var insightID: String
-    var preview: AiInsightListItem?
+    var destination: InsightDestination
 
     @Environment(AppEnvironment.self) private var environment
     @State private var model: InsightDetailViewModel
 
-    init(insightID: String, preview: AiInsightListItem? = nil) {
-        self.insightID = insightID
-        self.preview = preview
-        _model = State(initialValue: InsightDetailViewModel(insightID: insightID, preview: preview))
+    init(destination: InsightDestination) {
+        self.destination = destination
+        _model = State(initialValue: InsightDetailViewModel(destination: destination))
     }
 
     var body: some View {
@@ -155,7 +190,10 @@ struct InsightDetailView: View {
                     AnalysisResultsView(
                         analysis: analysis,
                         recordTitle: model.insight?.recordTitle,
-                        recordType: model.insight?.recordType
+                        recordType: model.insight?.recordType,
+                        flagsResolved: model.hasResolvedAnalysis,
+                        flagsLoading: model.isLoading && !model.hasResolvedAnalysis,
+                        flagsError: model.hasResolvedAnalysis ? nil : model.errorMessage
                     )
                     chatCard
                 }
@@ -220,12 +258,21 @@ struct InsightDetailView: View {
                     RoundedRectangle(cornerRadius: MCMetrics.radius, style: .continuous)
                         .fill(.ultraThinMaterial)
                 )
+                .onChange(of: model.question) { _, newValue in
+                    if newValue.count > InsightChatRules.maximumQuestionCount {
+                        model.question = String(newValue.prefix(InsightChatRules.maximumQuestionCount))
+                    }
+                }
             Button {
-                Task { await model.send(environment) }
+                if model.isStreaming {
+                    model.cancelStream()
+                } else {
+                    Task { await model.send(environment) }
+                }
             } label: {
                 if model.isStreaming {
-                    ProgressView()
-                        .tint(.white)
+                    Image(systemName: "stop.circle.fill")
+                        .font(.system(size: 28))
                 } else {
                     Image(systemName: "arrow.up.circle.fill")
                         .font(.system(size: 28))
@@ -233,10 +280,10 @@ struct InsightDetailView: View {
             }
             .frame(width: 44, height: 44)
             .foregroundStyle(.white)
-            .background(MCPalette.primaryLight, in: Circle())
-            .disabled(!model.canSend || !environment.path.isSatisfied)
-            .opacity(model.canSend && environment.path.isSatisfied ? 1 : 0.45)
-            .accessibilityLabel("Send question")
+            .background(model.isStreaming ? Color(hex: 0xE11D48) : MCPalette.primaryLight, in: Circle())
+            .disabled(model.isStreaming ? false : (!model.canSend || !environment.path.isSatisfied))
+            .opacity(model.isStreaming || (model.canSend && environment.path.isSatisfied) ? 1 : 0.45)
+            .accessibilityLabel(model.isStreaming ? "Stop response" : "Send question")
         }
     }
 }

@@ -1,6 +1,13 @@
 import Foundation
 import Observation
 
+struct InsightDestination: Hashable, Identifiable, Sendable {
+    var item: AiInsightListItem
+    var analysis: ReportAnalysis?
+
+    var id: String { item.id }
+}
+
 @MainActor
 @Observable
 final class InsightsViewModel {
@@ -9,7 +16,8 @@ final class InsightsViewModel {
     var errorMessage: String?
     var cachedAt: Date?
     var showAnalyze = false
-    var pendingDetail: AiInsightListItem?
+    var selectedDestination: InsightDestination?
+    var queuedDestination: InsightDestination?
 
     func load(_ environment: AppEnvironment) async {
         let ownerId = environment.session.user?.id
@@ -38,13 +46,19 @@ final class InsightsViewModel {
         }
     }
 
-    func prepend(_ item: AiInsightListItem, environment: AppEnvironment) {
-        insights.removeAll { $0.id == item.id }
-        insights.insert(item, at: 0)
+    func queue(_ destination: InsightDestination, environment: AppEnvironment) {
+        insights.removeAll { $0.id == destination.item.id }
+        insights.insert(destination.item, at: 0)
         insights.sort { $0.createdAt > $1.createdAt }
         if let ownerId = environment.session.user?.id {
             environment.cache.saveInsights(insights, ownerUserId: ownerId)
         }
-        pendingDetail = item
+        queuedDestination = destination
+    }
+
+    func presentQueuedDestination() {
+        guard let queuedDestination else { return }
+        selectedDestination = queuedDestination
+        self.queuedDestination = nil
     }
 }

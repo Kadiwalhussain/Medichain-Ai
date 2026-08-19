@@ -5,6 +5,9 @@ struct AnalysisResultsView: View {
     var recordTitle: String?
     var recordType: String?
     var showsDisclaimer: Bool = true
+    var flagsResolved: Bool = true
+    var flagsLoading: Bool = false
+    var flagsError: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -56,13 +59,23 @@ struct AnalysisResultsView: View {
                 Text("Possible items to discuss — not a diagnosis")
                     .font(MCTypography.caption)
                     .foregroundStyle(.secondary)
-                if analysis.flaggedValues.isEmpty {
+                if flagsLoading {
+                    VStack(spacing: 8) {
+                        MCSkeleton(height: 72, cornerRadius: 12)
+                        MCSkeleton(height: 72, cornerRadius: 12)
+                    }
+                } else if !flagsResolved, let flagsError {
+                    MCErrorBanner(message: flagsError)
+                } else if !flagsResolved {
+                    MCSkeleton(height: 72, cornerRadius: 12)
+                } else if analysis.flaggedValues.isEmpty {
                     Text("No values were flagged from this analysis.")
                         .font(MCTypography.footnote)
                         .foregroundStyle(.secondary)
                 } else {
-                    ForEach(analysis.flaggedValues) { flag in
+                    ForEach(Array(analysis.flaggedValues.enumerated()), id: \.offset) { index, flag in
                         FlaggedValueRow(value: flag)
+                            .id(flag.identity(at: index))
                     }
                 }
             }
@@ -81,7 +94,15 @@ struct AnalysisResultsView: View {
                 Text("Suggested conversation starters — non-diagnostic")
                     .font(MCTypography.caption)
                     .foregroundStyle(.secondary)
-                if analysis.questionsForDoctor.isEmpty {
+                if flagsLoading || !flagsResolved {
+                    if flagsLoading {
+                        MCSkeleton(height: 56, cornerRadius: 12)
+                    } else if let flagsError {
+                        MCErrorBanner(message: flagsError)
+                    } else {
+                        MCSkeleton(height: 56, cornerRadius: 12)
+                    }
+                } else if analysis.questionsForDoctor.isEmpty {
                     Text("No suggested questions for this analysis.")
                         .font(MCTypography.footnote)
                         .foregroundStyle(.secondary)

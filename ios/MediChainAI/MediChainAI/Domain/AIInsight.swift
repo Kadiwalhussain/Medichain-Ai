@@ -26,6 +26,10 @@ struct FlaggedValue: Equatable, Hashable, Identifiable, Sendable, Codable {
     var explanation: String
 
     var id: String { name }
+
+    func identity(at index: Int) -> String {
+        "\(index)|\(name)|\(value)"
+    }
 }
 
 struct ReportAnalysis: Equatable, Hashable, Sendable, Codable {

@@ -13,6 +13,9 @@ enum AnalyzeInput {
     }
 
     static func classify(mimeType: String, data: Data, fileName: String = "") -> Classification {
+        if isExplicitlyUnsupported(mimeType: mimeType, fileName: fileName, data: data) {
+            return .unsupported
+        }
         let mime = normalizedMime(mimeType, fileName: fileName)
         if mime.hasPrefix("text/") || mime == "application/json" {
             guard let raw = String(data: data, encoding: .utf8) else { return .unsupported }
@@ -99,6 +102,36 @@ enum AnalyzeInput {
         }
     }
 
+    /// GIF / WebP / PDF must not be jpeg-transcoded. HEIC / camera stills may be.
+    static func shouldTranscodePhoto(mimeType: String, fileName: String = "", data: Data? = nil) -> Bool {
+        if isExplicitlyUnsupported(mimeType: mimeType, fileName: fileName, data: data) { return false }
+        let mime = normalizedMime(mimeType, fileName: fileName)
+        if mime.hasPrefix("text/") || mime == "application/json" { return false }
+        return true
+    }
+
+    static func isExplicitlyUnsupported(mimeType: String, fileName: String = "", data: Data? = nil) -> Bool {
+        let mime = normalizedMime(mimeType, fileName: fileName)
+        if mime == "application/pdf" || mime == "image/gif" || mime == "image/webp" {
+            return true
+        }
+        switch (fileName as NSString).pathExtension.lowercased() {
+        case "pdf", "gif", "webp": return true
+        default: break
+        }
+        if let data, looksLikeUnsupportedPayload(data) { return true }
+        return false
+    }
+
+    static func looksLikeUnsupportedPayload(_ data: Data) -> Bool {
+        if data.starts(with: [0x47, 0x49, 0x46]) { return true }
+        if data.starts(with: [0x25, 0x50, 0x44, 0x46]) { return true }
+        guard data.count >= 12 else { return false }
+        let header = Array(data.prefix(12))
+        return header.starts(with: [0x52, 0x49, 0x46, 0x46])
+            && header[8...11].elementsEqual([0x57, 0x45, 0x42, 0x50])
+    }
+
     static func previewSummary(_ text: String, limit: Int = 140) -> String {
         let stripped = text
             .replacingOccurrences(of: #"[#*_`>~\[\]]"#, with: "", options: .regularExpression)
@@ -152,14 +185,46 @@ enum AnalyzeInput {
 
 enum InsightChatRules {
     static let minimumQuestionCount = 3
+    static let maximumQuestionCount = 2000
     static let sseErrorCode = "MC-SSE"
 
-    static func isValidQuestion(_ raw: String) -> Bool {
-        raw.trimmingCharacters(in: .whitespacesAndNewlines).count >= minimumQuestionCount
+    static func trimmedQuestion(_ raw: String) -> String {
+        raw.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    static func banner(for error: String) -> String {
-        "\(sseErrorCode) · \(error)"
+    static func isValidQuestion(_ raw: String) -> Bool {
+        let count = trimmedQuestion(raw).count
+        return count >= minimumQuestionCount && count <= maximumQuestionCount
+    }
+
+    static func validationMessage(_ raw: String) -> String? {
+        let count = trimmedQuestion(raw).count
+        if count < minimumQuestionCount {
+            return "Ask at least \(minimumQuestionCount) characters."
+        }
+        if count > maximumQuestionCount {
+            return "Keep questions to \(maximumQuestionCount) characters."
+        }
+        return nil
+    }
+
+    static func banner(sse message: String) -> String {
+        "\(sseErrorCode) · \(message)"
+    }
+
+    static func banner(thrown error: Error) -> String {
+        guard let api = error as? APIError else {
+            return (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+        }
+        let message = api.errorDescription ?? "Something went wrong. Please try again."
+        switch api {
+        case .unauthorized:
+            return "MC-401 · \(message)"
+        case .forbidden:
+            return "MC-403-ACCESS · \(message)"
+        case .notFound, .badRequest, .conflict, .server, .decoding, .transport, .notConfigured, .notImplemented:
+            return message
+        }
     }
 }
 

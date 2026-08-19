@@ -18,7 +18,14 @@ final class AnalyzeReportViewModel {
     var photoItem: PhotosPickerItem?
 
     var canSubmit: Bool {
-        !isRunning && (hasText || hasImage)
+        guard !isRunning else { return false }
+        if case .unsupported = classification { return false }
+        return hasText || hasImage
+    }
+
+    var isUnsupported: Bool {
+        if case .unsupported = classification { return true }
+        return false
     }
 
     var hasText: Bool {
@@ -43,8 +50,11 @@ final class AnalyzeReportViewModel {
     }
 
     func applyTypedText() {
+        if case .unsupported = classification {
+            attachmentName = nil
+            unsupportedBanner = nil
+        }
         imagePreview = nil
-        attachmentName = nil
         classification = nil
         unsupportedBanner = nil
         if hasText {
@@ -92,7 +102,9 @@ final class AnalyzeReportViewModel {
             applyFile(data: data, mimeType: mimeType, fileName: fileName)
             return
         }
-        if let image = UIImage(data: data), let jpeg = image.jpegData(compressionQuality: 0.85) {
+        if AnalyzeInput.shouldTranscodePhoto(mimeType: mimeType, fileName: fileName, data: data),
+           let image = UIImage(data: data),
+           let jpeg = image.jpegData(compressionQuality: 0.85) {
             applyFile(data: jpeg, mimeType: "image/jpeg", fileName: fileName.hasSuffix(".jpg") ? fileName : "photo.jpg")
             return
         }
@@ -100,9 +112,7 @@ final class AnalyzeReportViewModel {
     }
 
     func clearAttachment() {
-        if case .image = classification {
-            classification = nil
-        }
+        classification = nil
         imagePreview = nil
         attachmentName = nil
         unsupportedBanner = nil
@@ -112,9 +122,17 @@ final class AnalyzeReportViewModel {
         }
     }
 
-    func submit(using environment: AppEnvironment) async -> AiInsightListItem? {
+    func cancelInFlight() {
+        isRunning = false
+    }
+
+    func submit(using environment: AppEnvironment) async -> InsightDestination? {
         guard environment.path.isSatisfied else {
             localError = "You're offline. Analysis is disabled until the path is satisfied."
+            return nil
+        }
+        if case .unsupported = classification {
+            unsupportedBanner = AnalyzeInput.unsupportedMessage
             return nil
         }
         let kind: AnalyzeInput.Classification
@@ -122,9 +140,6 @@ final class AnalyzeReportViewModel {
             kind = classification ?? .unsupported
         } else if hasText {
             kind = .text(text)
-        } else if case .unsupported = classification {
-            unsupportedBanner = AnalyzeInput.unsupportedMessage
-            return nil
         } else {
             localError = "Paste report text or choose a jpeg/png photo."
             return nil
@@ -150,11 +165,12 @@ final class AnalyzeReportViewModel {
             defer { isRunning = false }
             do {
                 let response = try await environment.api.analyzeReport(body)
+                try Task.checkCancellation()
                 guard let insightId = response.insightId else {
                     localError = "Analysis finished but was not saved."
                     return nil
                 }
-                return AiInsightListItem(
+                let item = AiInsightListItem(
                     id: insightId,
                     recordId: body.recordId ?? "",
                     recordTitle: body.title ?? "Medical report",
@@ -164,7 +180,11 @@ final class AnalyzeReportViewModel {
                     model: response.analysis.model,
                     createdAt: response.analysis.analyzedAt
                 )
+                return InsightDestination(item: item, analysis: response.analysis)
+            } catch is CancellationError {
+                return nil
             } catch {
+                if Task.isCancelled { return nil }
                 localError = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
                 return nil
             }
@@ -173,12 +193,13 @@ final class AnalyzeReportViewModel {
 }
 
 struct AnalyzeReportView: View {
-    var onSaved: (AiInsightListItem) -> Void
+    var onSaved: (InsightDestination) -> Void
 
     @Environment(AppEnvironment.self) private var environment
     @Environment(\.dismiss) private var dismiss
     @State private var model = AnalyzeReportViewModel()
     @State private var showImporter = false
+    @State private var analyzeTask: Task<Void, Never>?
 
     var body: some View {
         NavigationStack {
@@ -216,15 +237,19 @@ struct AnalyzeReportView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
-                        .disabled(model.isRunning)
+                    Button("Cancel") {
+                        analyzeTask?.cancel()
+                        model.cancelInFlight()
+                        dismiss()
+                    }
                 }
             }
             .safeAreaInset(edge: .bottom) {
                 MCButton(title: "Analyze", systemImage: "sparkles", isLoading: model.isRunning) {
-                    Task {
-                        if let item = await model.submit(using: environment) {
-                            onSaved(item)
+                    analyzeTask?.cancel()
+                    analyzeTask = Task {
+                        if let destination = await model.submit(using: environment) {
+                            onSaved(destination)
                             dismiss()
                         }
                     }
@@ -244,7 +269,10 @@ struct AnalyzeReportView: View {
                 Task { await loadPhoto(item) }
             }
         }
-        .interactiveDismissDisabled(model.isRunning)
+        .onDisappear {
+            analyzeTask?.cancel()
+            model.cancelInFlight()
+        }
     }
 
     private var picker: some View {
@@ -275,7 +303,11 @@ struct AnalyzeReportView: View {
             .buttonStyle(.plain)
             .disabled(model.isRunning)
 
-            PhotosPicker(selection: $model.photoItem, matching: .images, photoLibrary: .shared()) {
+            PhotosPicker(
+                selection: $model.photoItem,
+                matching: .any(of: [.images]),
+                photoLibrary: .shared()
+            ) {
                 Label("Choose from Photos", systemImage: "photo")
                     .font(MCTypography.footnote)
             }
@@ -376,13 +408,15 @@ struct AnalyzeReportView: View {
                 model.localError = "Could not read that photo."
                 return
             }
-            let name = item.itemIdentifier ?? "photo.jpg"
-            let mime = item.supportedContentTypes.first?.preferredMIMEType ?? "image/jpeg"
-            model.applyPhoto(
-                data: data,
-                mimeType: mime,
-                fileName: name.contains(".") ? name : "photo.jpg"
-            )
+            let type = item.supportedContentTypes.first
+            let mime = type?.preferredMIMEType ?? ""
+            let fileName: String
+            if let ext = type?.preferredFilenameExtension {
+                fileName = "photo.\(ext)"
+            } else {
+                fileName = "photo"
+            }
+            model.applyPhoto(data: data, mimeType: mime, fileName: fileName)
         } catch {
             model.localError = error.localizedDescription
         }

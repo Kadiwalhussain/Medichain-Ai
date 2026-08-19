@@ -32,13 +32,18 @@ struct InsightsView: View {
         .task(id: environment.path.isSatisfied) {
             await model.load(environment)
         }
-        .sheet(isPresented: $model.showAnalyze) {
-            AnalyzeReportView { item in
-                model.prepend(item, environment: environment)
+        .sheet(isPresented: $model.showAnalyze, onDismiss: {
+            model.presentQueuedDestination()
+        }) {
+            AnalyzeReportView { destination in
+                model.queue(destination, environment: environment)
             }
         }
-        .navigationDestination(item: $model.pendingDetail) { item in
-            InsightDetailView(insightID: item.id, preview: item)
+        .navigationDestination(for: InsightDestination.self) { destination in
+            InsightDetailView(destination: destination)
+        }
+        .navigationDestination(item: $model.selectedDestination) { destination in
+            InsightDetailView(destination: destination)
         }
     }
 
@@ -73,9 +78,7 @@ struct InsightsView: View {
         } else {
             LazyVStack(spacing: 10) {
                 ForEach(model.insights) { item in
-                    NavigationLink {
-                        InsightDetailView(insightID: item.id, preview: item)
-                    } label: {
+                    NavigationLink(value: InsightDestination(item: item)) {
                         InsightRow(item: item)
                     }
                     .buttonStyle(.plain)
