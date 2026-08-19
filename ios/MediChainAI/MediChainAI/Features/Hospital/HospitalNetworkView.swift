@@ -85,7 +85,8 @@ struct HospitalNetworkView: View {
     private func labeledValue(_ label: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(label.uppercased())
-                .font(.system(size: 10, weight: .semibold))
+                .font(MCTypography.caption2)
+                .fontWeight(.semibold)
                 .foregroundStyle(.secondary)
                 .tracking(0.5)
             Text(value)

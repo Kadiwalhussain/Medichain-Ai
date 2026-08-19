@@ -149,16 +149,29 @@ struct RecordsView: View {
                     MCSkeleton(height: 88, cornerRadius: 12)
                 }
             }
+            .accessibilityLabel("Loading records")
         } else if let errorMessage = model.errorMessage, model.records.isEmpty {
-            MCErrorBanner(message: errorMessage)
-        } else if model.filtered.isEmpty {
-            MCEmptyState(
-                title: "No records yet",
-                message: "Upload a file to encrypt it, pin the ciphertext to IPFS, and write the CID hash.",
-                systemImage: "lock.doc",
-                actionTitle: environment.path.isSatisfied ? "Upload record" : nil,
-                action: environment.path.isSatisfied ? { model.showUpload = true } : nil
+            MCErrorBanner(
+                message: errorMessage,
+                retryTitle: "Try again",
+                retry: { Task { await model.load(environment) } }
             )
+        } else if model.filtered.isEmpty {
+            if model.records.isEmpty {
+                MCEmptyState(
+                    title: "No records yet",
+                    message: "Upload a file to encrypt it, pin the ciphertext to IPFS, and write the CID hash.",
+                    systemImage: "lock.doc",
+                    actionTitle: environment.path.isSatisfied ? "Upload record" : nil,
+                    action: environment.path.isSatisfied ? { model.showUpload = true } : nil
+                )
+            } else {
+                MCEmptyState(
+                    title: "No matching records",
+                    message: "Clear search, type, or date filters to see the rest of your vault.",
+                    systemImage: "line.3.horizontal.decrease.circle"
+                )
+            }
         } else {
             LazyVStack(spacing: 10) {
                 ForEach(model.filtered) { record in

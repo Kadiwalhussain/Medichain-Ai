@@ -3,6 +3,7 @@ import SwiftUI
 struct RootView: View {
     @Environment(AppEnvironment.self) private var environment
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Group {
@@ -25,7 +26,7 @@ struct RootView: View {
             }
         }
         .tint(MCPalette.navTint(for: colorScheme))
-        .animation(.snappy(duration: 0.28), value: environment.route)
+        .animation(reduceMotion ? nil : .snappy(duration: 0.28), value: environment.route)
         .task {
             await environment.restoreSessionIfNeeded()
         }

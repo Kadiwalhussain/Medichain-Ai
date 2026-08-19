@@ -9,7 +9,11 @@ struct DoctorOverviewView: View {
             VStack(alignment: .leading, spacing: 16) {
                 header
                 if let errorMessage = model.errorMessage, model.workspace == nil {
-                    MCErrorBanner(message: errorMessage)
+                    MCErrorBanner(
+                        message: errorMessage,
+                        retryTitle: "Try again",
+                        retry: { Task { await model.load(environment) } }
+                    )
                 } else if model.isLoading {
                     skeletons
                 } else {
@@ -111,7 +115,7 @@ struct DoctorOverviewView: View {
                     .font(MCTypography.title2)
                     .fontWeight(.semibold)
                 Text(hint)
-                    .font(.system(size: 11))
+                    .font(MCTypography.caption2)
                     .foregroundStyle(.secondary)
             }
         }

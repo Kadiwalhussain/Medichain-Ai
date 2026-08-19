@@ -8,9 +8,13 @@ struct OverviewView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 header
-                cards
-                DemoTrendsChart()
-                activity
+                if model.isLoading && model.recordCount == 0 && model.events.isEmpty {
+                    skeletons
+                } else {
+                    cards
+                    DemoTrendsChart()
+                    activity
+                }
             }
             .padding(20)
         }
@@ -37,6 +41,19 @@ struct OverviewView: View {
 
     private var firstName: String {
         environment.session.user?.name.split(separator: " ").first.map(String.init) ?? "there"
+    }
+
+    private var skeletons: some View {
+        VStack(spacing: 10) {
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
+                ForEach(0..<4, id: \.self) { _ in
+                    MCSkeleton(height: 96, cornerRadius: 12)
+                }
+            }
+            MCSkeleton(height: 180, cornerRadius: 16)
+            MCSkeleton(height: 160, cornerRadius: 16)
+        }
+        .accessibilityLabel("Loading overview")
     }
 
     private var cards: some View {
@@ -97,7 +114,7 @@ struct OverviewView: View {
                     .lineLimit(3)
                     .minimumScaleFactor(0.8)
                 Text(hint)
-                    .font(.system(size: 11))
+                    .font(MCTypography.caption2)
                     .foregroundStyle(.secondary)
             }
         }
@@ -123,7 +140,11 @@ struct OverviewView: View {
                     .accessibilityLabel("See all activity")
                 }
                 if let errorMessage = model.errorMessage, model.events.isEmpty, !model.auditNeedsWallet {
-                    MCErrorBanner(message: errorMessage)
+                    MCErrorBanner(
+                        message: errorMessage,
+                        retryTitle: "Try again",
+                        retry: { Task { await model.load(environment) } }
+                    )
                 } else if model.auditNeedsWallet {
                     MCEmptyState(
                         title: "No activity yet",
@@ -161,7 +182,7 @@ struct OverviewView: View {
                         .lineLimit(2)
                 }
                 Text(MCFormat.relative(event.timestamp, now: environment.clock.now))
-                    .font(.system(size: 11))
+                    .font(MCTypography.caption2)
                     .foregroundStyle(.secondary)
             }
         }

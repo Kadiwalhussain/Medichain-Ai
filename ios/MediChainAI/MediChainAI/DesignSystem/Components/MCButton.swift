@@ -50,6 +50,7 @@ struct MCButton: View {
         .disabled(isLoading)
         .opacity(isEnabled && !isLoading ? 1 : 0.45)
         .accessibilityAddTraits(.isButton)
+        .accessibilityLabel(isLoading ? "Please wait" : title)
     }
 
     private var theme: MCTheme { .resolve(colorScheme) }

@@ -117,7 +117,11 @@ struct PermissionsView: View {
                 systemImage: "wallet.pass"
             )
         } else if let errorMessage = model.errorMessage, model.grants.isEmpty {
-            MCErrorBanner(message: errorMessage)
+            MCErrorBanner(
+                message: errorMessage,
+                retryTitle: "Try again",
+                retry: { Task { await model.load(environment) } }
+            )
         } else if model.grants.isEmpty {
             MCEmptyState(
                 title: "No grants yet",
@@ -161,7 +165,7 @@ struct PermissionGrantRow: View {
                     .fixedSize(horizontal: false, vertical: true)
                 AddressMono(address: grant.providerWallet)
                 Text(MCFormat.mediumDateTime(grant.createdAt))
-                    .font(.system(size: 11))
+                    .font(MCTypography.caption2)
                     .foregroundStyle(.secondary)
                 if grant.active {
                     Button("Revoke", role: .destructive, action: onRevoke)

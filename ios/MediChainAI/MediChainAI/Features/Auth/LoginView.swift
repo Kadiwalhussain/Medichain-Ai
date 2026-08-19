@@ -25,7 +25,7 @@ final class LoginViewModel {
             )
             environment.applyAuthenticated(session)
         } catch {
-            serverError = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+            serverError = error.medichainDisplay
         }
     }
 }
@@ -43,9 +43,7 @@ struct LoginView: View {
                         title: "Sign in",
                         subtitle: "Use your MediChain email. Demo password is Demo1234."
                     )
-                    if environment.config.backend != .next {
-                        DebugBackendPicker()
-                    }
+                    DebugBackendPicker()
                     MCTextField(
                         title: "Email",
                         text: $model.email,

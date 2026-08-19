@@ -32,7 +32,7 @@ final class EmergencyCardViewModel {
             let response = try await environment.api.getCriticalInfo()
             apply(response)
         } catch {
-            serverError = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+            serverError = error.medichainDisplay
         }
     }
 
@@ -66,7 +66,7 @@ final class EmergencyCardViewModel {
             let response = try await environment.api.putCriticalInfo(request(published: nextPublished))
             apply(response)
         } catch {
-            serverError = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+            serverError = error.medichainDisplay
         }
     }
 
@@ -125,7 +125,11 @@ struct EmergencyCardView: View {
                 )
 
                 if model.isLoading {
-                    MCSkeleton(height: 180, cornerRadius: 16)
+                    VStack(spacing: 10) {
+                        MCSkeleton(height: 180, cornerRadius: 16)
+                        MCSkeleton(height: 88, cornerRadius: 12)
+                    }
+                    .accessibilityLabel("Loading emergency card")
                 } else {
                     form
                     actions
@@ -137,6 +141,7 @@ struct EmergencyCardView: View {
         .background(MCScreenBackground())
         .navigationTitle("Emergency Access")
         .navigationBarTitleDisplayMode(.inline)
+        .refreshable { await model.load(using: environment) }
         .task { await model.load(using: environment) }
     }
 
@@ -197,7 +202,11 @@ struct EmergencyCardView: View {
     private var actions: some View {
         VStack(spacing: 10) {
             if let serverError = model.serverError {
-                MCErrorBanner(message: serverError)
+                MCErrorBanner(
+                    message: serverError,
+                    retryTitle: "Try again",
+                    retry: { Task { await model.load(using: environment) } }
+                )
             }
             MCButton(
                 title: "Save draft",
@@ -242,6 +251,7 @@ struct EmergencyCardView: View {
                             .background(Color.white, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                             .frame(maxWidth: .infinity)
                             .accessibilityLabel("Emergency access QR code")
+                            .accessibilityHint("Doctors scan this to claim a time-limited critical card. Vault files stay locked.")
                     }
 
                     Text(url.absoluteString)

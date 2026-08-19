@@ -109,6 +109,15 @@ final class DomainTests: XCTestCase {
             "Guesswork required"
         ])
         XCTAssertEqual(WelcomeCopy.stats.map(\.value), ["100%", "3", "100%", "0"])
+        XCTAssertEqual(WelcomeCopy.stats.map(\.sublabel), [
+            "You decide who gets access",
+            "Patients · Doctors · Hospitals",
+            "See activity anytime",
+            "Plain language + clear controls"
+        ])
+        XCTAssertTrue(Copy.prototypeHonesty.contains("encrypted on your iPhone"))
+        XCTAssertFalse(Copy.prototypeHonesty.localizedCaseInsensitiveContains("only you have the key"))
+        XCTAssertEqual(AuthValidation.demoPassword, "Demo1234")
     }
 
     func testAuditFilterUsesTimestampQueryFields() {

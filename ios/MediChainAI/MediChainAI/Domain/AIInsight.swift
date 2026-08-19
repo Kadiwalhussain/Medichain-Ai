@@ -81,4 +81,8 @@ struct AiInsightDetail: Identifiable, Equatable, Hashable, Sendable, Codable {
 enum Copy {
     static let aiDisclaimer =
         "This is an AI-generated summary for educational purposes only and does not replace professional medical advice."
+
+    /// Prototype honesty — do not claim “only you have the key.”
+    static let prototypeHonesty =
+        "Files are encrypted on your iPhone before upload. The service stores ciphertext and a wrapped key. Only you and people you grant can unlock."
 }

@@ -47,7 +47,7 @@ final class PermissionsViewModel {
                 return
             }
             if grants.isEmpty {
-                errorMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+                errorMessage = error.medichainDisplay
             }
         }
     }
@@ -64,7 +64,7 @@ final class PermissionsViewModel {
             await load(environment)
             return nil
         } catch {
-            return (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+            return error.medichainDisplay
         }
     }
 

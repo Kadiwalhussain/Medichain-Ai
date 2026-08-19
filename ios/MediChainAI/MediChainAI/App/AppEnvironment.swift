@@ -127,6 +127,13 @@ final class AppEnvironment {
         route = .welcome
     }
 
+    func resetFixtureGraph() async {
+        guard let fixture = api as? FixtureAPIClient else { return }
+        await fixture.reset()
+        cache.wipe(ownerUserId: session.user?.id)
+        DecryptScratch.sweep()
+    }
+
     func handleUnauthorized(forToken sentToken: String? = nil) {
         if let sentToken, session.tokenBox.current() != sentToken {
             return

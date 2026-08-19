@@ -48,17 +48,40 @@ struct MCTextField: View {
 
 struct MCErrorBanner: View {
     var message: String
+    var retryTitle: String?
+    var retry: (() -> Void)?
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        Text(message)
-            .font(MCTypography.footnote)
-            .foregroundStyle(Color(hex: 0x9F1239))
-            .padding(12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                Color(hex: 0xF43F5E).opacity(0.12),
-                in: RoundedRectangle(cornerRadius: MCMetrics.radius, style: .continuous)
-            )
+        VStack(alignment: .leading, spacing: 10) {
+            Text(message)
+                .font(MCTypography.footnote)
+                .foregroundStyle(foreground)
+                .fixedSize(horizontal: false, vertical: true)
+            if let retryTitle, let retry {
+                Button(retryTitle, action: retry)
+                    .font(MCTypography.caption)
+                    .fontWeight(.semibold)
+                    .foregroundStyle(foreground)
+                    .accessibilityLabel(retryTitle)
+            }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            Color(hex: 0xF43F5E).opacity(colorScheme == .dark ? 0.22 : 0.12),
+            in: RoundedRectangle(cornerRadius: MCMetrics.radius, style: .continuous)
+        )
+        .overlay {
+            RoundedRectangle(cornerRadius: MCMetrics.radius, style: .continuous)
+                .strokeBorder(Color(hex: 0xF43F5E).opacity(colorScheme == .dark ? 0.45 : 0.28), lineWidth: 1)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(message)
+    }
+
+    private var foreground: Color {
+        colorScheme == .dark ? Color(hex: 0xFECDD3) : Color(hex: 0x9F1239)
     }
 }
 
@@ -93,7 +116,8 @@ struct AuthStepIndicator: View {
                         }
                     }
                     Text(label)
-                        .font(.system(size: 11, weight: active ? .semibold : .medium))
+                        .font(MCTypography.caption2)
+                        .fontWeight(active ? .semibold : .medium)
                         .foregroundStyle(active ? Color.primary : Color.secondary)
                 }
             }

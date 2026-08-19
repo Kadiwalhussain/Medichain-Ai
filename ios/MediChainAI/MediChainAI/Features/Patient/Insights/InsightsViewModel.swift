@@ -41,7 +41,7 @@ final class InsightsViewModel {
             }
         } catch {
             if insights.isEmpty {
-                errorMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+                errorMessage = error.medichainDisplay
             }
         }
     }

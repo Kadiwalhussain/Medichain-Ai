@@ -35,7 +35,7 @@ enum WelcomeCopy {
     ]
 
     static let demoHint =
-        "Try demo uses bundled fixture accounts — no network required."
+        "Try demo uses bundled fixture accounts — no Node server required."
 
     static let problems: [Item] = [
         .init(
@@ -128,9 +128,12 @@ struct WelcomeView: View {
                 VStack(alignment: .leading, spacing: 32) {
                     header
                     hero
+                    WelcomeHeroArt()
                     trust
                     actions
+                    WelcomeHonestyCard()
                     demoHint
+                    WelcomeChainTicker()
                     problem
                     solution
                     features
@@ -233,17 +236,24 @@ struct WelcomeView: View {
     private var trust: some View {
         VStack(alignment: .leading, spacing: 8) {
             ForEach(WelcomeCopy.trustPills, id: \.1) { pill in
-                HStack(spacing: 10) {
+                HStack(spacing: 8) {
                     Image(systemName: pill.0)
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(MCPalette.accentLight)
-                        .frame(width: 22)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(MCPalette.primaryLight)
+                        .accessibilityHidden(true)
                     Text(pill.1)
-                        .font(MCTypography.footnote)
+                        .font(MCTypography.caption)
                         .fontWeight(.medium)
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 7)
+                .background(.ultraThinMaterial, in: Capsule())
+                .overlay {
+                    Capsule().strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
                 }
             }
         }
+        .accessibilityElement(children: .combine)
     }
 
     private var actions: some View {
@@ -257,6 +267,7 @@ struct WelcomeView: View {
             MCButton(title: "Try demo", systemImage: "play.circle", kind: .accent) {
                 showDemoRoles = true
             }
+            .accessibilityHint("Opens bundled demo roles. Works offline of the Node server.")
         }
         .accessibilityElement(children: .contain)
     }
@@ -274,11 +285,15 @@ struct WelcomeView: View {
                     demoRow("doctor@demo.medichain", "Doctor")
                     demoRow("hospital@demo.medichain", "Hospital")
                 }
-                Text("Password · Demo1234")
+                Text("Password · \(AuthValidation.demoPassword)")
                     .font(MCTypography.addressMono)
                     .foregroundStyle(.secondary)
             }
         }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(
+            "Demo accounts. patient@demo.medichain, doctor@demo.medichain, hospital@demo.medichain. Password \(AuthValidation.demoPassword). No Node server required."
+        )
     }
 
     private func demoRow(_ email: String, _ role: String) -> some View {
@@ -388,7 +403,7 @@ struct WelcomeView: View {
     private var stats: some View {
         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
             ForEach(WelcomeCopy.stats) { stat in
-                MCStatTile(value: stat.value, label: stat.label, sublabel: stat.sublabel)
+                MCStatTile(value: stat.value, label: stat.label, sublabel: stat.sublabel, countsUp: true)
             }
         }
     }
@@ -399,7 +414,16 @@ struct WelcomeView: View {
                 .font(MCTypography.caption)
                 .tracking(1.6)
                 .foregroundStyle(MCPalette.primaryLight)
-            Text("Healthcare tech should feel human.")
+            (Text("Healthcare tech should feel ")
+                + Text("human")
+                .foregroundStyle(
+                    LinearGradient(
+                        colors: [MCPalette.primaryLight, MCPalette.accentLight],
+                        startPoint: .leading,
+                        endPoint: .trailing
+                    )
+                )
+                + Text("."))
                 .font(MCTypography.title2)
                 .multilineTextAlignment(.center)
             Text("Whether you’re managing a parent’s reports, preparing for a visit, or running a clinic — MediChain keeps the hard security work in the background so care stays front and center.")

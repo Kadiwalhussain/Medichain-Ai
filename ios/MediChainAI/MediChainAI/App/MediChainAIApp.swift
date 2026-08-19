@@ -10,6 +10,7 @@ struct MediChainAIApp: App {
             RootView()
                 .environment(environment)
                 .preferredColorScheme(appearance.colorScheme)
+                .dynamicTypeSize(...MCAccessibility.maxDynamicType)
         }
     }
 

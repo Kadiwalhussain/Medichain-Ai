@@ -47,6 +47,34 @@ enum APIError: Error, Equatable, Sendable, LocalizedError {
         return false
     }
 
+    /// User-visible codes from design §13.
+    var userFacingCode: String? {
+        switch self {
+        case .unauthorized: return "MC-401"
+        case .forbidden: return "MC-403-ACCESS"
+        case .notFound(let message) where Self.containsCode(message, "MC-IPFS"):
+            return "MC-IPFS"
+        case .transport(let message) where Self.containsCode(message, "MC-IPFS"):
+            return "MC-IPFS"
+        default:
+            return nil
+        }
+    }
+
+    /// Prefixed once so banners never read `MC-401 · MC-401 · …`.
+    var displayMessage: String {
+        let raw = errorDescription ?? "Something went wrong. Please try again."
+        guard let code = userFacingCode else { return raw }
+        if raw == code || raw.hasPrefix("\(code) ·") || raw.hasPrefix("\(code) ") {
+            return raw
+        }
+        return "\(code) · \(raw)"
+    }
+
+    private static func containsCode(_ message: String?, _ code: String) -> Bool {
+        (message ?? "").localizedCaseInsensitiveContains(code)
+    }
+
     /// GET /api/audit (and some other routes) return 400 `{ error: "No wallet linked" }`.
     var isMissingWallet: Bool {
         guard case .badRequest(let message) = self else { return false }
@@ -86,4 +114,13 @@ struct APIErrorBody: Decodable, Equatable, Sendable {
 enum APITimeout {
     static let standard: TimeInterval = 30
     static let ai: TimeInterval = 60
+}
+
+extension Error {
+    var medichainDisplay: String {
+        if let api = self as? APIError {
+            return api.displayMessage
+        }
+        return (self as? LocalizedError)?.errorDescription ?? localizedDescription
+    }
 }

@@ -101,24 +101,37 @@ struct MCStatTile: View {
     var value: String
     var label: String
     var sublabel: String
+    var countsUp: Bool = false
 
     var body: some View {
         VStack(spacing: 6) {
-            Text(value)
-                .font(MCTypography.display(28, weight: .bold))
-                .foregroundStyle(
-                    LinearGradient(
-                        colors: [MCPalette.primaryLight, MCPalette.accentLight],
-                        startPoint: .leading,
-                        endPoint: .trailing
+            if countsUp {
+                MCCountUpText(value: value)
+                    .font(MCTypography.title)
+                    .foregroundStyle(
+                        LinearGradient(
+                            colors: [MCPalette.primaryLight, MCPalette.accentLight],
+                            startPoint: .leading,
+                            endPoint: .trailing
+                        )
                     )
-                )
+            } else {
+                Text(value)
+                    .font(MCTypography.title)
+                    .foregroundStyle(
+                        LinearGradient(
+                            colors: [MCPalette.primaryLight, MCPalette.accentLight],
+                            startPoint: .leading,
+                            endPoint: .trailing
+                        )
+                    )
+            }
             Text(label)
                 .font(MCTypography.caption)
                 .fontWeight(.semibold)
                 .multilineTextAlignment(.center)
             Text(sublabel)
-                .font(.system(size: 11))
+                .font(MCTypography.caption2)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
         }
@@ -134,5 +147,52 @@ struct MCStatTile: View {
                 .strokeBorder(Color.primary.opacity(0.06), lineWidth: 1)
         }
         .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(value) \(label). \(sublabel)")
+    }
+}
+
+/// Count-up for landing stats. Reduce Motion jumps to the final value.
+struct MCCountUpText: View {
+    var value: String
+    var duration: TimeInterval = 1.1
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var shown: String?
+
+    var body: some View {
+        Text(shown ?? (reduceMotion ? value : seed))
+            .onAppear { animateIfNeeded() }
+            .onChange(of: value) { _, _ in
+                shown = nil
+                animateIfNeeded()
+            }
+    }
+
+    private var parsed: (Int, String) {
+        let digits = value.prefix(while: \.isNumber)
+        return (Int(digits) ?? 0, String(value.dropFirst(digits.count)))
+    }
+
+    private var seed: String {
+        let (_, suffix) = parsed
+        return "0\(suffix)"
+    }
+
+    private func animateIfNeeded() {
+        let (target, suffix) = parsed
+        if reduceMotion || target == 0 {
+            shown = value
+            return
+        }
+        shown = seed
+        let steps = min(max(target, 8), 24)
+        Task { @MainActor in
+            for step in 1...steps {
+                try? await Task.sleep(nanoseconds: UInt64((duration / Double(steps)) * 1_000_000_000))
+                let next = Int((Double(target) * Double(step) / Double(steps)).rounded())
+                shown = "\(next)\(suffix)"
+            }
+            shown = value
+        }
     }
 }

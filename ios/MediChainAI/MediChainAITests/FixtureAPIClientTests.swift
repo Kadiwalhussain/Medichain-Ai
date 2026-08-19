@@ -570,6 +570,52 @@ final class FixtureAPIClientTests: XCTestCase {
         XCTAssertEqual(model.request(published: true).notes, "")
     }
 
+    func testResetRestoresSeededGraphAfterUpload() async throws {
+        let (client, box) = try await signedIn(email: "patient@demo.medichain")
+        let envelope = try XCTUnwrap(
+            #"{"v":1,"alg":"AES-GCM","iv":"AAAAAAAAAAAA","ciphertext":"AAAA","mimeType":"text/plain","fileName":"note.txt"}"#
+                .data(using: .utf8)
+        )
+        let uploaded = try await client.uploadEncryptedEnvelope(envelope, fileName: "note.txt.enc.json")
+        _ = try await client.createRecord(
+            CreateRecordRequest(
+                title: "Scratch note",
+                type: .other,
+                facility: "Patient upload",
+                provider: nil,
+                summary: nil,
+                mimeType: "text/plain",
+                fileName: "note.txt",
+                fileSize: 12,
+                ipfsCid: uploaded.cid,
+                aesKeyRawBase64: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+                iv: "AAAAAAAAAAAA",
+                patientWallet: "0x1111111111111111111111111111111111111111"
+            )
+        )
+        let afterUpload = try await client.listRecords()
+        XCTAssertEqual(afterUpload.count, 8)
+
+        await client.reset()
+        try await switchUser(client, box, email: "patient@demo.medichain")
+        let restored = try await client.listRecords()
+        XCTAssertEqual(restored.count, 7)
+        XCTAssertTrue(restored.contains { $0.id == FixtureIDs.lipid })
+    }
+
+    @MainActor
+    func testEnterDemoForcesFixtureBackendWithoutNode() {
+        var config = AppConfig.debugDefaults
+        config.backend = .next
+        let environment = AppEnvironment(
+            config: config,
+            session: SessionStore(persisting: InMemorySessionStore())
+        )
+        environment.enterDemo(role: .patient)
+        XCTAssertEqual(environment.config.backend, .fixture)
+        XCTAssertTrue(environment.api is FixtureAPIClient)
+    }
+
     @MainActor
     func testTryDemoLogsInAgainstFixture() async throws {
         let environment = AppEnvironment(

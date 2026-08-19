@@ -73,9 +73,7 @@ struct RegisterView: View {
                         subtitle: "Three steps — account, role, then a wallet."
                     )
                     AuthStepIndicator(steps: steps, current: model.step)
-                    if environment.config.backend != .next {
-                        DebugBackendPicker()
-                    }
+                    DebugBackendPicker()
                     stepContent
                     Button {
                         environment.openAuth(.login)

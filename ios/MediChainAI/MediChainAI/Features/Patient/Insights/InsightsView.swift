@@ -64,8 +64,13 @@ struct InsightsView: View {
                     MCSkeleton(height: 92, cornerRadius: 12)
                 }
             }
+            .accessibilityLabel("Loading insights")
         } else if let errorMessage = model.errorMessage, model.insights.isEmpty {
-            MCErrorBanner(message: errorMessage)
+            MCErrorBanner(
+                message: errorMessage,
+                retryTitle: "Try again",
+                retry: { Task { await model.load(environment) } }
+            )
         } else if model.insights.isEmpty {
             MCEmptyState(
                 title: "No insights yet",

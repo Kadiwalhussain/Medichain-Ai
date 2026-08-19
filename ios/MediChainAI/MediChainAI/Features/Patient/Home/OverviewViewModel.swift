@@ -34,7 +34,7 @@ final class OverviewViewModel {
             latest = environment.clock.now
         } catch {
             if recordCount == 0 {
-                errorMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+                errorMessage = error.medichainDisplay
             }
         }
 

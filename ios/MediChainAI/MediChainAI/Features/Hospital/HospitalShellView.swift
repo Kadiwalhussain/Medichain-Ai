@@ -41,6 +41,9 @@ struct HospitalShellView: View {
             .tabItem { Label("AI ops", systemImage: "sparkles") }
             .tag(HospitalTab.ai)
         }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            OfflineBanner(isOffline: environment.path.isOffline, cachedAt: nil)
+        }
         .task {
             await model.load(using: environment)
         }
@@ -60,7 +63,11 @@ struct HospitalWorkspaceScreen<Content: View>: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
                         if let errorMessage = model.errorMessage {
-                            MCErrorBanner(message: errorMessage)
+                            MCErrorBanner(
+                                message: errorMessage,
+                                retryTitle: "Try again",
+                                retry: { Task { await model.load(using: environment) } }
+                            )
                         }
                         content(workspace)
                     }
@@ -108,7 +115,11 @@ struct HospitalWorkspaceUnavailable: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 if let errorMessage = model.errorMessage {
-                    MCErrorBanner(message: errorMessage)
+                    MCErrorBanner(
+                        message: errorMessage,
+                        retryTitle: "Try again",
+                        retry: { Task { await model.load(using: environment) } }
+                    )
                 }
                 MCEmptyState(
                     title: "Ops workspace is empty",

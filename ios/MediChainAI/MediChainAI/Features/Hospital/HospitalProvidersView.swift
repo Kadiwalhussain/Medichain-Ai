@@ -64,7 +64,8 @@ struct HospitalProvidersView: View {
             Text(value)
                 .font(MCTypography.title3)
             Text(label.uppercased())
-                .font(.system(size: 10, weight: .semibold))
+                .font(MCTypography.caption2)
+                .fontWeight(.semibold)
                 .foregroundStyle(.secondary)
                 .tracking(0.6)
         }

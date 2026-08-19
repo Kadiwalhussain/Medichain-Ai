@@ -21,7 +21,7 @@ final class HospitalWorkspaceModel {
         do {
             workspace = try await environment.api.hospitalWorkspace()
         } catch {
-            errorMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+            errorMessage = error.medichainDisplay
         }
     }
 
@@ -34,7 +34,7 @@ final class HospitalWorkspaceModel {
             brief = response.brief
             briefAIConfigured = response.aiConfigured
         } catch {
-            briefError = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+            briefError = error.medichainDisplay
         }
     }
 }

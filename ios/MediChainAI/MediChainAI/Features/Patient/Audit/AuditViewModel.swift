@@ -83,7 +83,7 @@ final class AuditViewModel {
                 errorMessage = nil
                 return
             }
-            errorMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+            errorMessage = error.medichainDisplay
         }
     }
 }

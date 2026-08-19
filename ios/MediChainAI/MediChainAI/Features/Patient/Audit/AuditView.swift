@@ -130,7 +130,11 @@ struct AuditView: View {
     @ViewBuilder
     private var content: some View {
         if let errorMessage = model.errorMessage {
-            MCErrorBanner(message: errorMessage)
+            MCErrorBanner(
+                message: errorMessage,
+                retryTitle: "Try again",
+                retry: { Task { await model.load(environment) } }
+            )
         }
         if model.isLoading, model.events.isEmpty {
             VStack(spacing: 10) {
@@ -138,6 +142,7 @@ struct AuditView: View {
                     MCSkeleton(height: 88, cornerRadius: 12)
                 }
             }
+            .accessibilityLabel("Loading audit log")
         } else if model.needsWallet {
             MCEmptyState(
                 title: "Link a wallet",
@@ -146,8 +151,10 @@ struct AuditView: View {
             )
         } else if model.events.isEmpty {
             MCEmptyState(
-                title: "No audit events yet",
-                message: "Upload records, grant access, or trigger emergency access to populate this log.",
+                title: model.filter.isUnfiltered ? "No audit events yet" : "No matching events",
+                message: model.filter.isUnfiltered
+                    ? "Upload records, grant access, or trigger emergency access to populate this log."
+                    : "Clear type, provider, date, or search filters to widen the trail.",
                 systemImage: "scroll"
             )
         } else {

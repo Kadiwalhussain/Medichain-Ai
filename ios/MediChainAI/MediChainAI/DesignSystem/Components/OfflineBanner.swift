@@ -17,7 +17,7 @@ struct OfflineBanner: View {
                         .font(MCTypography.caption)
                         .fontWeight(.semibold)
                     Text(subtitle)
-                        .font(.system(size: 11))
+                        .font(MCTypography.caption2)
                         .foregroundStyle(.white.opacity(0.85))
                 }
                 Spacer(minLength: 0)

@@ -36,7 +36,11 @@ struct DoctorActivityView: View {
                 }
             }
         } else if let errorMessage = model.errorMessage, model.activity.isEmpty {
-            MCErrorBanner(message: errorMessage)
+            MCErrorBanner(
+                message: errorMessage,
+                retryTitle: "Try again",
+                retry: { Task { await model.load(environment) } }
+            )
         } else if model.activity.isEmpty {
             MCEmptyState(
                 title: "No activity yet",
@@ -77,7 +81,7 @@ struct DoctorActivityRow: View {
                     AddressMono(address: meta, truncate: true)
                 }
                 Text(MCFormat.relative(item.createdAt, now: now))
-                    .font(.system(size: 11))
+                    .font(MCTypography.caption2)
                     .foregroundStyle(.secondary)
             }
         }

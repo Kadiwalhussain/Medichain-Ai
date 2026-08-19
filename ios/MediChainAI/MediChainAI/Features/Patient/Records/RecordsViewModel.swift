@@ -46,7 +46,7 @@ final class RecordsViewModel {
             }
         } catch {
             if records.isEmpty {
-                errorMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+                errorMessage = error.medichainDisplay
             }
         }
     }
