@@ -32,10 +32,13 @@ struct DoctorClinicalBriefView: View {
     @Environment(AppEnvironment.self) private var environment
     @State private var model = DoctorClinicalBriefViewModel()
 
+    /// First stack child. `MCAiDisclaimer` has no dismiss action.
+    static var disclaimer: MCAiDisclaimer { MCAiDisclaimer() }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                MCAiDisclaimer()
+                Self.disclaimer
                 header
                 if model.isLoading {
                     loading

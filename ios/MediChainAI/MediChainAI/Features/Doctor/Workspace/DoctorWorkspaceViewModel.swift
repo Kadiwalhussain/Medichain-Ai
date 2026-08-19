@@ -23,6 +23,11 @@ final class DoctorWorkspaceViewModel {
         paintCache(environment, ownerId: ownerId)
         guard environment.path.isSatisfied else {
             isLoading = false
+            if workspace == nil {
+                errorMessage = Self.offlineUnavailableMessage
+            } else {
+                errorMessage = nil
+            }
             return
         }
         isLoading = workspace == nil
@@ -46,8 +51,13 @@ final class DoctorWorkspaceViewModel {
         }
     }
 
+    /// Offline with no cache — distinct from an online 200 with `patients: []`.
+    static let offlineUnavailableMessage =
+        "You're offline. Shared patients appear when the path is satisfied."
+
+    /// Design §12: `doctor:{id}` / `hospital:{id}`.
     static func cacheKey(_ ownerUserId: String) -> String {
-        "doctor-workspace-\(ownerUserId)"
+        "doctor:\(ownerUserId)"
     }
 
     private func paintCache(_ environment: AppEnvironment, ownerId: String?) {

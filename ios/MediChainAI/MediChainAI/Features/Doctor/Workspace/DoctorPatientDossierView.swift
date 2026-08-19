@@ -2,9 +2,9 @@ import SwiftUI
 
 struct DoctorPatientDossierView: View {
     var patient: ProviderPatientDTO
+    @Bindable var model: DoctorWorkspaceViewModel
 
     @Environment(AppEnvironment.self) private var environment
-    @State private var model = DoctorWorkspaceViewModel()
 
     private var current: ProviderPatientDTO {
         model.patient(id: patient.id) ?? patient
@@ -25,9 +25,6 @@ struct DoctorPatientDossierView: View {
         .navigationTitle(current.name)
         .navigationBarTitleDisplayMode(.inline)
         .refreshable { await model.load(environment) }
-        .task(id: environment.path.isSatisfied) {
-            await model.load(environment)
-        }
     }
 
     private var identity: some View {
@@ -267,7 +264,8 @@ struct DoctorGrantedRecordRow: View {
                 criticalInfo: nil,
                 emergencyClaim: nil,
                 lastActivityAt: nil
-            )
+            ),
+            model: DoctorWorkspaceViewModel()
         )
     }
     .environment(AppEnvironment(route: .roleShell(.doctor), session: SessionStore(persisting: InMemorySessionStore())))

@@ -2,7 +2,7 @@ import SwiftUI
 
 struct DoctorActivityView: View {
     @Environment(AppEnvironment.self) private var environment
-    @State private var model = DoctorWorkspaceViewModel()
+    @Bindable var model: DoctorWorkspaceViewModel
 
     var body: some View {
         ScrollView {
@@ -16,9 +16,6 @@ struct DoctorActivityView: View {
         .navigationTitle("Activity")
         .navigationBarTitleDisplayMode(.large)
         .refreshable { await model.load(environment) }
-        .task(id: environment.path.isSatisfied) {
-            await model.load(environment)
-        }
     }
 
     private var header: some View {
@@ -109,7 +106,7 @@ struct DoctorActivityRow: View {
 
 #Preview {
     NavigationStack {
-        DoctorActivityView()
+        DoctorActivityView(model: DoctorWorkspaceViewModel())
     }
     .environment(AppEnvironment(route: .roleShell(.doctor), session: SessionStore(persisting: InMemorySessionStore())))
 }

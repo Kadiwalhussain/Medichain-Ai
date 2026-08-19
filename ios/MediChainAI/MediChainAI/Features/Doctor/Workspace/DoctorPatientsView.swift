@@ -2,7 +2,7 @@ import SwiftUI
 
 struct DoctorPatientsView: View {
     @Environment(AppEnvironment.self) private var environment
-    @State private var model = DoctorWorkspaceViewModel()
+    @Bindable var model: DoctorWorkspaceViewModel
 
     var body: some View {
         ScrollView {
@@ -16,9 +16,6 @@ struct DoctorPatientsView: View {
         .navigationTitle("Shared patients")
         .navigationBarTitleDisplayMode(.large)
         .refreshable { await model.load(environment) }
-        .task(id: environment.path.isSatisfied) {
-            await model.load(environment)
-        }
     }
 
     private var header: some View {
@@ -50,7 +47,7 @@ struct DoctorPatientsView: View {
             LazyVStack(spacing: 10) {
                 ForEach(model.patients) { patient in
                     NavigationLink {
-                        DoctorPatientDossierView(patient: patient)
+                        DoctorPatientDossierView(patient: patient, model: model)
                     } label: {
                         DoctorPatientRow(patient: patient, now: environment.clock.now, showsEmail: true)
                     }
@@ -139,7 +136,7 @@ struct DoctorPatientRow: View {
 
 #Preview {
     NavigationStack {
-        DoctorPatientsView()
+        DoctorPatientsView(model: DoctorWorkspaceViewModel())
     }
     .environment(AppEnvironment(route: .roleShell(.doctor), session: SessionStore(persisting: InMemorySessionStore())))
 }

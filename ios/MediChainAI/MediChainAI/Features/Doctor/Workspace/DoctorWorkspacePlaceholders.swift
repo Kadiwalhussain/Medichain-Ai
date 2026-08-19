@@ -1,11 +1,13 @@
 import SwiftUI
 
 struct DoctorMoreView: View {
+    @Bindable var model: DoctorWorkspaceViewModel
+
     var body: some View {
         List {
             Section("Workspace") {
                 NavigationLink {
-                    DoctorActivityView()
+                    DoctorActivityView(model: model)
                 } label: {
                     Label("Activity", systemImage: "clock")
                 }
@@ -25,7 +27,7 @@ struct DoctorMoreView: View {
 
 #Preview {
     NavigationStack {
-        DoctorMoreView()
+        DoctorMoreView(model: DoctorWorkspaceViewModel())
     }
     .environment(AppEnvironment(route: .roleShell(.doctor)))
 }

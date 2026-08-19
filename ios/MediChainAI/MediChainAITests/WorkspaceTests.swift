@@ -34,11 +34,13 @@ final class WorkspaceTests: XCTestCase {
         XCTAssertEqual(model.doctor?.specialty, "Endocrinology")
 
         let ayesha = try XCTUnwrap(model.patient(id: FixtureIDs.ayesha))
-        XCTAssertFalse(ayesha.records.contains { $0.id == FixtureIDs.hba1c })
+        XCTAssertTrue(ayesha.records.isEmpty)
+        XCTAssertNil(ayesha.criticalInfo)
+        XCTAssertFalse(ayesha.hasActiveEmergency)
         XCTAssertTrue(ayesha.grants.contains { $0.recordId == FixtureIDs.hba1c && $0.active == false })
 
         let sara = try XCTUnwrap(model.patient(id: FixtureIDs.sara))
-        XCTAssertTrue(sara.records.contains { $0.id == FixtureIDs.saraThyroid })
+        XCTAssertEqual(sara.records.map(\.id), [FixtureIDs.saraThyroid])
         XCTAssertFalse(sara.hasActiveEmergency)
     }
 
@@ -53,6 +55,21 @@ final class WorkspaceTests: XCTestCase {
         XCTAssertFalse(brief.suggestedQuestions.isEmpty)
         XCTAssertFalse(model.response?.aiConfigured ?? true)
         XCTAssertTrue(Copy.aiDisclaimer.contains("does not replace professional medical advice"))
+    }
+
+    func testVisitPrepDisclaimerIsNonDismissibleComposition() {
+        // Visit prep's first stack child is `Self.disclaimer` (`DoctorClinicalBriefView` body).
+        let disclaimer = DoctorClinicalBriefView.disclaimer
+        XCTAssertFalse(disclaimer.compact)
+        XCTAssertEqual(
+            Mirror(reflecting: disclaimer).children.compactMap(\.label),
+            ["compact"],
+            "MCAiDisclaimer must not grow a dismiss action"
+        )
+        XCTAssertEqual(
+            Copy.aiDisclaimer,
+            "This is an AI-generated summary for educational purposes only and does not replace professional medical advice."
+        )
     }
 
     func testClinicalBriefRejectsUnknownPatient() async throws {
@@ -89,10 +106,28 @@ final class WorkspaceTests: XCTestCase {
         XCTAssertEqual(cold.patients.count, 2)
         XCTAssertEqual(cold.patient(id: FixtureIDs.bilal)?.records.map(\.id), [FixtureIDs.bilalCBC])
         XCTAssertNil(cold.errorMessage)
+        XCTAssertEqual(DoctorWorkspaceViewModel.cacheKey("seed_user_hassan"), "doctor:seed_user_hassan")
+    }
+
+    func testOfflineWithoutCacheShowsBannerNotEmptyRoster() async throws {
+        let environment = try await signedIn(email: "doctor@demo.medichain")
+        environment.path.isSatisfied = false
+        let model = DoctorWorkspaceViewModel()
+        await model.load(environment)
+        XCTAssertNil(model.workspace)
+        XCTAssertTrue(model.patients.isEmpty)
+        XCTAssertEqual(model.errorMessage, DoctorWorkspaceViewModel.offlineUnavailableMessage)
     }
 
     func testEmergencyClaimDoesNotAddRecordsToWorkspace() async throws {
         let environment = try await signedIn(email: "doctor2@demo.medichain")
+        let model = DoctorWorkspaceViewModel()
+        await model.load(environment)
+        let before = try XCTUnwrap(model.patient(id: FixtureIDs.ayesha))
+        XCTAssertTrue(before.records.isEmpty)
+        XCTAssertNil(before.criticalInfo)
+        XCTAssertNotEqual(before.emergencyClaim?.active, true)
+
         _ = try await environment.api.claimEmergency(
             EmergencyClaimRequest(
                 token: FixtureIDs.ayeshaToken,
@@ -102,12 +137,11 @@ final class WorkspaceTests: XCTestCase {
                 chainId: nil
             )
         )
-        let model = DoctorWorkspaceViewModel()
         await model.load(environment)
         let ayesha = try XCTUnwrap(model.patient(id: FixtureIDs.ayesha))
         XCTAssertEqual(ayesha.emergencyClaim?.active, true)
-        XCTAssertFalse(ayesha.records.contains { $0.id == FixtureIDs.lipid })
-        XCTAssertFalse(ayesha.records.contains { $0.id == FixtureIDs.hba1c })
+        XCTAssertNotNil(ayesha.criticalInfo)
+        XCTAssertTrue(ayesha.records.isEmpty)
     }
 
     private func signedIn(email: String) async throws -> AppEnvironment {
