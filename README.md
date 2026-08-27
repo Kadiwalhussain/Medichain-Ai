@@ -15,6 +15,8 @@
 
 [How it works](#-how-it-works-background-deep-dive) · [Database](#-database-postgresql--prisma) · [Smart contracts](#-smart-contracts-solidity) · [Mermaid diagrams](#-mermaid-diagrams) · [Quick start](#-quick-start)
 
+> **Interview / viva prep:** Full file-by-file, function-level, API, and Q&A guide → **[`docs/PROJECT_DEEP_DIVE.md`](./docs/PROJECT_DEEP_DIVE.md)**
+
 </div>
 
 ---
@@ -771,6 +773,7 @@ Educational / demonstration purposes. Harden crypto, key management, and complia
 | Resource | URL |
 | --- | --- |
 | Repository | https://github.com/Kadiwalhussain/Medichain-Ai |
+| **Project deep dive (interview guide)** | **[docs/PROJECT_DEEP_DIVE.md](./docs/PROJECT_DEEP_DIVE.md)** — every file, API, function, Q&A |
 | Demo accounts | [DEMO_ACCOUNTS.md](./DEMO_ACCOUNTS.md) |
 | Vercel deploy | [docs/VERCEL_DEPLOY.md](./docs/VERCEL_DEPLOY.md) |
 | Env template | [.env.example](./.env.example) |

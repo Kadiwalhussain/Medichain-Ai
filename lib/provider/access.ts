@@ -378,9 +378,47 @@ export async function getDoctorWorkspace(doctor: {
 }
 
 function specialtyForDoctor(email?: string | null) {
-  if (email?.includes("doctor2")) return "Endocrinology";
-  return "Internal Medicine · Cardiology consult";
+  const e = (email || "").toLowerCase();
+  if (e.includes("doctor2") || e.includes("fatima") || e.includes("nusrat"))
+    return "Endocrinology";
+  if (e.includes("anika.patel")) return "Family Medicine";
+  if (e.includes("rajesh.khanna")) return "Cardiology";
+  if (e.includes("sana.qadri")) return "Obstetrics & Gynaecology";
+  if (e.includes("harpreet.gill")) return "Orthopaedics";
+  if (e.includes("divya.menon")) return "Pulmonology";
+  if (e.includes("kabir.ansari")) return "Nephrology";
+  if (e.includes("shreya.chatterjee")) return "Rheumatology";
+  if (e.includes("mathew.abraham")) return "Ophthalmology";
+  if (e.includes("doctor@")) return "Internal Medicine · Cardiology consult";
+  return "General Medicine";
 }
+
+const HOSPITAL_NETWORKS: Record<
+  string,
+  { name: string; code: string; region: string; riverside?: boolean }
+> = {
+  "hospital@demo.medichain": {
+    name: "Apollo Spectra Hospital, Mumbai",
+    code: "APL-MUM-01",
+    region: "Western India · Maharashtra",
+  },
+  "hospital2@demo.medichain": {
+    name: "Fortis Memorial Research Institute, Gurugram",
+    code: "FRT-GGN-01",
+    region: "NCR · Haryana",
+    riverside: true,
+  },
+  "hospital3@demo.medichain": {
+    name: "Manipal Hospital, Bengaluru",
+    code: "MNP-BLR-01",
+    region: "South India · Karnataka",
+  },
+  "hospital4@demo.medichain": {
+    name: "Christian Medical College, Vellore",
+    code: "CMC-VEL-01",
+    region: "South India · Tamil Nadu",
+  },
+};
 
 export async function getHospitalWorkspace(admin: {
   id: string;
@@ -388,10 +426,11 @@ export async function getHospitalWorkspace(admin: {
   email: string | null;
   walletAddress: string | null;
 }) {
-  const isRiverside = admin.email?.includes("hospital2");
-  const facilityName = isRiverside
-    ? "Riverside Clinic"
-    : "City General Hospital";
+  const network =
+    HOSPITAL_NETWORKS[admin.email || ""] ||
+    HOSPITAL_NETWORKS["hospital@demo.medichain"]!;
+  const facilityName = network.name;
+  const isRiverside = Boolean(network.riverside);
 
   const [patients, doctors, records, grants, emergencyClaims, audits, insights] =
     await Promise.all([
@@ -454,7 +493,7 @@ export async function getHospitalWorkspace(admin: {
   const recentPatients = await prisma.user.findMany({
     where: { role: "PATIENT" },
     orderBy: { createdAt: "desc" },
-    take: 8,
+    take: 16,
     select: {
       id: true,
       name: true,
@@ -516,11 +555,11 @@ export async function getHospitalWorkspace(admin: {
   return {
     facility: {
       name: facilityName,
-      code: isRiverside ? "RIV-01" : "CGH-01",
-      region: isRiverside ? "Riverside District" : "Metro Central",
+      code: network.code,
+      region: network.region,
       adminName: admin.name,
       adminEmail: admin.email,
-      network: "MediChain Partner Network",
+      network: "MediChain India Partner Network",
       beds: departments.reduce((n, d) => n + d.beds, 0),
     },
     stats: {
@@ -546,8 +585,12 @@ export async function getHospitalWorkspace(admin: {
       walletAddress: p.walletAddress,
       records: p._count.records,
       insights: p._count.insights,
-      bloodGroup: p.criticalInfo?.bloodGroup || "—",
-      conditions: p.criticalInfo?.chronicConditions || "—",
+      bloodGroup: p.criticalInfo?.published
+        ? p.criticalInfo.bloodGroup || "—"
+        : "—",
+      conditions: p.criticalInfo?.published
+        ? p.criticalInfo.chronicConditions || "—"
+        : "—",
       emergencyPublished: p.criticalInfo?.published || false,
       createdAt: p.createdAt.toISOString(),
     })),

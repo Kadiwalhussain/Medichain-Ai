@@ -3,7 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --turbo",
+    "dev": "next dev",
+    "dev:turbo": "next dev --turbo",
     "dev:webpack": "next dev",
     "build": "prisma generate && next build",
     "start": "next start",
@@ -14,6 +15,7 @@
     "postinstall": "prisma generate",
     "contracts:compile": "hardhat compile",
     "contracts:test": "hardhat test",
+    "test:mobile-auth": "NEXTAUTH_SECRET=test-nextauth-secret-pr2a-do-not-use DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5432/medichain_test npx --yes tsx --test test/mobile-bearer-auth.test.ts",
     "contracts:deploy:amoy": "hardhat run scripts/deploy.ts --network polygonAmoy",
     "contracts:deploy:local": "hardhat run scripts/deploy.ts --network hardhat",
     "icons:generate": "node scripts/generate-icons.mjs"
