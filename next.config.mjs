@@ -1,3 +1,8 @@
+import path from "path";
+import { fileURLToPath } from "url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -49,6 +54,15 @@ const nextConfig = {
     config.resolve.extensionAlias = {
       ...(config.resolve.extensionAlias || {}),
       ".js": [".js", ".ts", ".tsx"],
+    };
+
+    // MetaMask SDK optionally imports RN async-storage; stub it for web
+    config.resolve.alias = {
+      ...(config.resolve.alias || {}),
+      "@react-native-async-storage/async-storage": path.resolve(
+        __dirname,
+        "lib/empty-module.js"
+      ),
     };
 
     return config;

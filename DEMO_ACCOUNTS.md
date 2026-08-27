@@ -3,150 +3,88 @@
 Seed (or reset) everything:
 
 ```bash
-cd medichain-ai
 npm run db:seed
 npm run dev
 ```
 
 **Password for every account:** `Demo1234`
 
+The seed includes **22 patients**, **10 doctors**, and **4 hospital networks** with Indian Hindu, Muslim, Sikh, and Christian names — plus encrypted records, AI insights, grants, emergency cards, and audit history.
+
 ---
 
-## Accounts
+## Primary walkthrough accounts
 
-### Patients (clients)
+| Role | Name | Email | Notes |
+| --- | --- | --- | --- |
+| **Patient** | Ayesha Khan | `patient@demo.medichain` | Full vault, AI insights, ER QR `demo-emergency-token-ayesha` |
+| Patient | Bilal Ahmed | `patient2@demo.medichain` | Athlete / asthma story |
+| Patient | Sara Malik | `client@demo.medichain` | Migraine / thyroid |
+| **Doctor** | Dr. Hassan Raza | `doctor@demo.medichain` | Vault-wide on Ayesha + active ER claim |
+| Doctor | Dr. Fatima Noor | `doctor2@demo.medichain` | Endocrinology; revoke story on Ayesha HbA1c |
+| **Hospital** | Apollo Spectra Mumbai | `hospital@demo.medichain` | Large network ops dashboard |
 
-| Name | Email | What’s seeded |
+---
+
+## More patients (login with same password)
+
+| Name | Email | City / profile |
 | --- | --- | --- |
-| **Ayesha Khan** | `patient@demo.medichain` | **Primary demo** — 7 encrypted records, 3 AI insights, full audit timeline, emergency card + QR |
-| Bilal Ahmed | `patient2@demo.medichain` | 2 records, 1 AI insight, emergency card |
-| Sara Malik | `client@demo.medichain` | 2 records, 1 AI insight, emergency card |
+| Priya Sharma | `priya.sharma@demo.medichain` | Jaipur · hypothyroidism |
+| Rahul Verma | `rahul.verma@demo.medichain` | Kanpur · lipids |
+| Fatima Begum | `fatima.begum@demo.medichain` | Kolkata · anemia |
+| Arjun Patel | `arjun.patel@demo.medichain` | Ahmedabad · gout |
+| Ananya Iyer | `ananya.iyer@demo.medichain` | Chennai · PCOS |
+| Mohammed Irfan | `mohammed.irfan@demo.medichain` | Bengaluru · CKD |
+| Gurpreet Singh | `gurpreet.singh@demo.medichain` | Chandigarh · ortho |
+| Lakshmi Narayan | `lakshmi.narayan@demo.medichain` | Thiruvananthapuram · CAD |
+| Zoya Qureshi | `zoya.qureshi@demo.medichain` | Mumbai · anxiety |
+| Vikram Reddy | `vikram.reddy@demo.medichain` | Hyderabad · Type 1 DM |
+| Kavitha Nair | `kavitha.nair@demo.medichain` | Kochi · asthma |
+| Imran Siddiqui | `imran.siddiqui@demo.medichain` | Aligarh · NAFLD |
+| Sneha Deshmukh | `sneha.deshmukh@demo.medichain` | Pune · antenatal 28w |
+| Joseph Thomas | `joseph.thomas@demo.medichain` | Kochi · hypertension |
+| Deepika Banerjee | `deepika.banerjee@demo.medichain` | Kolkata · RA |
+| Harshad Mehta | `harshad.mehta@demo.medichain` | Surat · OSA / CPAP |
+| Nusrat Jahan | `nusrat.jahan@demo.medichain` | Patna · prediabetes |
+| Aditya Kapoor | `aditya.kapoor@demo.medichain` | Noida · GERD |
+| Meenakshi Krishnan | `meenakshi.krishnan@demo.medichain` | Coimbatore · cataract f/u |
 
-### Doctors
+---
 
-| Name | Email | Workspace data |
+## More doctors
+
+| Name | Email | Specialty |
 | --- | --- | --- |
-| Dr. Hassan Raza | `doctor@demo.medichain` | **Primary doctor demo** — Ayesha vault-wide + Bilal CBC + **active ER claim** on Ayesha; AI visit prep |
-| Dr. Fatima Noor | `doctor2@demo.medichain` | Sara thyroid grant; Ayesha HbA1c was revoked (shows access lifecycle) |
+| Dr. Anika Patel | `anika.patel@demo.medichain` | Family Medicine |
+| Dr. Rajesh Khanna | `rajesh.khanna@demo.medichain` | Cardiology |
+| Dr. Sana Qadri | `sana.qadri@demo.medichain` | Obstetrics & Gynaecology |
+| Dr. Harpreet Gill | `harpreet.gill@demo.medichain` | Orthopaedics |
+| Dr. Divya Menon | `divya.menon@demo.medichain` | Pulmonology |
+| Dr. Kabir Ansari | `kabir.ansari@demo.medichain` | Nephrology |
+| Dr. Shreya Chatterjee | `shreya.chatterjee@demo.medichain` | Rheumatology |
+| Dr. Mathew Abraham | `mathew.abraham@demo.medichain` | Ophthalmology |
 
-Login → **Shared patients**, open Ayesha → **AI visit prep** (Mistral clinical brief).
+---
 
-### Hospital admins
+## Hospital networks
 
-| Name | Email | Workspace data |
+| Admin | Email | Facility |
 | --- | --- | --- |
-| City Hospital Admin | `hospital@demo.medichain` | City General Hospital — departments, staff load, network patients, policies, **AI ops brief** |
-| Riverside Clinic Admin | `hospital2@demo.medichain` | Riverside Clinic variant (smaller dept set) |
-
-Login → Overview capacity bars → **Providers** / **Network patients** / **Access policies** → **AI ops**.
-
-All users have a **pre-linked wallet** so the dashboard opens without MetaMask.
+| Apollo Spectra Mumbai | `hospital@demo.medichain` | Apollo Spectra Hospital, Mumbai |
+| Fortis Gurugram | `hospital2@demo.medichain` | Fortis Memorial Research Institute |
+| Manipal Bengaluru | `hospital3@demo.medichain` | Manipal Hospital, Bengaluru |
+| CMC Vellore | `hospital4@demo.medichain` | Christian Medical College, Vellore |
 
 ---
 
-## What was created for Ayesha (main walkthrough)
+## Suggested demos
 
-### My Records (encrypted on local “IPFS”)
+1. **Patient vault** — login as Ayesha → My Records → Decrypt lipid panel → AI Insights  
+2. **Permissions** — grant/revoke a doctor from the Permissions page  
+3. **Doctor network** — login as Hassan → shared patients (Ayesha + Bilal + more via grants)  
+4. **Antenatal** — `sneha.deshmukh@` + doctor `sana.qadri@`  
+5. **Hospital ops** — `hospital@` → capacity, providers, network patients, AI ops  
+6. **Emergency** — `/emergency/demo-emergency-token-ayesha` (provider must be logged in)
 
-You can open each one → **Decrypt & view** (real AES-GCM decrypt in the browser):
-
-| Record | Type | Facility |
-| --- | --- | --- |
-| Lipid panel — Mar 2026 | lab | City Diagnostics |
-| Comprehensive metabolic panel | lab | City Diagnostics |
-| HbA1c — Feb 2026 | lab | Metro Labs |
-| Metformin 500mg — refill | prescription | Harbor Family Clinic |
-| Lisinopril 10mg | prescription | Harbor Family Clinic |
-| Chest X-ray (PA/LAT) | imaging | Riverside Imaging |
-| Observation discharge summary | discharge | Riverside General |
-
-### AI Insights (pre-computed)
-
-- Lipid panel analysis (LDL / triglycerides flagged)
-- HbA1c analysis
-- CMP / glucose analysis  
-
-Open **AI Insights** in the sidebar, pick an insight, try the **follow-up chat**.
-
-### Audit Log story (read top → bottom = reverse time)
-
-1. Published emergency critical info  
-2. Uploads (discharge, X-ray, HbA1c, Rx, lipids, CMP)  
-3. **Grant** → Dr Fatima (HbA1c)  
-4. **View** → Fatima  
-5. **Grant** → Dr Hassan (all records)  
-6. **View** → Hassan on lipids  
-7. **Revoke** → Fatima  
-8. **Emergency** → Hassan claimed ER access  
-
-Filter by `grant`, `upload`, `emergency` to see the product story.
-
-### Emergency
-
-- Dashboard → **Emergency Access** (form pre-filled)  
-- Public ER page:  
-  **http://localhost:3000/emergency/demo-emergency-token-ayesha**  
-- Seed includes an **active emergency claim** for Dr Hassan (so after connect/claim logic, critical info can be shown)
-
-Other tokens:
-
-- `demo-emergency-token-bilal`  
-- `demo-emergency-token-sara`  
-
----
-
-## How the product works (map seed → features)
-
-| Feature | What you’ll see in the demo |
-| --- | --- |
-| **Auth** | Login with email/password; JWT session; role-based dashboard |
-| **Wallet** | Already linked on seed users; RainbowKit still available for real wallets |
-| **Records** | Metadata in Postgres; **ciphertext** in `.data/ipfs/`; AES key wrapped with `RECORD_KEK` |
-| **Decrypt** | Owner calls `/api/records/:id/decrypt-key` → fetches CID → decrypts client-side |
-| **AI** | Saved insights on AI Insights page; can also run new analysis on a record |
-| **Audit** | Off-chain event log mirroring “upload / grant / revoke / view / emergency” |
-| **Emergency** | Critical subset only (blood group, allergies, meds…) + QR token URL |
-
-```
-[You upload / seed]
-      │
-      ├─► Browser encrypts file (AES-GCM)     ← real path in app
-      │         │
-      │         ▼
-      │   IPFS / local pin (ciphertext only)
-      │         │
-      │         ▼
-      │   Postgres: CID + wrapped key + metadata
-      │         │
-      │         ▼
-      │   Optional: on-chain PatientRecords.addRecord(CID hash)
-      │
-      ├─► AccessControl grant/revoke (on-chain when contracts deployed)
-      ├─► AuditLog + Postgres audit mirror
-      ├─► Mistral AI summarize (or demo-seed insights)
-      └─► Emergency critical card + QR + time-boxed claim
-```
-
----
-
-## Suggested 10-minute tour
-
-1. `npm run db:seed && npm run dev`  
-2. Login **`patient@demo.medichain` / `Demo1234`**  
-3. **Overview** — summary cards / chart (mock health trends)  
-4. **My Records** — open lipid panel → Decrypt & view  
-5. **AI Insights** — open lipid insight → ask “What does high LDL mean?”  
-6. **Audit Log** — filter `grant` and `emergency`  
-7. **Emergency Access** — preview QR  
-8. Sign out → **`doctor@demo.medichain` / `Demo1234`** → doctor shell  
-9. Open emergency URL as a second browser if testing ER flow  
-
----
-
-## Reset demo data
-
-```bash
-npm run db:seed
-```
-
-Re-runs safely: refreshes passwords/wallets and **replaces** demo records, insights, and audits for demo emails.
+All seeded users have a **pre-linked wallet** so dashboards open without MetaMask for UI demos.
